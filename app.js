@@ -1,0 +1,187 @@
+// 首页、设置、主题、声音和成绩。两种玩法共用 game.js 的界面。
+import { startGame } from './game.js';
+
+const MODES = {
+  link: { name: '连连看', anywhere: false },
+  crush: { name: '消消乐', anywhere: true },
+};
+const SETS = {
+  body: { dir: 'assets', count: 20, tall: 1.3 },
+  heads: { dir: 'heads', count: 22, tall: 1 },
+};
+for (const set of Object.values(SETS)) set.src = (kind) => `${set.dir}/${String(kind).padStart(2, '0')}.webp`;
+
+const $ = (selector) => document.querySelector(selector);
+const stage = $('#stage');
+const boardEl = $('#board');
+
+function load(name, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(`dawanji.${name}`)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function save(name, value) {
+  try {
+    localStorage.setItem(`dawanji.${name}`, JSON.stringify(value));
+  } catch { /* 隐私模式下存不了，不影响游戏 */ }
+}
+
+const settings = {
+  set: load('set', 'body'),
+  level: load('level', 'normal'),
+  sound: load('sound', true),
+  dark: load('dark', false),
+};
+// 旧的头像版链接 heads.html 会带着 ?set=heads 跳过来。
+const wanted = new URLSearchParams(location.search).get('set');
+if (wanted in SETS) settings.set = wanted;
+if (!(settings.set in SETS)) settings.set = 'body';
+if (!['easy', 'normal', 'hard'].includes(settings.level)) settings.level = 'normal';
+
+let mode = null;
+let game = null;
+
+const format = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+// 棋盘大小或规则改过就升版本号，旧成绩不可比。
+const bestKey = () => `best.v4.${mode === 'crush' ? 'pair' : mode}.${settings.set}.${settings.level}`;
+
+const ui = {
+  time: format,
+  place(width, height) {
+    Object.assign(boardEl.style, {
+      width: `${width}px`,
+      height: `${height}px`,
+      left: `${(stage.clientWidth - width) / 2}px`,
+      top: `${(stage.clientHeight - height) / 2}px`,
+    });
+  },
+  stats(values) {
+    const best = load(bestKey(), null);
+    const shown = best === null ? '--' : format(best);
+    $('#stats').replaceChildren(...Object.entries({ ...values, 最佳: shown }).map(([label, value]) => {
+      const item = document.createElement('span');
+      const number = document.createElement('b');
+      number.textContent = value;
+      item.append(label, number);
+      return item;
+    }));
+  },
+  tools(state) {
+    for (const name of ['hint', 'shuffle']) {
+      const button = $(`#${name}`);
+      button.hidden = !state[name];
+      if (!state[name]) continue;
+      button.querySelector('b').textContent = state[name].count;
+      button.disabled = state[name].off;
+    }
+  },
+  finish(seconds) {
+    const best = load(bestKey(), null);
+    const record = best === null || seconds < best;
+    if (record) {
+      save(bestKey(), seconds);
+      $('#stats span:last-child b').textContent = format(seconds);
+    }
+    $('#result').textContent = `用时 ${format(seconds)}${record ? '，新纪录！' : ''}`;
+    $('#win img').src = SETS[settings.set].src(16);
+    $('#win').showModal();
+    [660, 880, 1100].forEach((freq, i) => setTimeout(() => ui.beep(freq), i * 130));
+  },
+  toast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(ui.toastTimer);
+    ui.toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+  },
+  beep(freq) {
+    if (!settings.sound || !window.AudioContext) return;
+    ui.audio ??= new AudioContext();
+    ui.audio.resume();
+    const osc = ui.audio.createOscillator();
+    const gain = ui.audio.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, ui.audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ui.audio.currentTime + 0.14);
+    osc.connect(gain).connect(ui.audio.destination);
+    osc.start();
+    osc.stop(ui.audio.currentTime + 0.15);
+  },
+};
+
+function stop() {
+  game?.stop();
+  game = null;
+  $('#win').close();
+  $('#line polyline').setAttribute('points', '');
+  $('#toast').classList.remove('show');
+}
+
+function start() {
+  stop();
+  game = startGame({
+    anywhere: MODES[mode].anywhere,
+    stage,
+    board: boardEl,
+    line: $('#line polyline'),
+    level: settings.level,
+    set: SETS[settings.set],
+    ui,
+  });
+}
+
+// 用地址里的 #link / #crush 区分页面，手机的返回键能回首页。
+function route() {
+  const name = location.hash.slice(1);
+  mode = name in MODES ? name : null;
+  $('#home').hidden = Boolean(mode);
+  $('#play').hidden = !mode;
+  if (!mode) return stop();
+  $('#mode-name').textContent = MODES[mode].name;
+  start();
+}
+
+function showSettings() {
+  document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
+  for (const name of ['set', 'level']) {
+    document.querySelectorAll(`[data-${name}]`).forEach((button) => {
+      button.setAttribute('aria-pressed', button.dataset[name] === settings[name]);
+    });
+  }
+  document.querySelectorAll('.theme').forEach((b) => { b.textContent = settings.dark ? '换浅色' : '换黑底'; });
+  document.querySelectorAll('.sound').forEach((b) => { b.textContent = settings.sound ? '声音开' : '声音关'; });
+}
+
+for (const name of ['set', 'level']) {
+  document.querySelectorAll(`[data-${name}]`).forEach((button) => {
+    button.onclick = () => {
+      settings[name] = button.dataset[name];
+      save(name, settings[name]);
+      showSettings();
+    };
+  });
+}
+for (const [selector, key] of [['.theme', 'dark'], ['.sound', 'sound']]) {
+  document.querySelectorAll(selector).forEach((button) => {
+    button.onclick = () => {
+      settings[key] = !settings[key];
+      save(key, settings[key]);
+      showSettings();
+    };
+  });
+}
+$('#back').onclick = () => { location.hash = ''; };
+$('#home-again').onclick = () => { location.hash = ''; };
+$('#again').onclick = start;
+$('#restart').onclick = start;
+$('#hint').onclick = () => game?.hint();
+$('#shuffle').onclick = () => game?.shuffle();
+
+addEventListener('hashchange', route);
+new ResizeObserver(() => game?.layout()).observe(stage);
+
+showSettings();
+route();

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>大湾鸡嘉年华</title>
+  <link rel="icon" href="heads/01.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="home">
+    <h1><img src="art/banner.webp" alt="大湾鸡嘉年华 年星天团" width="1200" height="595"></h1>
+
+    <div class="pick">
+      <div class="segment" role="group" aria-label="形象">
+        <button data-set="body">整身版</button>
+        <button data-set="heads">头像版</button>
+      </div>
+      <div class="segment" role="group" aria-label="难度">
+        <button data-level="easy">简单</button>
+        <button data-level="normal">普通</button>
+        <button data-level="hard">困难</button>
+      </div>
+    </div>
+
+    <nav class="modes">
+      <a class="card red" href="#link">
+        <img src="heads/10.webp" alt="">
+        <span><strong>连连看</strong><small>相同的两个，连得上才能消</small></span>
+      </a>
+      <a class="card yellow" href="#crush">
+        <img src="heads/19.webp" alt="">
+        <span><strong>消消乐</strong><small>点两个相同的就消掉</small></span>
+      </a>
+    </nav>
+
+    <div class="row">
+      <button class="theme"></button>
+      <button class="sound"></button>
+    </div>
+    <p class="credit">角色图与标题图由豆包 AI 生成</p>
+  </section>
+
+  <section id="play" hidden>
+    <header>
+      <button id="back">‹ 首页</button>
+      <h2 id="mode-name"></h2>
+      <button class="sound"></button>
+    </header>
+    <div id="stats"></div>
+
+    <main id="stage">
+      <div id="board"></div>
+      <svg id="line" aria-hidden="true"><polyline /></svg>
+      <p id="toast" role="status"></p>
+    </main>
+
+    <footer class="row">
+      <button id="hint">提示 <b></b></button>
+      <button id="shuffle">洗牌 <b></b></button>
+      <button id="restart">重新开始</button>
+      <button class="theme"></button>
+    </footer>
+  </section>
+
+  <dialog id="win">
+    <img alt="">
+    <h2>全部消除！</h2>
+    <p id="result"></p>
+    <div class="row">
+      <button id="home-again">回首页</button>
+      <button id="again" class="primary">再来一局</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
