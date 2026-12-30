@@ -1,5 +1,6 @@
 // 首页、设置、主题、声音和成绩。两种玩法共用 game.js 的界面。
 import { startGame } from './game.js';
+import { watchImages, preload } from './images.js';
 
 const MODES = {
   link: { name: '连连看', anywhere: false },
@@ -145,6 +146,8 @@ function route() {
 }
 
 function showSettings() {
+  const set = SETS[settings.set];
+  preload(Array.from({ length: set.count }, (_, i) => set.src(i + 1)));
   document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
   for (const name of ['set', 'level']) {
     document.querySelectorAll(`[data-${name}]`).forEach((button) => {
@@ -183,5 +186,6 @@ $('#shuffle').onclick = () => game?.shuffle();
 addEventListener('hashchange', route);
 new ResizeObserver(() => game?.layout()).observe(stage);
 
+watchImages();
 showSettings();
 route();

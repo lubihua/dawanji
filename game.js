@@ -136,6 +136,19 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
   layout();
   stats();
 
+  // 网慢时牌面会先空着，给个说明，免得以为坏了。
+  const waiting = () => tiles.flat().filter((t) => !t.classList.contains('gone') && !t.firstChild.naturalWidth).length;
+  let slow = false;
+  const loading = setInterval(() => {
+    const count = waiting();
+    if (count) ui.toast(`图片加载中，还差 ${count} 张…`);
+    else {
+      clearInterval(loading);
+      if (slow) ui.toast('图片加载好了');
+    }
+    slow ||= count > 0;
+  }, 900);
+
   return {
     layout,
     hint() {
@@ -155,6 +168,7 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
     },
     stop() {
       alive = false;
+      clearInterval(loading);
       clearInterval(state.timer);
     },
   };
