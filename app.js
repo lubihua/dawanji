@@ -44,6 +44,16 @@ if (!['easy', 'normal', 'hard'].includes(settings.level)) settings.level = 'norm
 
 let mode = null;
 let game = null;
+let lastWinner = 0;
+
+// 胜利弹窗里随机换一只，并且不和上一局重样。
+function pickWinner(count) {
+  let kind;
+  do kind = 1 + Math.floor(Math.random() * count);
+  while (kind === lastWinner);
+  lastWinner = kind;
+  return kind;
+}
 
 const format = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // 棋盘大小或规则改过就升版本号，旧成绩不可比。
@@ -87,7 +97,7 @@ const ui = {
       $('#stats span:last-child b').textContent = format(seconds);
     }
     $('#result').textContent = `用时 ${format(seconds)}${record ? '，新纪录！' : ''}`;
-    $('#win img').src = SETS[settings.set].src(16);
+    $('#win img').src = SETS[settings.set].src(pickWinner(SETS[settings.set].count));
     $('#win').hidden = false;
     $('#again').focus();
     [660, 880, 1100].forEach((freq, i) => setTimeout(() => ui.beep(freq), i * 130));
