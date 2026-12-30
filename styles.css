@@ -110,7 +110,6 @@ h1 img {
 .card img { width: 72px; height: 72px; }
 .card strong { display: block; font-size: 28px; letter-spacing: 3px; text-shadow: 0 2px 0 #0003; }
 .card small { font-size: 13px; }
-.credit { font-size: 11px; opacity: .6; }
 
 #play {
   height: 100%;

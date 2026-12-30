@@ -71,3 +71,15 @@ test('道具和垃圾袋不会刷在队伍身上', () => {
     assert.equal(new Set(taken).size, taken.length);
   }
 });
+
+test('时间到了就结束；保肾丸停顿时不计时', () => {
+  const game = make({ level: 'easy' });
+  game.pause = 1;
+  tick(game, 0.5);
+  assert.equal(game.left, 150);
+  game.pause = 0;
+  game.left = 0.1;
+  tick(game, 0.2);
+  assert.equal(game.dead, 'time');
+  assert.equal(game.left, 0);
+});

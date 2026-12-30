@@ -1,8 +1,8 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { createWorld, step, TILE, BUFFS } from './world.js?v=e3eba0b4e5';
-import { LEVELS } from './levels.js?v=e3eba0b4e5';
-import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js?v=e3eba0b4e5';
-import { drawStreet, drawMap } from './menu.js?v=e3eba0b4e5';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=f9d77b4a68';
+import { LEVELS } from './levels.js?v=f9d77b4a68';
+import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js?v=f9d77b4a68';
+import { drawStreet, drawMap } from './menu.js?v=f9d77b4a68';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -15,7 +15,7 @@ const DT = 1 / 120;
 const LIVES = 3;
 const NAMES = { burger: '汉堡包：变大啦！', fries: '薯条：按“丢”打敌人', cola: '可乐：跑得快跳得高', potato: '番薯：空中能再跳一次', snail: '螺蛳粉：臭气护体！', pill: '保肾丸：加一条命' };
 const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
-const src = (n) => `chars/${String(n).padStart(2, '0')}.webp?v=e3eba0b4e5`;
+const src = (n) => `chars/${String(n).padStart(2, '0')}.webp?v=f9d77b4a68`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }

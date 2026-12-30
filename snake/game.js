@@ -1,9 +1,9 @@
 // 贪吃鸡的规则：只管格子和数值，不碰页面，方便在 Node 里测试。
 export const COUNT = 22;
 export const LEVELS = {
-  easy: { name: '简单', step: 0.26, floor: 0.19, wrap: true, bags: 0, maxBags: 0, every: 0 },
-  normal: { name: '普通', step: 0.2, floor: 0.12, wrap: false, bags: 0, maxBags: 6, every: 4 },
-  hard: { name: '困难', step: 0.15, floor: 0.09, wrap: false, bags: 4, maxBags: 14, every: 3 },
+  easy: { name: '简单', step: 0.26, floor: 0.19, wrap: true, bags: 0, maxBags: 0, every: 0, limit: 150 },
+  normal: { name: '普通', step: 0.2, floor: 0.12, wrap: false, bags: 0, maxBags: 6, every: 4, limit: 120 },
+  hard: { name: '困难', step: 0.15, floor: 0.09, wrap: false, bags: 4, maxBags: 14, every: 3, limit: 90 },
 };
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const BUFFS = { cola: 6, potato: 6, snail: 6 };
@@ -28,6 +28,7 @@ export function createGame({ cols = 13, rows = 17, level = 'normal', leader = 1,
     shield: false,
     score: 0,
     time: 0,
+    left: LEVELS[level].limit, // 这一局还剩几秒
     wait: 0, // 距离走下一步还差多久（已累积的时间）
     pause: 0, // 保肾丸救回来后停一下
     nextSpecial: SPECIAL_EVERY / 2,
@@ -164,6 +165,12 @@ export function tick(game, dt) {
   if (game.dead) return;
   if (game.pause > 0) { game.pause -= dt; return; }
   game.time += dt;
+  game.left = Math.max(0, game.left - dt);
+  if (!game.left) {
+    game.dead = 'time';
+    game.events.push({ type: 'die', hit: 'time' });
+    return;
+  }
   for (const name of Object.keys(game.buffs)) game.buffs[name] = Math.max(0, game.buffs[name] - dt);
   for (const item of game.items) item.ttl -= dt;
   game.items = game.items.filter((i) => i.ttl > 0);
