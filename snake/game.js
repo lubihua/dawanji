@@ -1,4 +1,4 @@
-// 排排走的规则：只管格子和数值，不碰页面，方便在 Node 里测试。
+// 贪吃鸡的规则：只管格子和数值，不碰页面，方便在 Node 里测试。
 export const COUNT = 22;
 export const LEVELS = {
   easy: { name: '简单', step: 0.26, floor: 0.19, wrap: true, bags: 0, maxBags: 0, every: 0 },

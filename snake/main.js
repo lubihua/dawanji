@@ -1,9 +1,9 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { createGame, tick, turn, stepTime, COUNT, LEVELS } from './game.js?v=c14b196cfb';
-import { icon, sprite } from './art.js?v=c14b196cfb';
+import { createGame, tick, turn, stepTime, COUNT, LEVELS } from './game.js?v=e3eba0b4e5';
+import { icon, sprite } from './art.js?v=e3eba0b4e5';
 
 const $ = (s) => document.querySelector(s);
-const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=c14b196cfb`;
+const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=e3eba0b4e5`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-snake.${name}`)) ?? fallback; } catch { return fallback; }
 };

@@ -9,14 +9,14 @@
 - **连连看**：两只相同的鸡，连线不超过两个弯才能消除
 - **消消乐**：三只排成一线就消除，30 关闯关
 - **大冒险**：横版跑跳顶砖，大湾区 10 关（[直接进入](https://lubihua.github.io/dawanji/run/)）
-- **排排走**：贪食蛇玩法，带队吃蛋挞，集齐 22 只大湾鸡（[直接进入](https://lubihua.github.io/dawanji/snake/)）
+- **贪吃鸡**：贪食蛇玩法，带队吃蛋挞，集齐 22 只大湾鸡（[直接进入](https://lubihua.github.io/dawanji/snake/)）
 
 ## 本地运行
 
     npm start      # 打开 http://localhost:8000
     npm test
 
-纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录，排排走在 `snake/` 目录。
+纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录。
 
 ## 素材来源
 
