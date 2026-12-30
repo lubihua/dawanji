@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>大湾鸡大冒险</title>
-  <link rel="icon" href="chars/01.webp">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="chars/01.webp?v=1bb5c79c98">
+  <link rel="stylesheet" href="styles.css?v=1bb5c79c98">
 </head>
 <body>
   <canvas id="backdrop" aria-hidden="true"></canvas>
@@ -35,7 +35,8 @@
   <section id="map" hidden>
     <header>
       <button id="map-back">‹ 换角色</button>
-      <h2>大湾区地图</h2>
+      <h2 id="map-title">大湾区地图</h2>
+      <button id="area"></button>
     </header>
     <div id="board">
       <div id="levels" role="group" aria-label="选关卡"></div>
@@ -92,6 +93,6 @@
     </div>
   </section>
 
-  <script type="module" src="main.js"></script>
+  <script type="module" src="main.js?v=1bb5c79c98"></script>
 </body>
 </html>

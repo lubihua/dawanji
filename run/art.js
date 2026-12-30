@@ -1,6 +1,6 @@
 // 地形、砖块、敌人、远景用 Kenney 的 CC0 素材，道具图标用 Fluent Emoji（MIT），见 img/ 里的许可证。
 // 保肾丸、蛋挞、乌云、台风和城市地标是画布现画的。不用 roundRect（iOS 16 才有）。
-import { TILES, ENEMIES } from './atlas.js';
+import { TILES, ENEMIES } from './atlas.js?v=1bb5c79c98';
 
 const INK = '#35303f';
 
@@ -138,7 +138,7 @@ export let ready = false;
 Promise.all(IMAGES.map((name) => new Promise((done) => {
   const image = new Image();
   image.onload = image.onerror = done;
-  image.src = `img/${name}.png`;
+  image.src = `img/${name}.png?v=1bb5c79c98`;
   images[name] = image;
 }))).then(() => { ready = true; });
 
@@ -264,6 +264,76 @@ const LANDMARKS = {
       for (let wx = x + 7; wx < x + w - 8; wx += 14) for (let wy = top + 12; wy < 290; wy += 17) if ((wx * 7 + wy * 3) % 5 < 2) c.fillRect(wx, wy, 6, 8);
     }
   },
+  dongguan(c) {
+    // 厂房锯齿顶、烟囱，和篮球中心
+    for (const x of [20, 130]) {
+      c.fillRect(x, 250, 100, 70);
+      for (let i = 0; i < 4; i++) poly(c, [[x + i * 25, 250], [x + i * 25, 226], [x + i * 25 + 25, 250]]);
+    }
+    towers(c, [[232, 14, 150], [256, 14, 180], [560, 40, 220]]);
+    dome(c, 420, 268, 110, 74);
+    c.fillRect(310, 264, 220, 56);
+    c.beginPath(); c.arc(420, 130, 28, 0, 7); c.fill();
+  },
+  huizhou(c) {
+    // 远山、西湖的塔和拱桥
+    for (const [x, rx, ry] of [[90, 130, 90], [520, 150, 110], [320, 110, 60]]) dome(c, x, 320, rx, ry);
+    for (let i = 0; i < 6; i++) {
+      const w = 48 - i * 5;
+      const y = 226 - i * 24;
+      c.fillRect(220 - w / 2, y, w, 24);
+      poly(c, [[220 - w / 2 - 12, y], [220 + w / 2 + 12, y], [220, y - 10]]);
+    }
+    c.fillRect(218, 80, 4, 30);
+    for (const x of [380, 430, 480]) dome(c, x, 300, 30, 34);
+  },
+  macau(c) {
+    // 大三巴牌坊
+    for (const [x, y, w] of [[240, 220, 160], [256, 170, 128], [278, 126, 84]]) {
+      c.fillRect(x, y, w, 8);
+      for (let px = x + 6; px < x + w - 8; px += (w - 20) / 4) c.fillRect(px, y + 8, 8, 320 - y);
+    }
+    poly(c, [[280, 126], [320, 88], [360, 126]]);
+    c.fillRect(318, 68, 4, 24);
+    c.fillRect(310, 76, 20, 4);
+    // 旅游塔
+    c.fillRect(526, 110, 8, 210);
+    dome(c, 530, 138, 26, 22);
+    c.fillRect(504, 136, 52, 12);
+    c.fillRect(528, 60, 4, 56);
+    towers(c, [[30, 50, 220], [96, 62, 250], [170, 40, 196]]);
+  },
+  hongkong(c) {
+    towers(c, [[10, 40, 170], [58, 30, 210], [96, 46, 130], [150, 34, 190], [330, 44, 160], [382, 36, 100], [426, 50, 200], [530, 34, 150], [574, 52, 195]]);
+    // 中银大厦那样的斜切高楼
+    poly(c, [[216, 320], [216, 140], [244, 74], [244, 120], [276, 150], [276, 320]]);
+    c.fillRect(243, 36, 3, 42);
+    // 天星小轮
+    poly(c, [[466, 292], [520, 292], [506, 312], [478, 312]]);
+    c.fillRect(478, 276, 30, 16);
+    c.fillStyle = '#ffd86b';
+    for (const [x, w, top] of [[10, 40, 170], [96, 46, 130], [330, 44, 160], [382, 36, 100], [426, 50, 200], [530, 34, 150]]) {
+      for (let wx = x + 6; wx < x + w - 7; wx += 12) for (let wy = top + 10; wy < 280; wy += 16) if ((wx * 5 + wy * 3) % 7 < 3) c.fillRect(wx, wy, 5, 7);
+    }
+  },
+  finale(c) {
+    // 体育场、广州塔和烟花
+    dome(c, 320, 300, 170, 70);
+    for (let x = 160; x <= 480; x += 32) c.fillRect(x, 244, 6, 60);
+    c.fillRect(150, 300, 340, 20);
+    c.beginPath();
+    c.moveTo(60, 320); c.quadraticCurveTo(90, 215, 66, 110); c.lineTo(98, 110); c.quadraticCurveTo(74, 215, 108, 320);
+    c.fill();
+    c.fillRect(80, 66, 4, 46);
+    towers(c, [[530, 36, 180], [576, 44, 220]]);
+    for (const [x, y, r] of [[190, 110, 34], [430, 80, 42], [540, 120, 26]]) {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        c.beginPath(); c.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3.5, 0, 7); c.fill();
+        c.beginPath(); c.arc(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, 2.5, 0, 7); c.fill();
+      }
+    }
+  },
   typhoon(c) {
     // 会场穹顶和两边的楼
     dome(c, 320, 290, 130, 90);
@@ -279,6 +349,11 @@ const SCENES = {
   foshan: { sky: '#ffdcb0', mark: '#f0ae86', hills: 'bg_color_desert', tint: '#ffdcb066' },
   shenzhen: { sky: '#232a63', mark: '#3c4690', hills: 'bg_color_hills', tint: '#141a50c4', cloud: '#232a63cc', stars: true },
   typhoon: { sky: '#737d96', mark: '#454d66', hills: 'bg_color_trees', tint: '#343c5890', cloud: '#4a526cb0' },
+  dongguan: { sky: '#d5ecff', mark: '#a3c2e6', hills: 'bg_color_hills', tint: '#d5ecff55' },
+  huizhou: { sky: '#c4f0ea', mark: '#8fd3cc', hills: 'bg_color_trees', tint: '#c4f0ea55' },
+  macau: { sky: '#4b3a78', mark: '#7a60a8', hills: 'bg_color_desert', tint: '#3c2a68b0', cloud: '#4b3a78b0', stars: true },
+  hongkong: { sky: '#1b2b52', mark: '#35508a', hills: 'bg_color_hills', tint: '#0f1c44cc', cloud: '#1b2b52cc', stars: true },
+  finale: { sky: '#ff9e7a', mark: '#c9648a', hills: 'bg_color_trees', tint: '#ff7a7a3a', cloud: '#ff9e7a55' },
 };
 
 const tinted = (name, color) => make(`tint:${name}:${color}`, 512, 512, (c) => {

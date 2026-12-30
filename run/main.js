@@ -1,8 +1,8 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { createWorld, step, TILE, BUFFS } from './world.js';
-import { LEVELS } from './levels.js';
-import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js';
-import { drawStreet, drawMap } from './menu.js';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=1bb5c79c98';
+import { LEVELS } from './levels.js?v=1bb5c79c98';
+import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js?v=1bb5c79c98';
+import { drawStreet, drawMap } from './menu.js?v=1bb5c79c98';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -15,7 +15,7 @@ const DT = 1 / 120;
 const LIVES = 3;
 const NAMES = { burger: '汉堡包：变大啦！', fries: '薯条：按“丢”打敌人', cola: '可乐：跑得快跳得高', potato: '番薯：空中能再跳一次', snail: '螺蛳粉：臭气护体！', pill: '保肾丸：加一条命' };
 const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
-const src = (n) => `chars/${String(n).padStart(2, '0')}.webp`;
+const src = (n) => `chars/${String(n).padStart(2, '0')}.webp?v=1bb5c79c98`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }
@@ -239,10 +239,15 @@ const BLOCKS = { '=': 'terrain_stone_block', T: 'block_planks', B: 'bricks_brown
 const LUCKY = new Set(['?', 'H', 'F', 'C', 'S', 'L']);
 const THEMES = {
   guangzhou: { ground: 'grass', walker: 'mouse', decor: ['bush', 'grass', 'fence', 'mushroom_red'] },
-  zhuhai: { ground: 'sand', walker: 'ladybug', decor: ['grass', 'rock', 'bush', 'cactus'] },
+  zhuhai: { ground: 'sand', walker: 'ladybug', decor: ['grass', 'rock', 'bush', 'cactus'], sea: true },
   foshan: { ground: 'dirt', walker: 'slime_normal', decor: ['fence', 'mushroom_brown', 'sign', 'rock'] },
   shenzhen: { ground: 'purple', walker: 'slime_normal', decor: ['rock', 'grass_purple', 'mushroom_red'] },
   typhoon: { ground: 'stone', walker: 'mouse', decor: ['grass', 'fence', 'sign'] },
+  dongguan: { ground: 'dirt', walker: 'mouse', decor: ['fence', 'sign', 'rock'] },
+  huizhou: { ground: 'grass', walker: 'ladybug', decor: ['bush', 'grass', 'mushroom_red'], sea: true },
+  macau: { ground: 'sand', walker: 'slime_normal', decor: ['fence', 'mushroom_brown', 'sign'] },
+  hongkong: { ground: 'stone', walker: 'slime_normal', decor: ['rock', 'grass_purple', 'fence'] },
+  finale: { ground: 'purple', walker: 'ladybug', decor: ['bush', 'mushroom_red', 'sign'] },
 };
 // 乌云和台风的画面大小比碰撞框大一圈
 const LOOKS = { cloud: 52, boss: 100 };
@@ -283,7 +288,7 @@ function draw() {
   const to = Math.min(world.tiles[0].length - 1, Math.ceil((camera + viewW) / TILE));
   const rows = world.tiles.length;
   // 坑里：海边是流动的水，其他地方往下越来越黑
-  const sea = level.theme === 'zhuhai';
+  const sea = Boolean(theme.sea);
   const top = (rows - 2) * TILE + 12;
   const depth = ctx.createLinearGradient(0, top, 0, top + 96);
   depth.addColorStop(0, '#2a1830b0');
@@ -622,7 +627,7 @@ function drawMenu(time) {
     if (screen === 'map') placeWalker(false);
   }
   if (screen === 'map') {
-    const points = [...document.querySelectorAll('#levels button')].map((b) => {
+    const points = [...document.querySelectorAll('#levels button:not([hidden])')].map((b) => {
       const r = b.getBoundingClientRect();
       return [r.left + r.width / 2, r.top + r.height / 2];
     });
@@ -670,13 +675,22 @@ $('#roster').append(...Array.from({ length: COUNT }, (_, i) => {
   return button;
 }));
 
+let shownArea = -1;
 function setStage(n) {
   stage = n;
   save('stage', n);
   $('#stage-name').textContent = `第 ${n + 1} 关 · ${LEVELS[n].name}`;
   document.querySelectorAll('#levels button').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
-  if (screen === 'map') placeWalker(true);
+  // 地图分两页，每页 5 关；换页时角色直接过去，不走动画
+  const area = Math.floor(n / 5);
+  const turned = area !== shownArea;
+  shownArea = area;
+  document.querySelectorAll('#levels button').forEach((b, i) => { b.hidden = Math.floor(i / 5) !== area; });
+  $('#map-title').textContent = `大湾区地图 · ${area ? '二区' : '一区'}`;
+  $('#area').textContent = area ? '‹ 一区' : '二区 ›';
+  if (screen === 'map') placeWalker(!turned);
 }
+$('#area').onclick = () => setStage(shownArea ? 0 : 5);
 $('#levels').append(...LEVELS.map((level, i) => {
   const button = document.createElement('button');
   const number = document.createElement('b');
