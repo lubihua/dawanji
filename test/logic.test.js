@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createBoard, findPath, findMove, reshuffle, isSame, findSame } from '../logic.js';
+import { createBoard, findPath, findMove, reshuffle, isSame, findSame, nextCombo } from '../logic.js';
 
 const turns = (path) => path.length - 2;
 
@@ -68,4 +68,10 @@ test('消消乐：相同的牌不管位置都能消，并能一直消到空', ()
     for (const [r, c] of move) board[r][c] = 0;
   }
   assert.ok(board.flat().every((kind) => kind === 0));
+});
+
+test('连击：限时内累加，超时重新数', () => {
+  assert.equal(nextCombo(0, 0, 1000, 4000), 1);
+  assert.equal(nextCombo(1, 1000, 5000, 4000), 2);
+  assert.equal(nextCombo(7, 1000, 5001, 4000), 1);
 });

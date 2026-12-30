@@ -89,14 +89,16 @@ const ui = {
       button.disabled = state[name].off;
     }
   },
-  finish(seconds) {
+  finish(seconds, maxCombo) {
     const best = load(bestKey(), null);
     const record = best === null || seconds < best;
     if (record) {
       save(bestKey(), seconds);
       $('#stats span:last-child b').textContent = format(seconds);
     }
-    $('#result').textContent = `用时 ${format(seconds)}${record ? '，新纪录！' : ''}`;
+    const lines = [`用时 ${format(seconds)}${record ? '，新纪录！' : ''}`];
+    if (maxCombo > 1) lines.push(`最高连击 ×${maxCombo}`);
+    $('#result').textContent = lines.join('\n');
     $('#win img').src = SETS[settings.set].src(pickWinner(SETS[settings.set].count));
     $('#win').hidden = false;
     $('#again').focus();

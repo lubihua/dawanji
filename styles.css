@@ -147,6 +147,24 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 #line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
 #line polyline { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 
+/* 连击特效：不挡点击 */
+.fx { position: absolute; pointer-events: none; z-index: 3; }
+.combo {
+  white-space: nowrap;
+  color: var(--red);
+  text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 0 4px 8px #0004;
+  transform: translate(-50%, -50%);
+  animation: combo .9s ease-out forwards;
+}
+@keyframes combo {
+  0% { transform: translate(-50%, -50%) scale(.5); }
+  20% { transform: translate(-50%, -70%) scale(1.15); }
+  70% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -130%) scale(1); }
+}
+.dot { width: 10px; height: 10px; margin: -5px; border-radius: 50%; animation: burst .7s ease-out forwards; }
+@keyframes burst { to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }
+
 #toast {
   position: absolute;
   top: 45%;
@@ -185,7 +203,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 }
 .sheet img { width: 140px; }
 .sheet h2 { color: var(--red); }
-.sheet p { margin: 8px 0 14px; }
+.sheet p { margin: 8px 0 14px; white-space: pre-line; line-height: 1.6; }
 .primary { background: var(--red); color: #fff; box-shadow: 0 3px 0 #b8243a; }
 
 /* 手机横屏：高度紧张，标题行和成绩并排，空间留给棋盘。 */
@@ -203,5 +221,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile, .card { transition: none; }
+  .combo { animation: none; }
+  .dot { display: none; }
   .tile.hinted { animation: none; box-shadow: 0 0 0 4px #3a8fd9; }
 }

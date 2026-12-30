@@ -128,3 +128,9 @@ export function findSame(board) {
   }
   return null;
 }
+
+// ---- 连击：两次消除间隔在 limit 毫秒内就累加，超时从 1 重新数 ----
+
+export function nextCombo(combo, lastAt, now, limit) {
+  return combo && now - lastAt <= limit ? combo + 1 : 1;
+}
