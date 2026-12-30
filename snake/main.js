@@ -1,9 +1,9 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { createGame, tick, turn, stepTime, COUNT, LEVELS } from './game.js?v=f9d77b4a68';
-import { icon, sprite } from './art.js?v=f9d77b4a68';
+import { createGame, tick, turn, stepTime, opposite, limitOf, COUNT, LEVELS, SPEEDS } from './game.js?v=8330600168';
+import { icon, sprite } from './art.js?v=8330600168';
 
 const $ = (s) => document.querySelector(s);
-const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=f9d77b4a68`;
+const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=8330600168`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-snake.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -37,6 +37,8 @@ const canvas = $('#board');
 const ctx = canvas.getContext('2d');
 let level = load('level', 'normal');
 if (!LEVELS[level]) level = 'normal';
+let speed = load('speed', 'mid');
+if (!SPEEDS[speed]) speed = 'mid';
 let leader = load('leader', 1);
 if (!(leader >= 1 && leader <= COUNT)) leader = 1;
 let sound = load('sound', true);
@@ -72,7 +74,12 @@ function beep(freq, length = 0.08, delay = 0, type = 'square') {
 // ---- 操作 ----
 function steer(dir) {
   if (!game || game.dead || paused) return;
+  const heading = game.danger ? game.dir : game.turns[game.turns.length - 1] ?? game.dir;
   const moved = turn(game, dir);
+  // 按了反方向要说一声，不然像是按键失灵
+  if (!moved && opposite(heading, dir) && !floats.some((f) => f.hint)) {
+    floats.push({ cell: game.cells[0], text: '不能直接掉头，先拐弯', life: 1.4, hint: true });
+  }
   // 还没出发时，任何一个不掉头的方向都算开始
   if (waiting && (moved || dir === game.dir)) {
     waiting = false;
@@ -298,6 +305,7 @@ function draw() {
   const order = points.map((_, i) => i).slice(1).sort((a, b) => points[a][1] - points[b][1] || b - a);
   for (const i of order) member(i, points[i]);
   member(0, points[0]);
+  if (game.danger && !game.dead) badge([points[0][0], points[0][1] - cell * 0.5], '!', true);
   buffCountdown(points[0]);
 
   ctx.font = `bold ${Math.round(cell * 0.75)}px sans-serif`;
@@ -360,7 +368,7 @@ function show(name) {
 
 function begin() {
   const portrait = innerHeight >= innerWidth;
-  game = createGame({ cols: portrait ? 13 : 19, rows: portrait ? 16 : 11, level, leader });
+  game = createGame({ cols: portrait ? 13 : 19, rows: portrait ? 16 : 11, level, speed, leader });
   waiting = true;
   countdown = 0;
   shown = {};
@@ -424,7 +432,8 @@ function choose() {
   document.querySelectorAll('#roster button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === leader));
   document.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.level === level));
   const best = load(`best.${level}`, null);
-  $('#about').textContent = `限时 ${LEVELS[level].limit} 秒 · ${ABOUT[level]}${best ? ` · 最高 ${best.score} 分，最多 ${best.team} 只` : ''}`;
+  document.querySelectorAll('[data-speed]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.speed === speed));
+  $('#about').textContent = `限时 ${limitOf(level, speed)} 秒 · ${ABOUT[level]}${best ? ` · 最高 ${best.score} 分，最多 ${best.team} 只` : ''}`;
   $('#sound').textContent = sound ? '声音开' : '声音关';
   $('#pad-toggle').textContent = pad ? '方向键开' : '方向键关';
 }
@@ -439,6 +448,14 @@ $('#roster').append(...heads.map((_, i) => {
   return button;
 }));
 document.querySelectorAll('[data-level]').forEach((b) => { b.onclick = () => { level = b.dataset.level; save('level', level); choose(); }; });
+document.querySelectorAll('[data-speed]').forEach((b) => {
+  b.onclick = () => {
+    speed = b.dataset.speed;
+    save('speed', speed);
+    if (game) game.speed = speed; // 暂停里改速度，接着玩就生效
+    choose();
+  };
+});
 $('#sound').onclick = () => { sound = !sound; save('sound', sound); choose(); };
 $('#pad-toggle').onclick = () => { pad = !pad; save('pad', pad); choose(); };
 const home = () => { game = null; show('title'); choose(); $('#roster [aria-pressed="true"]').scrollIntoView({ block: 'nearest', inline: 'center' }); };

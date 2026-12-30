@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>大湾鸡贪吃鸡</title>
-  <link rel="icon" href="heads/01.webp?v=f9d77b4a68">
-  <link rel="stylesheet" href="styles.css?v=f9d77b4a68">
+  <link rel="icon" href="heads/01.webp?v=8330600168">
+  <link rel="stylesheet" href="styles.css?v=8330600168">
 </head>
 <body>
   <section id="title">
@@ -14,10 +14,17 @@
     <p class="tips">滑动屏幕转向，吃蛋挞收队员。<br>限时内集齐 22 只就通关！</p>
     <h2>选队长</h2>
     <div id="roster" role="group" aria-label="选队长"></div>
+    <div class="choices">
     <div id="levels" class="segment" role="group" aria-label="难度">
       <button data-level="easy">简单</button>
       <button data-level="normal">普通</button>
       <button data-level="hard">困难</button>
+    </div>
+    <div class="segment speeds" role="group" aria-label="速度">
+      <button data-speed="slow">慢速</button>
+      <button data-speed="mid">中速</button>
+      <button data-speed="fast">快速</button>
+    </div>
     </div>
     <p id="about"></p>
     <button id="start" class="primary">出发</button>
@@ -46,6 +53,11 @@
       <button data-dir="right" aria-label="右">▶</button>
     </div>
     <div id="pause" hidden>
+      <div class="segment speeds" role="group" aria-label="速度">
+      <button data-speed="slow">慢速</button>
+      <button data-speed="mid">中速</button>
+      <button data-speed="fast">快速</button>
+    </div>
       <div class="row">
         <button id="resume" class="primary">继续</button>
         <button id="quit">回首页</button>
@@ -63,6 +75,6 @@
     </div>
   </section>
 
-  <script type="module" src="main.js?v=f9d77b4a68"></script>
+  <script type="module" src="main.js?v=8330600168"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@ test('不能原地掉头；撞到自己结束，跟着队尾走没事，螺蛳�
   crash.cells.push([6, 6]);
   crash.members.push(5);
   turn(crash, 'down');
-  step(crash);
+  tick(crash, 1);
   assert.equal(crash.dead, 'self');
   const ghost = square();
   ghost.cells.push([6, 6]);
@@ -58,7 +58,7 @@ test('保肾丸救一次，换到能走的方向', () => {
   const game = make({ level: 'normal' });
   game.cells = [[12, 5]];
   game.shield = true;
-  step(game);
+  tick(game, 1);
   assert.equal(game.dead, false);
   assert.equal(game.shield, false);
   assert.notEqual(game.dir, 'right');
@@ -82,4 +82,28 @@ test('时间到了就结束；保肾丸停顿时不计时', () => {
   tick(game, 0.2);
   assert.equal(game.dead, 'time');
   assert.equal(game.left, 0);
+});
+
+test('快撞墙时有宽限，拐弯就没事', () => {
+  const game = make({ level: 'normal' });
+  game.cells = [[12, 5]];
+  step(game);
+  assert.equal(game.dead, false);
+  assert.equal(game.danger, true);
+  assert.equal(turn(game, 'up'), true);
+  tick(game, 0.01);
+  assert.deepEqual(game.cells[0], [12, 4]);
+  assert.equal(game.danger, false);
+});
+
+test('连按时以最后一下为准，但不能原地掉头', () => {
+  const game = make({ level: 'normal' });
+  turn(game, 'up');
+  assert.equal(turn(game, 'down'), true); // 按错了改主意
+  assert.deepEqual(game.turns, ['down']);
+  turn(game, 'left');
+  turn(game, 'right'); // 存满后换掉最后一步
+  assert.deepEqual(game.turns, ['down', 'right']);
+  assert.equal(turn(game, 'up'), false);
+  assert.equal(turn(make({ level: 'normal' }), 'left'), false);
 });

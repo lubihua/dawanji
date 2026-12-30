@@ -5,6 +5,11 @@ export const LEVELS = {
   normal: { name: '普通', step: 0.2, floor: 0.12, wrap: false, bags: 0, maxBags: 6, every: 4, limit: 120 },
   hard: { name: '困难', step: 0.15, floor: 0.09, wrap: false, bags: 4, maxBags: 14, every: 3, limit: 90 },
 };
+// 速度档：数值是每步用时的倍数
+export const SPEEDS = { slow: 1.5, mid: 1.15, fast: 0.85 };
+export const GRACE = 0.35; // 眼看要撞上时多等这么久，还来得及拐弯
+/** 这一局的限时（秒）：慢速按比例多给时间。 */
+export const limitOf = (level, speed = 'mid') => Math.round(LEVELS[level].limit * Math.max(1, SPEEDS[speed] / SPEEDS.mid));
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const BUFFS = { cola: 6, potato: 6, snail: 6 };
 const SPECIAL_TTL = 8;
@@ -13,10 +18,11 @@ const SPECIAL_EVERY = 7;
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 
-export function createGame({ cols = 13, rows = 17, level = 'normal', leader = 1, rng = Math.random } = {}) {
+export function createGame({ cols = 13, rows = 17, level = 'normal', speed = 'mid', leader = 1, rng = Math.random } = {}) {
   const y = Math.floor(rows / 2);
   const game = {
-    cols, rows, level, rng,
+    cols, rows, level, speed, rng,
+    danger: false, // 正在宽限中：再不拐弯就撞上
     cells: [[3, y]], // 队头在前
     members: [leader], // 和 cells 一一对应的角色编号
     previous: [[3, y]], // 上一步的位置，画面用来做平滑移动
@@ -28,7 +34,7 @@ export function createGame({ cols = 13, rows = 17, level = 'normal', leader = 1,
     shield: false,
     score: 0,
     time: 0,
-    left: LEVELS[level].limit, // 这一局还剩几秒
+    left: limitOf(level, speed), // 这一局还剩几秒
     wait: 0, // 距离走下一步还差多久（已累积的时间）
     pause: 0, // 保肾丸救回来后停一下
     nextSpecial: SPECIAL_EVERY / 2,
@@ -47,17 +53,29 @@ export function stepTime(game) {
   let t = Math.max(floor, step - (game.cells.length - 1) * 0.003);
   if (game.buffs.cola > 0) t *= 0.7;
   if (game.buffs.potato > 0) t *= 1.5;
-  return t;
+  return t * SPEEDS[game.speed];
 }
+
+export const opposite = (a, b) => DIRS[a][0] + DIRS[b][0] === 0 && DIRS[a][1] + DIRS[b][1] === 0;
 
 export function turn(game, dir) {
   if (!DIRS[dir] || game.dead) return false;
-  const last = game.turns[game.turns.length - 1] ?? game.dir;
-  const [ax, ay] = DIRS[last];
-  const [bx, by] = DIRS[dir];
-  // 不能原地掉头，也不记重复的方向；最多提前记两步
-  if ((ax + bx === 0 && ay + by === 0) || dir === last || game.turns.length >= 2) return false;
-  game.turns.push(dir);
+  // 快撞上时，这一下按键说了算，之前预存的不要了
+  if (game.danger) game.turns = [];
+  const queue = game.turns;
+  const last = queue[queue.length - 1] ?? game.dir;
+  if (dir === last) return false;
+  const before = queue.length > 1 ? queue[queue.length - 2] : game.dir;
+  // 最多预存两步；存满了，或者和刚按的正好相反（按错改主意），就换掉最后那一步
+  if (queue.length && (queue.length >= 2 || opposite(last, dir))) {
+    if (opposite(before, dir)) return false;
+    queue.pop();
+    if (dir !== before) queue.push(dir);
+    return true;
+  }
+  // 不能原地掉头
+  if (opposite(last, dir)) return false;
+  queue.push(dir);
   return true;
 }
 
@@ -183,8 +201,13 @@ export function tick(game, dt) {
     }
   }
   game.wait += dt;
-  if (game.wait >= stepTime(game)) {
-    game.wait = 0;
-    move(game);
-  }
+  const step = stepTime(game);
+  if (game.wait < step) return;
+  const next = target(game, game.turns[0] ?? game.dir);
+  const growing = game.items.some((i) => i.type === 'tart' && same(i.cell, next));
+  game.danger = Boolean(hits(game, next, growing));
+  if (game.danger && game.wait < step + GRACE) return;
+  game.danger = false;
+  game.wait = 0;
+  move(game);
 }
