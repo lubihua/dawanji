@@ -21,9 +21,9 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 
+/* 用百分比而不是 vh：旧版手机 Safari 的 100vh 会把底部藏到工具栏后面 */
+html, body { height: 100%; }
 body {
-  height: 100vh;
-  height: 100dvh;
   overflow: hidden;
   font-family: ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   font-weight: 600;
@@ -70,7 +70,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #3a8fd9; outline-offs
 /* 用 auto 外边距居中：放不下时从顶部开始滚动，不会被裁掉 */
 #home > :first-child { margin-top: auto; }
 #home > :last-child { margin-bottom: auto; }
-h1 { width: min(100%, 560px, 80dvh); }
+/* 带 dvh 的写法旧浏览器整条会忽略，所以前面先给一条 vh 的 */
+h1 { width: min(100%, 560px, 80vh); width: min(100%, 560px, 80dvh); }
 h1 img {
   display: block;
   width: 100%;
@@ -163,25 +164,34 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 }
 #toast.show { opacity: 1; }
 
-dialog {
+#win {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  padding: 14px;
+  overflow: auto;
+  background: #20101880;
+  z-index: 10;
+}
+.sheet {
   margin: auto;
   padding: 20px 28px;
   border: 5px solid #fff;
   border-radius: 28px;
-  color: var(--ink);
   background: var(--bg-bottom);
-  text-align: center;
 }
-dialog::backdrop { background: #20101880; }
-dialog img { width: 140px; }
-dialog h2 { color: var(--red); }
-dialog p { margin: 8px 0 14px; }
+.sheet img { width: 140px; }
+.sheet h2 { color: var(--red); }
+.sheet p { margin: 8px 0 14px; }
 .primary { background: var(--red); color: #fff; box-shadow: 0 3px 0 #b8243a; }
 
 /* 手机横屏：高度紧张，标题行和成绩并排，空间留给棋盘。 */
 @media (max-height: 500px) {
   #home { gap: 8px; }
-  h1 { width: min(100%, 90dvh); }
+  h1 { width: min(100%, 90vh); width: min(100%, 90dvh); }
   .card { padding: 4px 12px; }
   .card img { width: 48px; height: 48px; }
   header { position: absolute; left: 0; right: 0; justify-content: flex-start; gap: 10px; }

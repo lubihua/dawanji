@@ -88,7 +88,8 @@ const ui = {
     }
     $('#result').textContent = `用时 ${format(seconds)}${record ? '，新纪录！' : ''}`;
     $('#win img').src = SETS[settings.set].src(16);
-    $('#win').showModal();
+    $('#win').hidden = false;
+    $('#again').focus();
     [660, 880, 1100].forEach((freq, i) => setTimeout(() => ui.beep(freq), i * 130));
   },
   toast(text) {
@@ -116,7 +117,7 @@ const ui = {
 function stop() {
   game?.stop();
   game = null;
-  $('#win').close();
+  $('#win').hidden = true;
   $('#line polyline').setAttribute('points', '');
   $('#toast').classList.remove('show');
 }

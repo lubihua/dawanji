@@ -63,15 +63,18 @@
     </footer>
   </section>
 
-  <dialog id="win">
-    <img alt="">
-    <h2>全部消除！</h2>
-    <p id="result"></p>
-    <div class="row">
-      <button id="home-again">回首页</button>
-      <button id="again" class="primary">再来一局</button>
+  <!-- 不用 <dialog>：iOS 15.4 之前的 Safari 不支持 -->
+  <div id="win" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <img alt="">
+      <h2 id="win-title">全部消除！</h2>
+      <p id="result"></p>
+      <div class="row">
+        <button id="home-again">回首页</button>
+        <button id="again" class="primary">再来一局</button>
+      </div>
     </div>
-  </dialog>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
