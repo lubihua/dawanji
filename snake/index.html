@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>大湾鸡排排走</title>
+  <link rel="icon" href="heads/01.webp?v=c14b196cfb">
+  <link rel="stylesheet" href="styles.css?v=c14b196cfb">
+</head>
+<body>
+  <section id="title">
+    <a id="arcade" href="../">‹ 连连看 · 消消乐</a>
+    <h1 aria-label="大湾鸡排排走"><span>大</span><span>湾</span><span>鸡</span><br><span>排</span><span>排</span><span>走</span></h1>
+    <p class="tips">滑动屏幕转向，吃蛋挞收队员。<br>集齐 22 只大湾鸡就通关！</p>
+    <h2>选队长</h2>
+    <div id="roster" role="group" aria-label="选队长"></div>
+    <div id="levels" class="segment" role="group" aria-label="难度">
+      <button data-level="easy">简单</button>
+      <button data-level="normal">普通</button>
+      <button data-level="hard">困难</button>
+    </div>
+    <p id="about"></p>
+    <button id="start" class="primary">出发</button>
+    <div class="row">
+      <button id="pad-toggle"></button>
+      <button id="sound"></button>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <header>
+      <span class="chip" id="hud-team"></span>
+      <span class="chip" id="hud-score"></span>
+      <span id="hud-buffs"></span>
+      <button id="menu">暂停</button>
+    </header>
+    <div id="arena">
+      <canvas id="board" aria-label="游戏画面"></canvas>
+      <p id="ready">滑一下开始</p>
+    </div>
+    <div id="pad">
+      <button data-dir="up" aria-label="上">▲</button>
+      <button data-dir="left" aria-label="左">◀</button>
+      <button data-dir="down" aria-label="下">▼</button>
+      <button data-dir="right" aria-label="右">▶</button>
+    </div>
+    <div id="pause" hidden>
+      <div class="row">
+        <button id="resume" class="primary">继续</button>
+        <button id="quit">回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="result-title"></h2>
+    <p id="result-text"></p>
+    <div id="family" aria-label="这一局收到的大湾鸡"></div>
+    <div class="row">
+      <button id="home">回首页</button>
+      <button id="again" class="primary">再来一局</button>
+    </div>
+  </section>
+
+  <script type="module" src="main.js?v=c14b196cfb"></script>
+</body>
+</html>

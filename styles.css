@@ -104,6 +104,7 @@ h1 img {
 .card.red { background: var(--red); box-shadow: 0 6px 0 #b8243a; }
 .card.yellow { background: var(--orange); box-shadow: 0 6px 0 #cf7d0c; }
 .card.pink { background: #f7699b; box-shadow: 0 6px 0 #c9406f; }
+.card.green { background: #2fb968; box-shadow: 0 6px 0 #1f8a4a; }
 .card img { width: 72px; height: 72px; }
 .card strong { display: block; font-size: 28px; letter-spacing: 3px; text-shadow: 0 2px 0 #0003; }
 .card small { font-size: 13px; }
@@ -328,11 +329,11 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 @media (max-height: 500px) {
   #home { gap: 8px; }
   h1 { width: min(100%, 72vh); width: min(100%, 72dvh); }
-  /* 三个玩法并排，不用往下滚 */
+  /* 四个玩法并排，不用往下滚 */
   .modes { width: min(100%, 760px); flex-wrap: nowrap; gap: 10px; }
-  .card { flex-basis: 0; min-width: 0; padding: 4px 8px; gap: 8px; }
-  .card img { width: 44px; height: 44px; }
-  .card strong { font-size: 20px; letter-spacing: 1px; }
+  .card { flex-basis: 0; min-width: 0; padding: 4px 6px; gap: 6px; justify-content: center; }
+  .card img { width: 36px; height: 36px; }
+  .card strong { font-size: 18px; letter-spacing: 0; white-space: nowrap; }
   .card small { display: none; }
   header { position: absolute; left: 0; right: 0; justify-content: flex-start; gap: 10px; }
   header h2 { font-size: 18px; }
@@ -341,14 +342,15 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   footer button { padding: 3px 12px; }
 }
 
-/* 矮一点的竖屏手机：标题图和卡片收小，三个玩法一屏放下 */
+/* 矮一点的竖屏手机：标题图和卡片收小，四个玩法排成两行两列，一屏放下 */
 @media (orientation: portrait) and (max-height: 700px) {
   #home { gap: 10px; }
   h1 { width: min(100%, 52vh); width: min(100%, 52dvh); }
   .modes { gap: 11px; }
-  .card { padding: 6px 14px; }
-  .card img { width: 56px; height: 56px; }
-  .card strong { font-size: 22px; }
+  .card { flex: 1 1 calc(50% - 6px); min-width: 0; padding: 6px 8px; gap: 8px; }
+  .card img { width: 46px; height: 46px; }
+  .card strong { font-size: 20px; letter-spacing: 1px; white-space: nowrap; }
+  .card small { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
