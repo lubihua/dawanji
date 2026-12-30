@@ -103,6 +103,7 @@ h1 img {
 .card:hover { transform: translateY(-3px); }
 .card.red { background: var(--red); box-shadow: 0 6px 0 #b8243a; }
 .card.yellow { background: var(--orange); box-shadow: 0 6px 0 #cf7d0c; }
+.card.green { background: #27a862; box-shadow: 0 6px 0 #17703f; }
 .card img { width: 72px; height: 72px; }
 .card strong { display: block; font-size: 28px; letter-spacing: 3px; text-shadow: 0 2px 0 #0003; }
 .card small { font-size: 13px; }
@@ -326,14 +327,28 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 /* 手机横屏：高度紧张，标题行和成绩并排，空间留给棋盘。 */
 @media (max-height: 500px) {
   #home { gap: 8px; }
-  h1 { width: min(100%, 90vh); width: min(100%, 90dvh); }
-  .card { padding: 4px 12px; }
-  .card img { width: 48px; height: 48px; }
+  h1 { width: min(100%, 72vh); width: min(100%, 72dvh); }
+  /* 三个玩法并排，不用往下滚 */
+  .modes { width: min(100%, 760px); flex-wrap: nowrap; gap: 10px; }
+  .card { flex-basis: 0; min-width: 0; padding: 4px 8px; gap: 8px; }
+  .card img { width: 44px; height: 44px; }
+  .card strong { font-size: 20px; letter-spacing: 1px; }
+  .card small { display: none; }
   header { position: absolute; left: 0; right: 0; justify-content: flex-start; gap: 10px; }
   header h2 { font-size: 18px; }
   header .sound { display: none; }
   #stats { justify-content: flex-end; min-height: 30px; align-items: center; }
   footer button { padding: 3px 12px; }
+}
+
+/* 矮一点的竖屏手机：标题图和卡片收小，三个玩法一屏放下 */
+@media (orientation: portrait) and (max-height: 700px) {
+  #home { gap: 10px; }
+  h1 { width: min(100%, 52vh); width: min(100%, 52dvh); }
+  .modes { gap: 11px; }
+  .card { padding: 6px 14px; }
+  .card img { width: 56px; height: 56px; }
+  .card strong { font-size: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>大湾鸡大冒险</title>
+  <link rel="icon" href="chars/01.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+
+  <section id="title">
+    <h1 aria-label="大湾鸡大冒险"><span>大</span><span>湾</span><span>鸡</span><br><span>大</span><span>冒</span><span>险</span></h1>
+    <div class="row">
+      <button id="start" class="primary">开始游戏</button>
+      <button id="sound"></button>
+    </div>
+    <a id="arcade" href="../">‹ 连连看 · 消消乐</a>
+    <p class="tips">左手按方向，右手按跳。顶“福”砖有惊喜。横屏玩视野更大。<br>电脑：方向键移动，空格跳，X 丢薯条。</p>
+  </section>
+
+  <section id="select" hidden>
+    <header>
+      <button id="back">‹ 返回</button>
+      <h2>选一只大湾鸡</h2>
+    </header>
+    <div id="roster" role="group" aria-label="选角色"></div>
+    <footer>
+      <img class="current" alt="选中的角色">
+      <button id="go" class="primary">就选它，出发！</button>
+    </footer>
+  </section>
+
+  <section id="map" hidden>
+    <header>
+      <button id="map-back">‹ 换角色</button>
+      <h2>大湾区地图</h2>
+    </header>
+    <div id="board">
+      <div id="levels" role="group" aria-label="选关卡"></div>
+      <img id="walker" class="current" alt="当前角色">
+    </div>
+    <footer>
+      <p id="stage-name"></p>
+      <button id="play" class="primary">进入关卡</button>
+    </footer>
+  </section>
+
+  <section id="game" hidden>
+    <canvas id="screen" aria-label="游戏画面"></canvas>
+    <div id="hud">
+      <span class="count"><img class="current" alt="命">×<b id="hud-lives"></b></span>
+      <span class="count" id="hud-tart">×<b id="hud-tarts"></b></span>
+      <span class="chip" id="hud-stage"></span>
+      <span class="chip" id="hud-time"></span>
+      <span id="hud-buffs"></span>
+    </div>
+    <button id="menu">暂停</button>
+    <div id="controls">
+      <div class="move">
+        <div class="key" data-key="left">◀</div>
+        <div class="key" data-key="right">▶</div>
+      </div>
+      <div class="act">
+        <div class="key" data-key="fire" id="fire" hidden>丢</div>
+        <div class="key big" data-key="jump">跳</div>
+      </div>
+    </div>
+    <div id="intro" hidden>
+      <p id="intro-stage"></p>
+      <h2 id="intro-name"></h2>
+      <div class="count"><img class="current" alt="">×<b id="intro-lives"></b></div>
+      <p id="intro-tip"></p>
+    </div>
+    <div id="pause" hidden>
+      <div class="row">
+        <button id="resume" class="primary">继续</button>
+        <button id="quit">回地图</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="result-title"></h2>
+    <p id="result-text"></p>
+    <div class="row">
+      <button id="home">换角色</button>
+      <button id="to-map">地图</button>
+      <button id="again">再来一次</button>
+      <button id="next" class="primary" hidden>下一关</button>
+    </div>
+  </section>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

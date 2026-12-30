@@ -6,16 +6,17 @@
 
 大湾鸡角色的网页小游戏，手机和电脑都能玩。
 
-- **连连看**：两张相同的牌，连线不超过两个弯才能消除
-- **消消乐**：两张相同的牌，点一下就消
-
-可选整身版 / 头像版、三档难度、浅色 / 黑底。
+- **连连看**：两只相同的鸡，连线不超过两个弯才能消除
+- **消消乐**：三只排成一线就消除，30 关闯关
+- **大冒险**：横版跑跳顶砖，大湾区 5 关（[直接进入](https://lubihua.github.io/dawanji/run/)）
 
 ## 本地运行
 
     npm start      # 打开 http://localhost:8000
     npm test
 
-纯静态页面，无依赖、无需构建。
+纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录。
 
-角色图与标题图由豆包 AI 生成。
+## 素材来源
+
+角色图与标题图由豆包 AI 生成。大冒险的地形、敌人和远景来自 [Kenney New Platformer Pack](https://kenney.nl/assets/new-platformer-pack)（CC0），部分道具图标来自 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)（MIT），许可证在 `run/img/`。
