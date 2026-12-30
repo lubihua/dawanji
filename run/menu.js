@@ -1,5 +1,5 @@
 // 菜单后面的动态画面：标题/选角/结算用街景，选关用大地图。
-import { background, tile, luckyBlock, ready } from './art.js?v=1bb5c79c98';
+import { background, tile, luckyBlock, ready } from './art.js?v=e0ff57a3d3';
 
 /** 街景：云和地标慢慢移动，几只大湾鸡排成一排在地上蹦。 */
 export function drawStreet(c, width, height, scale, time, heroes) {

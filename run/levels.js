@@ -150,7 +150,7 @@ const rooftops = build(204, ({ put, ground, stack, stairs, foe, at }) => {
   stack(30, 2, '=', 2);
   ground(40, 52);
   put(44, 6, 'BHB');
-  put(48, 4, 'r');
+  put(48, 2, 'r');
   put(55, 8, 'TT');
   put(60, 7, '-');
   put(63, 4, 'ooo');
@@ -163,7 +163,7 @@ const rooftops = build(204, ({ put, ground, stack, stairs, foe, at }) => {
   ground(100, 122);
   at('K', 102);
   put(108, 6, 'B?C?B');
-  put(112, 3, 'r');
+  put(112, 2, 'r');
   foe('a', 116, 120);
   put(125, 9, '-');
   put(134, 8, 'TT');
@@ -173,7 +173,7 @@ const rooftops = build(204, ({ put, ground, stack, stairs, foe, at }) => {
   ground(146, 168);
   put(150, 6, '?L?');
   foe('g', 157, 160, 163);
-  put(161, 4, 'r');
+  put(161, 2, 'r');
   put(166, 3, 'P');
   put(164, 6, 'BBB');
   put(171, 8, '-');
@@ -188,7 +188,7 @@ const storm = build(110, ({ put, ground, stack, foe, at }) => {
   ground(0, 24);
   put(8, 6, '?H?');
   foe('g', 16, 20);
-  put(22, 4, 'r');
+  put(22, 2, 'r');
   put(27, 9, '-');
   ground(34, 52);
   put(39, 6, 'BFB');
@@ -197,7 +197,7 @@ const storm = build(110, ({ put, ground, stack, foe, at }) => {
   at('K', 58);
   put(62, 6, '?F?');
   put(72, 7, 'BBB');
-  put(72, 3, 'Z');
+  put(72, 2, 'Z');
   put(84, 7, 'BBB');
   put(90, 6, '?P?');
   at('G', 104);
@@ -301,7 +301,7 @@ const macau = build(204, ({ put, ground, stack, stairs, foe, at }) => {
   put(44, 2, 'ooooo');
   put(43, 7, 'TT');
   foe('a', 52, 60);
-  put(56, 3, 'r');
+  put(56, 2, 'r');
   put(56, 6, '?C?');
   put(66, 7, 'm');
   stack(70, 3, '=', 3);
@@ -310,7 +310,7 @@ const macau = build(204, ({ put, ground, stack, stairs, foe, at }) => {
   put(84, 6, '?L?');
   foe('g', 90, 93, 96);
   put(91, 6, 'BBBBB');
-  put(100, 3, 'r');
+  put(100, 2, 'r');
   stack(104, 2, '=', 2);
   put(111, 7, '|');
   ground(117, 140);
@@ -324,7 +324,7 @@ const macau = build(204, ({ put, ground, stack, stairs, foe, at }) => {
   put(155, 5, 'oo');
   ground(161, 203);
   put(166, 6, '?F?');
-  put(171, 3, 'r');
+  put(171, 2, 'r');
   foe('a', 174, 180);
   foe('g', 177);
   stairs(188, 4);
@@ -342,7 +342,7 @@ const skyline = build(212, ({ put, ground, stack, stairs, foe, at }) => {
   put(45, 9, '-');
   ground(53, 66);
   foe('a', 60);
-  put(62, 3, 'r');
+  put(62, 2, 'r');
   put(69, 7, '|');
   put(75, 7, 'TT');
   put(75, 4, 'oo');
@@ -351,7 +351,7 @@ const skyline = build(212, ({ put, ground, stack, stairs, foe, at }) => {
   at('K', 89);
   put(95, 6, 'B?C?B');
   foe('g', 100, 104);
-  put(102, 3, 'r');
+  put(102, 2, 'r');
   stack(110, 3, '=', 3);
   put(116, 6, '|');
   put(122, 6, 'TTT');
@@ -364,7 +364,7 @@ const skyline = build(212, ({ put, ground, stack, stairs, foe, at }) => {
   put(155, 8, 'TT');
   put(160, 7, 'TT');
   put(165, 9, '-');
-  put(166, 4, 'r');
+  put(166, 2, 'r');
   put(171, 5, 'oo');
   ground(174, 188);
   put(178, 6, '?L?');
@@ -385,7 +385,7 @@ const finale = build(176, ({ put, ground, stack, stairs, foe, at }) => {
   put(38, 5, 'oo');
   ground(43, 66);
   put(48, 6, 'B?F?B');
-  put(54, 3, 'r');
+  put(54, 2, 'r');
   foe('a', 58, 62);
   put(69, 7, '|');
   ground(75, 92);
@@ -400,7 +400,7 @@ const finale = build(176, ({ put, ground, stack, stairs, foe, at }) => {
   put(116, 6, '?F?');
   put(121, 6, '?C?');
   put(132, 7, 'BBB');
-  put(133, 3, 'Z');
+  put(133, 2, 'Z');
   put(146, 7, 'BBB');
   put(152, 6, '?P?');
   at('G', 168);

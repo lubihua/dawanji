@@ -12,14 +12,26 @@ const flat = (...extra) => {
   return { rows: rows.map((r) => r.join('')) };
 };
 
-test('站在地面上不会下沉，按跳能跳三格高', () => {
+test('站在地面上不会下沉，按跳能跳四格多高', () => {
   const world = createWorld(flat());
   run(world, {}, 0.5);
   assert.ok(world.player.ground);
   const floor = world.player.y;
   let top = floor;
   for (let i = 0; i < 120; i++) { step(world, { ...idle, jump: true }, DT); top = Math.min(top, world.player.y); }
-  assert.ok(floor - top > 3 * TILE && floor - top < 4 * TILE, String(floor - top));
+  assert.ok(floor - top > 4.2 * TILE && floor - top < 5 * TILE, String(floor - top));
+});
+
+test('从地面能跳到悬空砖的上面，大个子小个子都行', () => {
+  for (const power of ['small', 'big']) {
+    const world = createWorld(flat([10, 6, 'B'], [11, 6, 'B'], [12, 6, 'B'], [13, 6, 'B']), { power });
+    world.player.x = 7.5 * TILE;
+    run(world, { right: true }, 0.2);
+    run(world, { right: true, jump: true }, 0.55);
+    run(world, {}, 0.6);
+    assert.ok(world.player.ground);
+    assert.equal(world.player.y + world.player.h, 6 * TILE, power);
+  }
 });
 
 test('顶汉堡砖出汉堡，吃到变大，变大后能撞碎砖', () => {

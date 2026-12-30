@@ -4,8 +4,9 @@ const GRAVITY = 1800;
 const MAX_FALL = 640;
 const RUN = 175;
 const COLA_RUN = 250;
-const JUMP = 625;
-const COLA_JUMP = 705;
+// 起跳最高约 4.5 格：问号砖悬在离地 3 格处，砖顶是 4 格，要跳得上去
+const JUMP = 720;
+const COLA_JUMP = 790;
 const ACCEL = 1100;
 const FRICTION = 1500;
 const COYOTE = 0.1; // 走出边缘后还能起跳的时间

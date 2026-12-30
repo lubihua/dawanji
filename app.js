@@ -1,8 +1,8 @@
 // 首页、设置、主题、声音和成绩。连连看在 game.js，消消乐在 crush.js。
-import { startGame } from './game.js?v=1bb5c79c98';
-import { startCrush, FREE } from './crush.js?v=1bb5c79c98';
-import { LEVELS } from './levels.js?v=1bb5c79c98';
-import { watchImages, preload } from './images.js?v=1bb5c79c98';
+import { startGame } from './game.js?v=e0ff57a3d3';
+import { startCrush, FREE } from './crush.js?v=e0ff57a3d3';
+import { LEVELS } from './levels.js?v=e0ff57a3d3';
+import { watchImages, preload } from './images.js?v=e0ff57a3d3';
 
 const MODES = {
   link: { name: '连连看', start: startGame },
@@ -13,7 +13,7 @@ const SETS = {
   body: { dir: 'assets', count: 20, tall: 1.3, distinct: [1, 3, 4, 7, 8, 10, 12, 15, 16, 19] },
   heads: { dir: 'heads', count: 22, tall: 1, distinct: [1, 3, 4, 7, 8, 10, 12, 15, 17, 19] },
 };
-for (const set of Object.values(SETS)) set.src = (kind) => `${set.dir}/${String(kind).padStart(2, '0')}.webp?v=1bb5c79c98`;
+for (const set of Object.values(SETS)) set.src = (kind) => `${set.dir}/${String(kind).padStart(2, '0')}.webp?v=e0ff57a3d3`;
 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
