@@ -362,6 +362,11 @@ export function scenery(c, city) {
   c.save();
   c.lineJoin = 'round';
   SCENES[city](c);
+  c.restore();
+}
+
+/** 左下角的地名牌。单独画，像素版里字才不糊。 */
+export function placeName(c, city) {
   // 左下角挂个地名牌
   c.fillStyle = '#ffffffd9';
   c.fillRect(8, 530, 46, 22);
@@ -373,5 +378,4 @@ export function scenery(c, city) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(city, 31, 542);
-  c.restore();
 }

@@ -1,10 +1,19 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { createGame, tick, push, flap, roar, stars, reach, needed, LEVELS, W, H, RAGE_FULL } from './game.js?v=f7c15aa64c';
-import { icon, eagle as drawEagle, sprite } from './art.js?v=f7c15aa64c';
-import { scenery } from './scenery.js?v=f7c15aa64c';
+import { createGame, tick, push, flap, roar, stars, reach, needed, LEVELS, W, H, RAGE_FULL } from './game.js?v=c21385f901';
+import { icon, eagle as drawEagle, sprite } from './art.js?v=c21385f901';
+import { scenery, placeName } from './scenery.js?v=c21385f901';
 
 const $ = (s) => document.querySelector(s);
-const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=f7c15aa64c`;
+// 主页选的画风，所有游戏共用；像素版换一套图
+const readArt = () => {
+  try { return JSON.parse(localStorage.getItem('dawanji.art')) === 'pixel'; } catch { return false; }
+};
+const PIXEL = readArt();
+const ART = PIXEL ? 'pixel/' : '';
+document.body.classList.toggle('pixel', PIXEL);
+// 按返回键回到旧页面时，画风改过就重新载入
+addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=c21385f901`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-chase.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -137,17 +146,22 @@ function ground() {
   const key = [game.cfg.city, canvas.width, canvas.height].join();
   if (backdrop?.key !== key) {
     const image = document.createElement('canvas');
-    image.width = Math.ceil(W * view.scale);
-    image.height = Math.ceil(H * view.scale);
+    // 像素版的场景：一个色块约两个屏幕点
+    const scale = PIXEL ? (view.scale / view.ratio) * 0.6 : view.scale;
+    image.width = Math.ceil(W * scale);
+    image.height = Math.ceil(H * scale);
     const c = image.getContext('2d');
-    c.scale(view.scale, view.scale);
+    c.scale(scale, scale);
     scenery(c, game.cfg.city);
-    backdrop = { key, image };
+    backdrop = { key, image, scale };
   }
   ctx.save();
   rounded(0, 0, W, H, 18);
   ctx.clip();
-  ctx.drawImage(backdrop.image, 0, 0, backdrop.image.width / view.scale, backdrop.image.height / view.scale);
+  ctx.imageSmoothingEnabled = !PIXEL;
+  ctx.drawImage(backdrop.image, 0, 0, backdrop.image.width / backdrop.scale, backdrop.image.height / backdrop.scale);
+  ctx.imageSmoothingEnabled = true;
+  placeName(ctx, game.cfg.city);
   ctx.restore();
   rounded(0, 0, W, H, 18);
   ctx.lineWidth = 5;
@@ -248,6 +262,20 @@ function mother() {
   }
 }
 
+const tiny = document.createElement('canvas');
+tiny.width = 80;
+tiny.height = 60;
+function pixelEagle(beat, mood, tuck) {
+  const c = tiny.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, 80, 60);
+  c.setTransform(0.5, 0, 0, 0.5, 40, 30);
+  drawEagle(c, beat, mood, tuck);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(tiny, -80, -60, 160, 120);
+  ctx.imageSmoothingEnabled = true;
+}
+
 function bird(e) {
   ctx.fillStyle = '#35303f30';
   circle(e.x, e.y + 34, 26, 10);
@@ -260,7 +288,9 @@ function bird(e) {
   if (e.state === 'aim') ctx.translate(Math.sin(clock * 45) * 1.5, 0);
   if (e.state === 'stun') ctx.rotate(Math.sin(clock * 9) * 0.25);
   const mood = e.state === 'stun' ? 'dizzy' : e.state === 'aim' || dive ? 'angry' : 'calm';
-  drawEagle(ctx, e.state === 'stun' || dive ? 0 : Math.sin(clock * 9), mood, dive ? 1 : 0);
+  const beat = e.state === 'stun' || dive ? 0 : Math.sin(clock * 9);
+  if (PIXEL) pixelEagle(beat, mood, dive ? 1 : 0);
+  else drawEagle(ctx, beat, mood, dive ? 1 : 0);
   ctx.restore();
   if (e.state === 'stun') for (let i = 0; i < 3; i++) label('★', e.x + Math.cos(clock * 6 + i * 2.1) * 24, e.y - 22 + Math.sin(clock * 6 + i * 2.1) * 7, 17, '#ffb300');
   if (e.state === 'aim') label('!', e.x + 46, e.y - 30, 34, '#e8392f');
@@ -485,7 +515,9 @@ $('#help-open').onclick = () => help(true);
 $('#help-pause').onclick = () => help(true);
 $('#help-close').onclick = () => help(false);
 const sample = $('#help-eagle').getContext('2d');
-sample.setTransform(2, 0, 0, 2, 150, 100);
+if (PIXEL) Object.assign(sample.canvas, { width: 100, height: 60 });
+const zoom = sample.canvas.width / 150;
+sample.setTransform(zoom, 0, 0, zoom, 75 * zoom, 50 * zoom);
 drawEagle(sample, 0.3, 'angry');
 // 给自动化测试看状态用
 window.dawanjiChase = { get game() { return game; } };

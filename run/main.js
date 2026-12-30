@@ -1,8 +1,8 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { createWorld, step, TILE, BUFFS } from './world.js?v=f7c15aa64c';
-import { LEVELS } from './levels.js?v=f7c15aa64c';
-import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js?v=f7c15aa64c';
-import { drawStreet, drawMap } from './menu.js?v=f7c15aa64c';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=c21385f901';
+import { LEVELS } from './levels.js?v=c21385f901';
+import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js?v=c21385f901';
+import { drawStreet, drawMap } from './menu.js?v=c21385f901';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -15,7 +15,16 @@ const DT = 1 / 120;
 const LIVES = 3;
 const NAMES = { burger: '汉堡包：变大啦！', fries: '薯条：按“丢”打敌人', cola: '可乐：跑得快跳得高', potato: '番薯：空中能再跳一次', snail: '螺蛳粉：臭气护体！', pill: '补肾丸：加一条命' };
 const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
-const src = (n) => `chars/${String(n).padStart(2, '0')}.webp?v=f7c15aa64c`;
+// 主页选的画风，所有游戏共用；像素版换一套图
+const readArt = () => {
+  try { return JSON.parse(localStorage.getItem('dawanji.art')) === 'pixel'; } catch { return false; }
+};
+const PIXEL = readArt();
+const ART = PIXEL ? 'pixel/' : '';
+document.body.classList.toggle('pixel', PIXEL);
+// 按返回键回到旧页面时，画风改过就重新载入
+addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=c21385f901`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }

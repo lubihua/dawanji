@@ -1,9 +1,18 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { createGame, tick, turn, stepTime, opposite, limitOf, COUNT, LEVELS, SPEEDS } from './game.js?v=f7c15aa64c';
-import { icon, sprite } from './art.js?v=f7c15aa64c';
+import { createGame, tick, turn, stepTime, opposite, limitOf, COUNT, LEVELS, SPEEDS } from './game.js?v=c21385f901';
+import { icon, sprite } from './art.js?v=c21385f901';
 
 const $ = (s) => document.querySelector(s);
-const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=f7c15aa64c`;
+// 主页选的画风，所有游戏共用；像素版换一套图
+const readArt = () => {
+  try { return JSON.parse(localStorage.getItem('dawanji.art')) === 'pixel'; } catch { return false; }
+};
+const PIXEL = readArt();
+const ART = PIXEL ? 'pixel/' : '';
+document.body.classList.toggle('pixel', PIXEL);
+// 按返回键回到旧页面时，画风改过就重新载入
+addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=c21385f901`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-snake.${name}`)) ?? fallback; } catch { return fallback; }
 };

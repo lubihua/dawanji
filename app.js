@@ -1,8 +1,8 @@
 // 首页、设置、主题、声音和成绩。连连看在 game.js，消消乐在 crush.js。
-import { startGame } from './game.js?v=f7c15aa64c';
-import { startCrush, FREE } from './crush.js?v=f7c15aa64c';
-import { LEVELS } from './levels.js?v=f7c15aa64c';
-import { watchImages, preload } from './images.js?v=f7c15aa64c';
+import { startGame } from './game.js?v=c21385f901';
+import { startCrush, FREE } from './crush.js?v=c21385f901';
+import { LEVELS } from './levels.js?v=c21385f901';
+import { watchImages, preload } from './images.js?v=c21385f901';
 
 const MODES = {
   link: { name: '连连看', start: startGame },
@@ -13,7 +13,9 @@ const SETS = {
   body: { dir: 'assets', count: 20, tall: 1.3, distinct: [1, 3, 4, 7, 8, 10, 12, 15, 16, 19] },
   heads: { dir: 'heads', count: 22, tall: 1, distinct: [1, 3, 4, 7, 8, 10, 12, 15, 17, 19] },
 };
-for (const set of Object.values(SETS)) set.src = (kind) => `${set.dir}/${String(kind).padStart(2, '0')}.webp?v=f7c15aa64c`;
+// 像素版的图放在 pixel/ 下，文件名一样
+const artDir = () => (settings.art === 'pixel' ? 'pixel/' : '');
+for (const set of Object.values(SETS)) set.src = (kind) => `${artDir()}${set.dir}/${String(kind).padStart(2, '0')}.webp?v=c21385f901`;
 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
@@ -37,6 +39,7 @@ const settings = {
   set: load('set', 'body'),
   level: load('level', 'normal'),
   sound: load('sound', true),
+  art: load('art', 'photo'), // 画风，所有游戏共用
   dark: load('dark', false),
 };
 // 旧的头像版链接 heads.html 会带着 ?set=heads 跳过来。
@@ -254,10 +257,18 @@ function route() {
 const leave = () => { location.hash = mode === 'link' ? '' : 'map'; };
 
 function showSettings() {
+  const pixel = settings.art === 'pixel';
+  document.body.classList.toggle('pixel', pixel);
+  $('h1 img').src = pixel ? `pixel/art/banner.webp?v=c21385f901` : `art/banner.webp`;
+  // 卡片上的头像换画风，不换角色
+  document.querySelectorAll('.card img').forEach((img) => {
+    const kind = img.getAttribute('src').match(/(\d\d)\.webp/);
+    if (kind) img.src = SETS.heads.src(Number(kind[1]));
+  });
   const set = SETS[settings.set];
   preload(Array.from({ length: set.count }, (_, i) => set.src(i + 1)));
   document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
-  for (const name of ['set', 'level']) {
+  for (const name of ['set', 'level', 'art']) {
     document.querySelectorAll(`[data-${name}]`).forEach((button) => {
       button.setAttribute('aria-pressed', button.dataset[name] === settings[name]);
     });
@@ -266,7 +277,7 @@ function showSettings() {
   document.querySelectorAll('.sound').forEach((b) => { b.textContent = settings.sound ? '声音开' : '声音关'; });
 }
 
-for (const name of ['set', 'level']) {
+for (const name of ['set', 'level', 'art']) {
   document.querySelectorAll(`[data-${name}]`).forEach((button) => {
     button.onclick = () => {
       settings[name] = button.dataset[name];

@@ -1,6 +1,6 @@
 // 地形、砖块、敌人、远景用 Kenney 的 CC0 素材，道具图标用 Fluent Emoji（MIT），见 img/ 里的许可证。
 // 补肾丸、蛋挞、乌云、台风和城市地标是画布现画的。不用 roundRect（iOS 16 才有）。
-import { TILES, ENEMIES } from './atlas.js?v=f7c15aa64c';
+import { TILES, ENEMIES } from './atlas.js?v=c21385f901';
 
 const INK = '#35303f';
 
@@ -138,7 +138,7 @@ export let ready = false;
 Promise.all(IMAGES.map((name) => new Promise((done) => {
   const image = new Image();
   image.onload = image.onerror = done;
-  image.src = `img/${name}.png?v=f7c15aa64c`;
+  image.src = `img/${name}.png?v=c21385f901`;
   images[name] = image;
 }))).then(() => { ready = true; });
 
