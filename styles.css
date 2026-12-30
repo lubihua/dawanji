@@ -103,7 +103,7 @@ h1 img {
 .card:hover { transform: translateY(-3px); }
 .card.red { background: var(--red); box-shadow: 0 6px 0 #b8243a; }
 .card.yellow { background: var(--orange); box-shadow: 0 6px 0 #cf7d0c; }
-.card.green { background: #27a862; box-shadow: 0 6px 0 #17703f; }
+.card.pink { background: #f7699b; box-shadow: 0 6px 0 #c9406f; }
 .card img { width: 72px; height: 72px; }
 .card strong { display: block; font-size: 28px; letter-spacing: 3px; text-shadow: 0 2px 0 #0003; }
 .card small { font-size: 13px; }
