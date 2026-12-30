@@ -1,6 +1,6 @@
 // 地形、砖块、敌人、远景用 Kenney 的 CC0 素材，道具图标用 Fluent Emoji（MIT），见 img/ 里的许可证。
-// 保肾丸、蛋挞、乌云、台风和城市地标是画布现画的。不用 roundRect（iOS 16 才有）。
-import { TILES, ENEMIES } from './atlas.js?v=8330600168';
+// 补肾丸、蛋挞、乌云、台风和城市地标是画布现画的。不用 roundRect（iOS 16 才有）。
+import { TILES, ENEMIES } from './atlas.js?v=f7c15aa64c';
 
 const INK = '#35303f';
 
@@ -68,7 +68,7 @@ const STICKERS = {
     box(c, 6, 8, 20, 23.5, 6, grad(c, 8, 31, '#a86a32', '#5e3413'), INK);
     box(c, 8, 13, 16, 14, 2, '#fff5da', '#c9a24a', 0.8);
     c.fillStyle = '#b01e18'; c.font = 'bold 7px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('保肾', 16, 17.5);
+    c.fillText('补肾', 16, 17.5);
     c.fillText('丸', 16, 23.5);
     shine(c, 9, 16, 1.1, 6, 0);
   },
@@ -138,7 +138,7 @@ export let ready = false;
 Promise.all(IMAGES.map((name) => new Promise((done) => {
   const image = new Image();
   image.onload = image.onerror = done;
-  image.src = `img/${name}.png?v=8330600168`;
+  image.src = `img/${name}.png?v=f7c15aa64c`;
   images[name] = image;
 }))).then(() => { ready = true; });
 

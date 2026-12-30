@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>大湾鸡老鹰抓小鸡</title>
+  <link rel="icon" href="heads/01.webp?v=f7c15aa64c">
+  <link rel="stylesheet" href="styles.css?v=f7c15aa64c">
+</head>
+<body>
+  <section id="title">
+    <a id="arcade" href="../">‹ 嘉年华首页</a>
+    <h1 aria-label="老鹰抓小鸡"><span>老</span><span>鹰</span><span>抓</span><span>小</span><span>鸡</span></h1>
+    <p class="tips">拖动鸡妈妈，挡住老鹰，护住身后的小鸡。<br>撑到时间结束，保住够数的小鸡就过关！</p>
+    <h2>选鸡妈妈</h2>
+    <div id="roster" role="group" aria-label="选鸡妈妈"></div>
+    <div id="levels" role="group" aria-label="选关卡"></div>
+    <p id="about"></p>
+    <button id="start" class="primary">开始</button>
+    <div class="row">
+      <button id="help-open">玩法说明</button>
+      <button id="sound"></button>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <header>
+      <span class="chip" id="hud-time"></span>
+      <span class="chip" id="hud-chicks"></span>
+      <span class="chip" id="hud-score"></span>
+      <button id="menu">暂停</button>
+    </header>
+    <div id="arena">
+      <canvas id="board" aria-label="游戏画面"></canvas>
+      <p id="ready"></p>
+    </div>
+    <footer>
+      <button id="wings" class="primary">张开翅膀</button>
+      <button id="rage"><i></i><b>怒气</b></button>
+    </footer>
+    <div id="pause" hidden>
+      <div class="row">
+        <button id="resume" class="primary">继续</button>
+        <button id="quit">回首页</button>
+        <button id="help-pause">玩法说明</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="result-title"></h2>
+    <p id="stars"></p>
+    <p id="result-text"></p>
+    <div id="family" aria-label="保住的小鸡"></div>
+    <div class="row">
+      <button id="home">回首页</button>
+      <button id="again">再来一次</button>
+      <button id="next" class="primary">下一关</button>
+    </div>
+  </section>
+
+  <!-- 不用 <dialog>：iOS 15.4 之前的 Safari 不支持 -->
+  <div id="help" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <h2 id="help-title">玩法说明</h2>
+      <canvas id="help-eagle" width="300" height="180" aria-label="老鹰"></canvas>
+      <p>你是<strong>鸡妈妈</strong>，别让老鹰叼走身后的小鸡。撑到时间结束、<strong>保住要求的只数</strong>就过关。</p>
+      <ul>
+        <li><b>拖</b><span>手指在场地上任意位置拖动，鸡妈妈跟着走，小鸡会甩起来。</span></li>
+        <li><b>挡</b><span>老鹰出现<em>红色瞄准线</em>时，挡在线上撞晕它，或者把队尾甩开。连挡分数更高。</span></li>
+        <li><b>追</b><span>小鸡被叼走后，在老鹰飞出去之前撞上它，能抢回来。</span></li>
+        <li><b>翅</b><span>“张开翅膀”能短时间挡得更宽，用完要歇 3.5 秒。</span></li>
+        <li><b>怒</b><span>挡住、抢回、捡米粒都攒怒气。攒满点“发威”：震晕老鹰，找回一只丢掉的小鸡。</span></li>
+      </ul>
+      <div class="things">
+        <figure><img src="img/burger.png" alt=""><figcaption>汉堡包<br>变大</figcaption></figure>
+        <figure><img src="img/cola.png" alt=""><figcaption>可乐<br>加速</figcaption></figure>
+        <figure><img src="img/snail.png" alt=""><figcaption>螺蛳粉<br>熏晕老鹰</figcaption></figure>
+        <figure><span class="pill">补肾丸</span><figcaption>补肾丸<br>挡一次</figcaption></figure>
+      </div>
+      <button id="help-close" class="primary">知道了</button>
+    </div>
+  </div>
+
+  <script type="module" src="main.js?v=f7c15aa64c"></script>
+</body>
+</html>

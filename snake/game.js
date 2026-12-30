@@ -36,7 +36,7 @@ export function createGame({ cols = 13, rows = 17, level = 'normal', speed = 'mi
     time: 0,
     left: limitOf(level, speed), // 这一局还剩几秒
     wait: 0, // 距离走下一步还差多久（已累积的时间）
-    pause: 0, // 保肾丸救回来后停一下
+    pause: 0, // 补肾丸救回来后停一下
     nextSpecial: SPECIAL_EVERY / 2,
     completed: false,
     dead: false,
@@ -140,7 +140,7 @@ function move(game) {
       game.events.push({ type: 'die', hit });
       return;
     }
-    // 保肾丸：这一步不走，换一个能走的方向，停一下让人反应
+    // 补肾丸：这一步不走，换一个能走的方向，停一下让人反应
     game.shield = false;
     const safe = Object.keys(DIRS).find((d) => !hits(game, target(game, d), false));
     if (safe) game.dir = safe;

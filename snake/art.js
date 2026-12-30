@@ -1,4 +1,4 @@
-// 蛋挞、保肾丸、垃圾袋用画布现画；汉堡、可乐、番薯、螺蛳粉用 Fluent Emoji（MIT）。
+// 蛋挞、补肾丸、垃圾袋用画布现画；汉堡、可乐、番薯、螺蛳粉用 Fluent Emoji（MIT）。
 const INK = '#35303f';
 
 function paint(c, fill, stroke = INK, width = 1.6) {
@@ -44,7 +44,7 @@ const DRAW = {
     path(c, [['M', 6, 12], ['Q', 6, 8, 11, 8], ['L', 21, 8], ['Q', 26, 8, 26, 12], ['L', 26, 27], ['Q', 26, 31, 22, 31], ['L', 10, 31], ['Q', 6, 31, 6, 27]]); paint(c, '#8a4f24');
     path(c, [['M', 8, 13], ['L', 24, 13], ['L', 24, 27], ['L', 8, 27]]); paint(c, '#fff5da', '#c9a24a', 1);
     c.fillStyle = '#b01e18'; c.font = 'bold 7px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('保肾', 16, 17.5); c.fillText('丸', 16, 23.5);
+    c.fillText('补肾', 16, 17.5); c.fillText('丸', 16, 23.5);
   },
   bag(c) {
     path(c, [['M', 10, 3], ['L', 16, 9], ['L', 22, 3], ['L', 19, 11], ['L', 13, 11]]); paint(c, '#4a5160');
@@ -58,7 +58,7 @@ const DRAW = {
 const images = {};
 for (const name of ['burger', 'cola', 'potato', 'snail']) {
   images[name] = new Image();
-  images[name].src = `img/${name}.png?v=8330600168`;
+  images[name].src = `img/${name}.png?v=f7c15aa64c`;
 }
 
 const cache = {};

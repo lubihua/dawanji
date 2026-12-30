@@ -54,7 +54,7 @@ test('不能原地掉头；撞到自己结束，跟着队尾走没事，螺蛳�
   assert.equal(ghost.dead, false);
 });
 
-test('保肾丸救一次，换到能走的方向', () => {
+test('补肾丸救一次，换到能走的方向', () => {
   const game = make({ level: 'normal' });
   game.cells = [[12, 5]];
   game.shield = true;
@@ -72,7 +72,7 @@ test('道具和垃圾袋不会刷在队伍身上', () => {
   }
 });
 
-test('时间到了就结束；保肾丸停顿时不计时', () => {
+test('时间到了就结束；补肾丸停顿时不计时', () => {
   const game = make({ level: 'easy' });
   game.pause = 1;
   tick(game, 0.5);

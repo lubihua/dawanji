@@ -1,7 +1,7 @@
 // 消消乐的界面：交换相邻两个，连成三个及以上就消除。限定步数，达成目标过关。
 // 目标是分数（goal.score）或收集指定的鸡（goal.collect），自由模式和闯关共用。
-import { createGrid, findSwap, isAdjacent, swap, playMove, clearMatches, collapse, blast, sprinkle, specials, scoreOf } from './match3.js?v=8330600168';
-import { createFx } from './fx.js?v=8330600168';
+import { createGrid, findSwap, isAdjacent, swap, playMove, clearMatches, collapse, blast, sprinkle, specials, scoreOf } from './match3.js?v=f7c15aa64c';
+import { createFx } from './fx.js?v=f7c15aa64c';
 
 // 自由模式的三档。size 是 [短边, 长边]；stars 是二星、三星分数。分数线按模拟对局定。
 export const FREE = {

@@ -1,9 +1,9 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { createGame, tick, turn, stepTime, opposite, limitOf, COUNT, LEVELS, SPEEDS } from './game.js?v=8330600168';
-import { icon, sprite } from './art.js?v=8330600168';
+import { createGame, tick, turn, stepTime, opposite, limitOf, COUNT, LEVELS, SPEEDS } from './game.js?v=f7c15aa64c';
+import { icon, sprite } from './art.js?v=f7c15aa64c';
 
 const $ = (s) => document.querySelector(s);
-const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=8330600168`;
+const src = (n) => `heads/${String(n).padStart(2, '0')}.webp?v=f7c15aa64c`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-snake.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -11,7 +11,7 @@ const save = (name, value) => {
   try { localStorage.setItem(`dawanji-snake.${name}`, JSON.stringify(value)); } catch { /* 存不了不影响玩 */ }
 };
 
-const NAMES = { burger: '汉堡包 +50', cola: '可乐：加速，得分翻倍', potato: '番薯：慢下来喘口气', snail: '螺蛳粉：可以穿过队伍', pill: '保肾丸：撞到时救你一次' };
+const NAMES = { burger: '汉堡包 +50', cola: '可乐：加速，得分翻倍', potato: '番薯：慢下来喘口气', snail: '螺蛳粉：可以穿过队伍', pill: '补肾丸：撞到时救你一次' };
 const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
 const START_COUNT = 3; // 出发前数几下
 const ABOUT = { easy: '撞墙从另一边穿出来，走得慢', normal: '撞墙结束，会出现垃圾袋', hard: '走得快，垃圾袋多' };
@@ -329,7 +329,7 @@ function draw() {
 let hudText = '';
 function hud() {
   const buffs = Object.keys(game.buffs).filter((k) => game.buffs[k] > 0).map((k) => `${BUFF_NAMES[k]} ${Math.ceil(game.buffs[k])}`);
-  if (game.shield) buffs.push('保肾丸');
+  if (game.shield) buffs.push('补肾丸');
   const team = new Set(game.members).size;
   const left = Math.ceil(game.left);
   const clockText = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
@@ -356,7 +356,7 @@ function handle(event) {
     if ((game.members.length - 1) % 5 === 0) float(event.cell, `来到${CITIES[Math.floor((game.members.length - 1) / 5) % CITIES.length].name}！`);
   }
   if (event.type === 'power') { float(event.cell, NAMES[event.kind]); [520, 660, 880].forEach((f, i) => beep(f, 0.08, i * 0.06)); }
-  if (event.type === 'saved') { float(game.cells[0], '保肾丸救了你！'); beep(330, 0.3, 0, 'triangle'); }
+  if (event.type === 'saved') { float(game.cells[0], '补肾丸救了你！'); beep(330, 0.3, 0, 'triangle'); }
   if (event.type === 'complete') { float(game.cells[0], '22 只集齐啦！'); [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.15, i * 0.13)); }
   if (event.type === 'die') { overAt = performance.now() + 1100; [440, 330, 220].forEach((f, i) => beep(f, 0.18, i * 0.14, 'sawtooth')); float(game.cells[0], event.hit === 'time' ? '时间到！' : event.hit === 'self' ? '撞到队伍啦' : event.hit === 'bag' ? '撞到垃圾袋啦' : '撞墙啦'); }
 }

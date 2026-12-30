@@ -1,8 +1,8 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { createWorld, step, TILE, BUFFS } from './world.js?v=8330600168';
-import { LEVELS } from './levels.js?v=8330600168';
-import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js?v=8330600168';
-import { drawStreet, drawMap } from './menu.js?v=8330600168';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=f7c15aa64c';
+import { LEVELS } from './levels.js?v=f7c15aa64c';
+import { sticker, tile, enemy, luckyBlock, background, ready } from './art.js?v=f7c15aa64c';
+import { drawStreet, drawMap } from './menu.js?v=f7c15aa64c';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -13,9 +13,9 @@ let viewH = BASE_H;
 let viewTop = VIEW_TOP;
 const DT = 1 / 120;
 const LIVES = 3;
-const NAMES = { burger: '汉堡包：变大啦！', fries: '薯条：按“丢”打敌人', cola: '可乐：跑得快跳得高', potato: '番薯：空中能再跳一次', snail: '螺蛳粉：臭气护体！', pill: '保肾丸：加一条命' };
+const NAMES = { burger: '汉堡包：变大啦！', fries: '薯条：按“丢”打敌人', cola: '可乐：跑得快跳得高', potato: '番薯：空中能再跳一次', snail: '螺蛳粉：臭气护体！', pill: '补肾丸：加一条命' };
 const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
-const src = (n) => `chars/${String(n).padStart(2, '0')}.webp?v=8330600168`;
+const src = (n) => `chars/${String(n).padStart(2, '0')}.webp?v=f7c15aa64c`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }
@@ -324,7 +324,7 @@ function draw() {
       else if (ch === 'o') ctx.drawImage(sticker('tart'), x * TILE + 3, y * TILE + 3 + Math.sin(world.time * 4 + x) * 2, 26, 26);
       else if (LUCKY.has(ch)) ctx.drawImage(luckyBlock(), x * TILE, y * TILE - lift, TILE + 0.5, TILE + 0.5);
       else if (BLOCKS[ch]) ctx.drawImage(tile(BLOCKS[ch]), x * TILE, y * TILE - lift, TILE + 0.5, TILE + 0.5);
-      // ch === 'P' 不画：保肾丸藏在空气里，要顶到才知道
+      // ch === 'P' 不画：补肾丸藏在空气里，要顶到才知道
     }
   }
   // 地面往下延伸
