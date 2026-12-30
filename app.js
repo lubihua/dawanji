@@ -1,11 +1,13 @@
 // 首页、设置、主题、声音和成绩。连连看在 game.js，消消乐在 crush.js。
 import { startGame } from './game.js';
-import { startCrush } from './crush.js';
+import { startCrush, FREE } from './crush.js';
+import { LEVELS } from './levels.js';
 import { watchImages, preload } from './images.js';
 
 const MODES = {
   link: { name: '连连看', start: startGame },
-  crush: { name: '消消乐', start: startCrush },
+  crush: { name: '自由模式', start: (o) => startCrush({ ...o, config: FREE[o.level] }) },
+  level: { name: '闯关', start: (o) => startCrush({ ...o, config: LEVELS[levelId - 1], id: levelId }) },
 };
 const SETS = {
   body: { dir: 'assets', count: 20, tall: 1.3, distinct: [1, 3, 4, 7, 8, 10, 12, 15, 16, 19] },
@@ -46,6 +48,11 @@ if (!['easy', 'normal', 'hard'].includes(settings.level)) settings.level = 'norm
 let mode = null;
 let game = null;
 let lastWinner = 0;
+let levelId = 0;
+
+// 闯关进度：{ 关卡号: { stars, score } }。两种形象共用。
+const progress = () => load('progress', {});
+const unlocked = (id, done = progress()) => id === 1 || Boolean(done[id - 1]);
 
 // 胜利弹窗里随机换一只，并且不和上一局重样。
 function pickWinner(count) {
@@ -58,8 +65,8 @@ function pickWinner(count) {
 
 const format = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // 棋盘大小或规则改过就升版本号，旧成绩不可比。
-const bestKey = () => `best.v4.${mode === 'crush' ? 'match3' : mode}.${settings.set}.${settings.level}`;
-const showBest = (best) => (best === null ? '--' : mode === 'crush' ? best : format(best));
+const bestKey = () => `best.v4.${mode === 'link' ? mode : 'match3'}.${settings.set}.${settings.level}`;
+const showBest = (best) => (best === null ? '--' : mode === 'link' ? format(best) : best);
 
 const ui = {
   time: format,
@@ -71,12 +78,12 @@ const ui = {
       top: `${(stage.clientHeight - height) / 2}px`,
     });
   },
-  stats(values) {
-    const shown = showBest(load(bestKey(), null));
-    $('#stats').replaceChildren(...Object.entries({ ...values, 最佳: shown }).map(([label, value]) => {
+  stats(values, { best = true } = {}) {
+    const all = best ? { ...values, 最佳: showBest(load(bestKey(), null)) } : values;
+    $('#stats').replaceChildren(...Object.entries(all).map(([label, value]) => {
       const item = document.createElement('span');
       const number = document.createElement('b');
-      number.textContent = value;
+      number.append(value);
       item.append(label, number);
       return item;
     }));
@@ -90,19 +97,35 @@ const ui = {
       button.disabled = state[name].off;
     }
   },
-  finish({ title, lines, score, lowerIsBetter }) {
-    const best = load(bestKey(), null);
-    // 消消乐没过关的分数也算最高分
-    const record = best === null || (lowerIsBetter ? score < best : score > best);
-    if (record) {
-      save(bestKey(), score);
-      $('#stats span:last-child b').textContent = showBest(score);
+  finish({ title, lines, score, lowerIsBetter, stars }) {
+    let record = false;
+    let next = false;
+    if (mode === 'level') {
+      // 闯关只记过关的成绩，星数和分数各取最好
+      if (stars) {
+        const done = progress();
+        const old = done[levelId];
+        record = Boolean(old) && score > old.score;
+        done[levelId] = { stars: Math.max(stars, old?.stars ?? 0), score: Math.max(score, old?.score ?? 0) };
+        save('progress', done);
+        next = levelId < LEVELS.length;
+      }
+    } else {
+      const best = load(bestKey(), null);
+      // 消消乐没过关的分数也算最高分
+      record = best === null || (lowerIsBetter ? score < best : score > best);
+      if (record) {
+        save(bestKey(), score);
+        $('#stats span:last-child b').textContent = showBest(score);
+      }
     }
+    $('#next').hidden = !next;
+    $('#again').classList.toggle('primary', !next);
     $('#win-title').textContent = title;
     $('#result').textContent = [`${lines[0]}${record ? '，新纪录！' : ''}`, ...lines.slice(1)].join('\n');
     $('#win img').src = SETS[settings.set].src(pickWinner(SETS[settings.set].count));
     $('#win').hidden = false;
-    $('#again').focus();
+    $(next ? '#next' : '#again').focus();
     [660, 880, 1100].forEach((freq, i) => setTimeout(() => ui.beep(freq), i * 130));
   },
   toast(text) {
@@ -111,6 +134,18 @@ const ui = {
     el.classList.add('show');
     clearTimeout(ui.toastTimer);
     ui.toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+  },
+  // 每种说明只弹一次，记在浏览器里。
+  explain(names, tips) {
+    const fresh = [...new Set(names)].filter((name) => !load(`seen.${name}`, false));
+    if (!fresh.length) return;
+    fresh.forEach((name) => save(`seen.${name}`, true));
+    const el = $('#tip');
+    // 上一条还没消失就接在后面，别把它顶掉
+    el.textContent = [el.hidden ? '' : el.textContent, ...fresh.map((name) => tips[name])].filter(Boolean).join('\n');
+    el.hidden = false;
+    clearTimeout(ui.tipTimer);
+    ui.tipTimer = setTimeout(() => { el.hidden = true; }, 4500);
   },
   beep(freq) {
     if (!settings.sound || !window.AudioContext) return;
@@ -133,6 +168,7 @@ function stop() {
   $('#win').hidden = true;
   $('#line polyline').setAttribute('points', '');
   $('#toast').classList.remove('show');
+  $('#tip').hidden = true;
 }
 
 function start() {
@@ -147,16 +183,62 @@ function start() {
   });
 }
 
-// 用地址里的 #link / #crush 区分页面，手机的返回键能回首页。
-function route() {
-  const name = location.hash.slice(1);
-  mode = name in MODES ? name : null;
-  $('#home').hidden = Boolean(mode);
-  $('#play').hidden = !mode;
-  if (!mode) return stop();
-  $('#mode-name').textContent = MODES[mode].name;
-  start();
+// 地图：第 1 关在最下面，往上闯。
+function showMap() {
+  const done = progress();
+  const current = LEVELS.findIndex((_, i) => !done[i + 1]) + 1;
+  $('#total').textContent = `★ ${Object.values(done).reduce((sum, d) => sum + d.stars, 0)}/${LEVELS.length * 3}`;
+  $('#levels').replaceChildren(...LEVELS.map((level, i) => {
+    const id = i + 1;
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const stars = done[id]?.stars ?? 0;
+    button.textContent = id;
+    button.disabled = !unlocked(id, done);
+    button.className = done[id] ? 'done' : id === current ? 'current' : '';
+    button.setAttribute('aria-label', `第 ${id} 关${button.disabled ? '，未解锁' : `，${stars} 星`}`);
+    button.onclick = () => { location.hash = `level-${id}`; };
+    const note = document.createElement('small');
+    note.textContent = done[id] ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : level.goal.collect ? '收集' : '分数';
+    item.append(button, note);
+    // 左右摆成一条蜿蜒的路
+    item.style.transform = `translateX(${Math.round(Math.sin(i * 0.9) * 90)}px)`;
+    return item;
+  }).reverse());
+  // 滚到正在闯的那一关
+  const target = $('#levels .current') ?? $('#levels button');
+  target.scrollIntoView({ block: 'center' });
 }
+
+// 用地址里的 #link / #map / #level-3 / #crush 区分页面，手机的返回键能回上一页。
+function route() {
+  let name = location.hash.slice(1);
+  const level = /^level-(\d+)$/.exec(name);
+  if (level) {
+    levelId = Number(level[1]);
+    // 手改地址跳到没解锁的关，送回地图
+    if (!LEVELS[levelId - 1] || !unlocked(levelId)) return location.replace('#map');
+    name = 'level';
+  }
+  mode = name in MODES ? name : null;
+  $('#help').hidden = true;
+  $('#home').hidden = Boolean(mode) || name === 'map';
+  $('#map').hidden = name !== 'map';
+  $('#play').hidden = !mode;
+  if (!mode) {
+    stop();
+    if (name === 'map') showMap();
+    return;
+  }
+  const fromMap = mode !== 'link';
+  $('#back').textContent = fromMap ? '‹ 地图' : '‹ 首页';
+  $('#home-again').textContent = fromMap ? '回地图' : '回首页';
+  $('#mode-name').textContent = mode === 'level' ? `第 ${levelId} 关` : MODES[mode].name;
+  start();
+  if (mode === 'level') ui.toast(LEVELS[levelId - 1].goal.collect ? '收集上面这些鸡' : '步数内达到目标分');
+}
+
+const leave = () => { location.hash = mode === 'link' ? '' : 'map'; };
 
 function showSettings() {
   const set = SETS[settings.set];
@@ -189,8 +271,14 @@ for (const [selector, key] of [['.theme', 'dark'], ['.sound', 'sound']]) {
     };
   });
 }
-$('#back').onclick = () => { location.hash = ''; };
-$('#home-again').onclick = () => { location.hash = ''; };
+$('#help-open').onclick = () => { $('#help').hidden = false; $('#help-close').focus(); };
+$('#help-close').onclick = () => { $('#help').hidden = true; };
+$('#back').onclick = leave;
+$('#home-again').onclick = leave;
+// 用 replace：连过几关后按返回键直接回地图，而不是倒着重打
+$('#next').onclick = () => { location.replace(`#level-${levelId + 1}`); };
+$('#map-back').onclick = () => { location.hash = ''; };
+$('#free').onclick = () => { location.hash = 'crush'; };
 $('#again').onclick = start;
 $('#restart').onclick = start;
 $('#hint').onclick = () => game?.hint();

@@ -116,7 +116,7 @@ h1 img {
 }
 header { display: flex; align-items: center; justify-content: space-between; width: min(100%, 720px); margin: 2px auto; padding: 0 4px; }
 header h2 { font-size: 24px; letter-spacing: 4px; color: var(--red); text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff; }
-#stats { display: flex; justify-content: center; gap: 8px; margin: 3px 0; font-size: 13px; }
+#stats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 3px 0; font-size: 13px; }
 #stats span { padding: 2px 10px; border-radius: 99px; background: var(--panel); }
 #stats b { margin-left: 5px; font-size: 15px; color: var(--red); }
 :root[data-theme="dark"] #stats b { color: var(--orange); }
@@ -238,6 +238,50 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 .confetti { width: 8px; height: 14px; z-index: 5; }
 .zap { stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px #fff); }
 
+#tip {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  left: 8px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: #5a2a48e6;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+  pointer-events: none;
+  z-index: 4;
+}
+
+#help .sheet { max-width: 360px; padding: 16px 20px; text-align: left; font-size: 14px; }
+#help h2 { text-align: center; }
+#help h3 { margin-top: 10px; font-size: 15px; color: var(--red); }
+#help p { margin: 4px 0; white-space: normal; }
+#help dl { display: grid; grid-template-columns: 42px 1fr; gap: 4px 6px; margin: 6px 0; line-height: 1.6; }
+#help dt { text-align: center; color: var(--red); }
+#help button { display: block; margin: 12px auto 0; }
+
+/* ---- 闯关地图 ---- */
+#map {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: max(4px, env(safe-area-inset-top)) 4px max(10px, env(safe-area-inset-bottom));
+}
+#total { min-width: 70px; font-size: 14px; color: var(--red); }
+:root[data-theme="dark"] #total { color: var(--orange); }
+#levels { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; list-style: none; padding: 16px 0; }
+#levels li { display: flex; flex-direction: column; align-items: center; width: 80px; margin: 0 auto 10px; }
+#levels button { width: 58px; height: 58px; padding: 0; border: 4px solid #fff; border-radius: 50%; font-size: 20px; }
+#levels button.done { background: var(--orange); color: #fff; box-shadow: 0 4px 0 #cf7d0c; }
+#levels button.current { background: var(--red); color: #fff; box-shadow: 0 4px 0 #b8243a; animation: beat .6s ease-in-out infinite alternate; }
+#levels small { margin-top: 4px; font-size: 12px; }
+#map .row { padding-top: 6px; }
+
+.goals { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
+.goals img { width: 24px; height: 24px; margin-left: 3px; border-radius: 30%; object-fit: cover; }
+
 #toast {
   position: absolute;
   top: 45%;
@@ -255,7 +299,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 }
 #toast.show { opacity: 1; }
 
-#win {
+#win, #help {
   position: fixed;
   top: 0;
   right: 0;

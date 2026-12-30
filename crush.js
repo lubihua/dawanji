@@ -1,12 +1,13 @@
-// 消消乐的界面：交换相邻两个，连成三个及以上就消除。限定步数，达到目标分过关。
+// 消消乐的界面：交换相邻两个，连成三个及以上就消除。限定步数，达成目标过关。
+// 目标是分数（goal.score）或收集指定的鸡（goal.collect），自由模式和闯关共用。
 import { createGrid, findSwap, isAdjacent, swap, playMove, clearMatches, collapse, blast, sprinkle, specials, scoreOf } from './match3.js';
 import { createFx } from './fx.js';
 
-// size 是 [短边, 长边]；stars 是二星、三星分数。分数线按模拟对局定。
-export const LEVELS = {
-  easy: { size: [6, 7], kinds: 5, moves: 20, target: 2000, stars: [2800, 3500], hints: 5 },
-  normal: { size: [7, 8], kinds: 6, moves: 22, target: 2000, stars: [2700, 3300], hints: 3 },
-  hard: { size: [7, 9], kinds: 7, moves: 22, target: 1600, stars: [2200, 2700], hints: 3 },
+// 自由模式的三档。size 是 [短边, 长边]；stars 是二星、三星分数。分数线按模拟对局定。
+export const FREE = {
+  easy: { size: [6, 7], kinds: 5, moves: 20, goal: { score: 2000 }, stars: [2800, 3500], hints: 5 },
+  normal: { size: [7, 8], kinds: 6, moves: 22, goal: { score: 2000 }, stars: [2700, 3300], hints: 3 },
+  hard: { size: [7, 9], kinds: 7, moves: 22, goal: { score: 1600 }, stars: [2200, 2700], hints: 3 },
 };
 const STEP_MS = 190;
 const BONUS_MAX = 8; // 过关后最多有几步剩余步数变成奖励
@@ -14,13 +15,25 @@ const PRAISE = ['Good!', 'Great!', 'Excellent!', 'Amazing!', 'Unbelievable!'];
 const TINTS = ['#ffd3da', '#ffe39a', '#bfeaf2', '#cdefc0', '#e2d2ff', '#ffd1a8', '#c6d4ff'];
 const SPARKS = ['#f0435f', '#f5a800', '#22b8d6', '#4cbb4c', '#8d62e8', '#ff8124', '#4a74ee'];
 const NAMES = { row: '横消', col: '竖消', bomb: '炸弹', rainbow: '彩虹' };
+// 第一次生成某种特殊棋子时的说明
+const TIPS = {
+  row: '横消鸡 ↔：消掉它，清一整行',
+  col: '竖消鸡 ↕：消掉它，清一整列',
+  bomb: '炸弹鸡 ✹：消掉它，炸掉周围一圈',
+  rainbow: '彩虹球 ★：和旁边任意一只互换，消掉场上那一种',
+};
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function startCrush({ stage, board: boardEl, line, level, set, ui }) {
-  const { size: [short, long], kinds: count, moves, target, stars, hints } = LEVELS[level];
+// config 是一关的设置；id 有值表示闯关。
+export function startCrush({ stage, board: boardEl, line, config, id, set, ui }) {
+  const { size: [short, long], kinds: count, moves, goal, stars, hints = 3 } = config;
   const [rows, cols] = stage.clientWidth > stage.clientHeight ? [short, long] : [long, short];
   // 只从颜色、装扮差别大的角色里挑，免得认错。
-  const kinds = [...set.distinct].sort(() => Math.random() - 0.5).slice(0, count);
+  // 闯关时每关用哪几种是固定的，重玩不会变。
+  const kinds = id
+    ? Array.from({ length: count }, (_, i) => set.distinct[(id * 3 + i) % set.distinct.length])
+    : [...set.distinct].sort(() => Math.random() - 0.5).slice(0, count);
+  const need = (goal.collect ?? []).map(([index, total]) => ({ kind: kinds[index], left: total }));
   const grid = createGrid(rows, cols, kinds);
   const state = { score: 0, moves, hints, selected: null, busy: false, best: 1 };
   const fx = createFx(stage, boardEl, line.ownerSVGElement);
@@ -79,9 +92,26 @@ export function startCrush({ stage, board: boardEl, line, level, set, ui }) {
     render();
   }
 
+  const reached = () => (goal.score ? state.score >= goal.score : need.every((n) => !n.left));
+
+  // 收集目标：每种鸡的头像加上还差几只
+  function goalChips() {
+    const box = document.createElement('span');
+    box.className = 'goals';
+    for (const { kind, left } of need) {
+      const img = document.createElement('img');
+      img.src = set.src(kind);
+      img.alt = `${kind} 号`;
+      img.style.backgroundColor = TINTS[kinds.indexOf(kind)];
+      box.append(img, left ? String(left) : '✓');
+    }
+    return box;
+  }
+
   function stats() {
-    ui.stats({ 分数: state.score, 目标: target, 步数: state.moves });
-    ui.tools({ hint: { count: state.hints, off: !state.hints || !state.moves || state.score >= target } });
+    const target = goal.score ? { 目标: goal.score } : { 收集: goalChips() };
+    ui.stats({ 步数: state.moves, 分数: state.score, ...target }, { best: !id });
+    ui.tools({ hint: { count: state.hints, off: !state.hints || !state.moves || reached() } });
   }
 
   const center = ([r, c]) => [boardEl.offsetLeft + (c + 0.5) * cell, boardEl.offsetTop + (r + 0.5) * cell];
@@ -105,6 +135,10 @@ export function startCrush({ stage, board: boardEl, line, level, set, ui }) {
     state.best = Math.max(state.best, chain);
     const gained = scoreOf(result, chain);
     state.score += gained;
+    for (const { piece } of result.cleared) {
+      const wanted = need.find((n) => n.kind === piece.kind);
+      if (wanted?.left) wanted.left--;
+    }
     stats();
     ui.beep(520 * 2 ** (Math.min(chain - 1, 8) / 6));
     showEffects(result.effects);
@@ -129,6 +163,7 @@ export function startCrush({ stage, board: boardEl, line, level, set, ui }) {
       put(el, ...at);
       el.classList.add('born');
     }
+    ui.explain(result.spawned.map(({ piece }) => piece.special), TIPS);
     await wait(STEP_MS);
     if (!alive) return;
 
@@ -154,7 +189,7 @@ export function startCrush({ stage, board: boardEl, line, level, set, ui }) {
     if (at) elementOf(grid[at[0]][at[1]]).classList.add('selected');
   }
 
-  const locked = () => state.busy || !state.moves || state.score >= target;
+  const locked = () => state.busy || !state.moves || reached();
 
   async function move(a, b) {
     state.busy = true;
@@ -178,7 +213,7 @@ export function startCrush({ stage, board: boardEl, line, level, set, ui }) {
     await cascade(result, 1);
     if (!alive) return;
 
-    if (state.score >= target) return win();
+    if (reached()) return win();
     if (!state.moves) return end();
     if (!findSwap(grid)) reset();
     state.busy = false;
@@ -214,16 +249,20 @@ export function startCrush({ stage, board: boardEl, line, level, set, ui }) {
   }
 
   function end() {
-    const passed = state.score >= target;
+    const passed = reached();
     const got = passed ? 1 + stars.filter((s) => state.score >= s).length : 0;
     if (passed) fx.confetti();
-    const lines = [`得分 ${state.score} / 目标 ${target}`];
+    const lines = [goal.score ? `得分 ${state.score} / 目标 ${goal.score}` : `得分 ${state.score}`];
+    if (id) lines[0] = `第 ${id} 关 · ${lines[0]}`;
+    const missing = need.reduce((sum, n) => sum + n.left, 0);
+    if (missing) lines.push(`还差 ${missing} 只没收集到`);
     if (state.best > 1) lines.push(`最高连锁 ×${state.best}`);
     ui.finish({
       title: passed ? `${'★'.repeat(got)}${'☆'.repeat(3 - got)}` : '差一点点',
       lines,
       score: state.score,
       lowerIsBetter: false,
+      stars: got,
     });
   }
 

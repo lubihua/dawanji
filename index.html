@@ -28,17 +28,30 @@
         <img src="heads/10.webp" alt="">
         <span><strong>连连看</strong><small>相同的两个，连得上才能消</small></span>
       </a>
-      <a class="card yellow" href="#crush">
+      <a class="card yellow" href="#map">
         <img src="heads/19.webp" alt="">
-        <span><strong>消消乐</strong><small>换一换，三个排一排就消除</small></span>
+        <span><strong>消消乐</strong><small>30 关闯关，三个排一排就消除</small></span>
       </a>
     </nav>
 
     <div class="row">
+      <button id="help-open">玩法说明</button>
       <button class="theme"></button>
       <button class="sound"></button>
     </div>
     <p class="credit">角色图与标题图由豆包 AI 生成</p>
+  </section>
+
+  <section id="map" hidden>
+    <header>
+      <button id="map-back">‹ 首页</button>
+      <h2>闯关</h2>
+      <span id="total"></span>
+    </header>
+    <ol id="levels"></ol>
+    <div class="row">
+      <button id="free">自由模式</button>
+    </div>
   </section>
 
   <section id="play" hidden>
@@ -53,6 +66,7 @@
       <div id="board"></div>
       <svg id="line" aria-hidden="true"><polyline /></svg>
       <p id="toast" role="status"></p>
+      <p id="tip" role="status" hidden></p>
     </main>
 
     <footer class="row">
@@ -72,7 +86,25 @@
       <div class="row">
         <button id="home-again">回首页</button>
         <button id="again" class="primary">再来一局</button>
+        <button id="next" class="primary" hidden>下一关</button>
       </div>
+    </div>
+  </div>
+
+  <div id="help" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <h2 id="help-title">玩法说明</h2>
+      <h3>连连看</h3>
+      <p>点两只相同的鸡，连线最多转两个弯就能消除。5 秒内接着消有连击。</p>
+      <h3>消消乐</h3>
+      <p>交换相邻两只（点两下或滑动），三只排成一线就消除。在步数用完前达到目标分，或收集够指定的鸡，就能过关。闯关共 30 关，过一关开下一关；地图下方的自由模式按首页选的难度玩。</p>
+      <dl>
+        <dt>↔ ↕</dt><dd>四连生成。清一整行或一整列。</dd>
+        <dt>✹</dt><dd>L 形、T 形生成。炸掉周围一圈。</dd>
+        <dt>★</dt><dd>五连生成彩虹球。和旁边任意一只互换，消掉场上那一种。</dd>
+      </dl>
+      <p>两只特殊鸡互换，威力更大；两个彩虹球互换，清空全场。</p>
+      <button id="help-close" class="primary">知道了</button>
     </div>
   </div>
 
