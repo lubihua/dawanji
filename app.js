@@ -54,6 +54,18 @@ let levelId = 0;
 const progress = () => load('progress', {});
 const unlocked = (id, done = progress()) => id === 1 || Boolean(done[id - 1]);
 
+// 首页三张卡片上的头像：每次回到首页随机换，三张互不相同，也不和上一次的重样
+function shuffleCards() {
+  const last = load('cards', []);
+  const pool = Array.from({ length: SETS.heads.count }, (_, i) => i + 1).filter((kind) => !last.includes(kind));
+  const picks = [...document.querySelectorAll('.card img')].map((img) => {
+    const [kind] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+    img.src = SETS.heads.src(kind);
+    return kind;
+  });
+  save('cards', picks);
+}
+
 // 胜利弹窗里随机换一只，并且不和上一局重样。
 function pickWinner(count) {
   let kind;
@@ -228,6 +240,7 @@ function route() {
   if (!mode) {
     stop();
     if (name === 'map') showMap();
+    else shuffleCards();
     return;
   }
   const fromMap = mode !== 'link';
@@ -285,6 +298,8 @@ $('#hint').onclick = () => game?.hint();
 $('#shuffle').onclick = () => game?.shuffle();
 
 addEventListener('hashchange', route);
+// 从大冒险按返回键回来时，浏览器可能原样恢复旧页面，这里也换一次
+addEventListener('pageshow', (event) => { if (event.persisted && !$('#home').hidden) shuffleCards(); });
 new ResizeObserver(() => game?.layout()).observe(stage);
 
 watchImages();
