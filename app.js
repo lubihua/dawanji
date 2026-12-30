@@ -1,14 +1,15 @@
-// 首页、设置、主题、声音和成绩。两种玩法共用 game.js 的界面。
+// 首页、设置、主题、声音和成绩。连连看在 game.js，消消乐在 crush.js。
 import { startGame } from './game.js';
+import { startCrush } from './crush.js';
 import { watchImages, preload } from './images.js';
 
 const MODES = {
-  link: { name: '连连看', anywhere: false },
-  crush: { name: '消消乐', anywhere: true },
+  link: { name: '连连看', start: startGame },
+  crush: { name: '消消乐', start: startCrush },
 };
 const SETS = {
-  body: { dir: 'assets', count: 20, tall: 1.3 },
-  heads: { dir: 'heads', count: 22, tall: 1 },
+  body: { dir: 'assets', count: 20, tall: 1.3, distinct: [1, 3, 4, 7, 8, 10, 12, 15, 16, 19] },
+  heads: { dir: 'heads', count: 22, tall: 1, distinct: [1, 3, 4, 7, 8, 10, 12, 15, 17, 19] },
 };
 for (const set of Object.values(SETS)) set.src = (kind) => `${set.dir}/${String(kind).padStart(2, '0')}.webp`;
 
@@ -57,7 +58,8 @@ function pickWinner(count) {
 
 const format = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // 棋盘大小或规则改过就升版本号，旧成绩不可比。
-const bestKey = () => `best.v4.${mode === 'crush' ? 'pair' : mode}.${settings.set}.${settings.level}`;
+const bestKey = () => `best.v4.${mode === 'crush' ? 'match3' : mode}.${settings.set}.${settings.level}`;
+const showBest = (best) => (best === null ? '--' : mode === 'crush' ? best : format(best));
 
 const ui = {
   time: format,
@@ -70,8 +72,7 @@ const ui = {
     });
   },
   stats(values) {
-    const best = load(bestKey(), null);
-    const shown = best === null ? '--' : format(best);
+    const shown = showBest(load(bestKey(), null));
     $('#stats').replaceChildren(...Object.entries({ ...values, 最佳: shown }).map(([label, value]) => {
       const item = document.createElement('span');
       const number = document.createElement('b');
@@ -89,16 +90,16 @@ const ui = {
       button.disabled = state[name].off;
     }
   },
-  finish(seconds, maxCombo) {
+  finish({ title, lines, score, lowerIsBetter }) {
     const best = load(bestKey(), null);
-    const record = best === null || seconds < best;
+    // 消消乐没过关的分数也算最高分
+    const record = best === null || (lowerIsBetter ? score < best : score > best);
     if (record) {
-      save(bestKey(), seconds);
-      $('#stats span:last-child b').textContent = format(seconds);
+      save(bestKey(), score);
+      $('#stats span:last-child b').textContent = showBest(score);
     }
-    const lines = [`用时 ${format(seconds)}${record ? '，新纪录！' : ''}`];
-    if (maxCombo > 1) lines.push(`最高连击 ×${maxCombo}`);
-    $('#result').textContent = lines.join('\n');
+    $('#win-title').textContent = title;
+    $('#result').textContent = [`${lines[0]}${record ? '，新纪录！' : ''}`, ...lines.slice(1)].join('\n');
     $('#win img').src = SETS[settings.set].src(pickWinner(SETS[settings.set].count));
     $('#win').hidden = false;
     $('#again').focus();
@@ -136,8 +137,7 @@ function stop() {
 
 function start() {
   stop();
-  game = startGame({
-    anywhere: MODES[mode].anywhere,
+  game = MODES[mode].start({
     stage,
     board: boardEl,
     line: $('#line polyline'),

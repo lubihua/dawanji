@@ -1,6 +1,5 @@
-// 两种玩法共用的界面，都是点两张相同的牌来消除：
-// 连连看（anywhere = false）还要求连线不超过两个弯；消消乐（anywhere = true）不看位置。
-import { createBoard, findPath, findMove, reshuffle, isSame, findSame, nextCombo } from './logic.js';
+// 连连看的界面：点两张相同、且连线不超过两个弯的牌来消除。
+import { createBoard, findPath, findMove, reshuffle, nextCombo } from './logic.js';
 
 // size 是 [短边, 长边]，开局时按屏幕方向决定哪个是列数。
 // 对数不超过图片张数（20），所以每局里每种角色只出现一对，不会重复。
@@ -11,18 +10,15 @@ const LEVELS = {
 };
 const LINE_MS = 260;
 const MARGIN = 0.4; // 四周给绕外圈的连线留的空位（单位：格）
-// 连击的间隔上限。连连看要找路线，放宽一秒。
-const COMBO_MS = { link: 5000, crush: 4000 };
+const COMBO_MS = 5000; // 连击的间隔上限
 const BURST_FROM = 5; // 几连起炸彩色圆点
 const COLORS = ['#f0434f', '#ffad2f', '#ffc43d', '#8bdbe6', '#ff7c9a'];
 
-export function startGame({ stage, board: boardEl, line, level, set, ui, anywhere }) {
+export function startGame({ stage, board: boardEl, line, level, set, ui }) {
   const { size: [short, long], hints, shuffles } = LEVELS[level];
   const [rows, cols] = stage.clientWidth > stage.clientHeight ? [short, long] : [long, short];
   const board = createBoard(rows, cols, set.count);
   const state = { left: (rows * cols) / 2, selected: null, hints, shuffles, seconds: 0, timer: null, combo: 0, maxCombo: 0, matchedAt: 0 };
-  const margin = anywhere ? 0 : MARGIN;
-  const nextMove = () => (anywhere ? findSame(board) : findMove(board));
   let cell;
   let alive = true;
 
@@ -51,8 +47,8 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
   }
 
   function layout() {
-    const maxWidth = stage.clientWidth / (cols + margin);
-    const maxHeight = stage.clientHeight / (rows + margin);
+    const maxWidth = stage.clientWidth / (cols + MARGIN);
+    const maxHeight = stage.clientHeight / (rows + MARGIN);
     const width = Math.floor(Math.min(maxWidth, maxHeight, 150));
     cell = { width, height: Math.floor(Math.min(maxHeight, width * set.tall)) };
     ui.place(cell.width * cols, cell.height * rows);
@@ -62,8 +58,7 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
     ui.stats({ 用时: ui.time(state.seconds), 剩余: `${state.left} 对` });
     ui.tools({
       hint: { count: state.hints, off: !state.hints || !state.left },
-      // 消消乐不会出现死局，用不着洗牌
-      shuffle: anywhere ? null : { count: state.shuffles, off: !state.shuffles || !state.left },
+      shuffle: { count: state.shuffles, off: !state.shuffles || !state.left },
     });
   }
 
@@ -127,13 +122,9 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
       tiles[pr][pc].classList.remove('selected');
       state.selected = null;
       if (pr === r && pc === c) return;
-      if (anywhere) {
-        if (isSame(board, previous, [r, c])) return match(previous, [r, c]);
-      } else {
-        const path = findPath(board, previous, [r, c]);
-        if (path) return match(previous, [r, c], path);
-        if (board[pr][pc] === board[r][c]) ui.toast('这两个连不上');
-      }
+      const path = findPath(board, previous, [r, c]);
+      if (path) return match(previous, [r, c], path);
+      if (board[pr][pc] === board[r][c]) ui.toast('这两个连不上');
     }
     state.selected = [r, c];
     tiles[r][c].classList.add('selected');
@@ -147,9 +138,9 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
     state.left--;
     tiles.flat().forEach((tile) => tile.classList.remove('hinted'));
     pair.forEach((tile) => tile.classList.add('matched'));
-    if (path) drawPath(path);
+    drawPath(path);
     const now = Date.now();
-    state.combo = nextCombo(state.combo, state.matchedAt, now, anywhere ? COMBO_MS.crush : COMBO_MS.link);
+    state.combo = nextCombo(state.combo, state.matchedAt, now, COMBO_MS);
     state.matchedAt = now;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
     if (state.combo > 1) celebrate(pair[1]);
@@ -165,8 +156,10 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
       if (!alive) return;
       line.setAttribute('points', '');
       if (last) {
-        ui.finish(state.seconds, state.maxCombo);
-      } else if (state.left && !nextMove()) {
+        const lines = [`用时 ${ui.time(state.seconds)}`];
+        if (state.maxCombo > 1) lines.push(`最高连击 ×${state.maxCombo}`);
+        ui.finish({ title: '全部消除！', lines, score: state.seconds, lowerIsBetter: true });
+      } else if (state.left && !findMove(board)) {
         shuffleBoard();
         ui.toast('没有能连的了，已自动洗牌');
       }
@@ -200,7 +193,7 @@ export function startGame({ stage, board: boardEl, line, level, set, ui, anywher
   return {
     layout,
     hint() {
-      const move = nextMove();
+      const move = findMove(board);
       if (!move || !state.hints || boardEl.querySelector('.hinted')) return;
       startClock();
       state.hints--;

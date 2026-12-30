@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createBoard, findPath, findMove, reshuffle, isSame, findSame, nextCombo } from '../logic.js';
+import { createBoard, findPath, findMove, reshuffle, nextCombo } from '../logic.js';
 
 const turns = (path) => path.length - 2;
 
@@ -56,18 +56,6 @@ test('对数不超过图片张数时，每种只出现一对', () => {
     for (const kind of createBoard(rows, cols, 20).flat()) counts[kind] = (counts[kind] ?? 0) + 1;
     assert.ok(Object.values(counts).every((n) => n === 2));
   }
-});
-
-test('消消乐：相同的牌不管位置都能消，并能一直消到空', () => {
-  assert.ok(isSame([[1, 2], [2, 1]], [0, 0], [1, 1]));
-  assert.equal(isSame([[1, 2]], [0, 0], [0, 1]), false);
-  assert.equal(isSame([[1, 1]], [0, 0], [0, 0]), false);
-  assert.equal(isSame([[0, 0]], [0, 0], [0, 1]), false);
-  const board = createBoard(8, 6, 18);
-  for (let move = findSame(board); move; move = findSame(board)) {
-    for (const [r, c] of move) board[r][c] = 0;
-  }
-  assert.ok(board.flat().every((kind) => kind === 0));
 });
 
 test('连击：限时内累加，超时重新数', () => {

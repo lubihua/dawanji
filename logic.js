@@ -111,24 +111,6 @@ function shuffled(list, random) {
   return out;
 }
 
-// ---- 消消乐：任意两张相同的牌就能消除，不看位置 ----
-
-export function isSame(board, a, b) {
-  if (a[0] === b[0] && a[1] === b[1]) return false;
-  const kind = board[a[0]][a[1]];
-  return kind !== 0 && board[b[0]][b[1]] === kind;
-}
-
-/** 返回一对相同的牌（提示用），没有则返回 null。 */
-export function findSame(board) {
-  const cells = occupied(board);
-  for (let i = 0; i < cells.length; i++) {
-    const twin = cells.slice(i + 1).find((cell) => isSame(board, cells[i], cell));
-    if (twin) return [cells[i], twin];
-  }
-  return null;
-}
-
 // ---- 连击：两次消除间隔在 limit 毫秒内就累加，超时从 1 重新数 ----
 
 export function nextCombo(combo, lastAt, now, limit) {
