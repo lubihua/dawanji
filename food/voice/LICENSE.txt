@@ -1,0 +1,1 @@
+配音由开源语音模型 Kokoro-82M-v1.1-zh（Apache 2.0，https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh）合成，音色 zf_001，升调处理。

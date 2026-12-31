@@ -38,7 +38,7 @@ const DRAW = {
 const images = {};
 for (const name of ['burger', 'cola', 'potato']) {
   images[name] = new Image();
-  images[name].src = `${ART}img/${name}.png?v=8cb576415d`;
+  images[name].src = `${ART}img/${name}.png?v=0a83fc0af0`;
 }
 
 const cache = {};

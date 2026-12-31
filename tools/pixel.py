@@ -23,6 +23,7 @@ SOURCES = {
     "dawanji-parkour/pixel/chars": ("dawanji-run/chars", 112, 22),
     "dawanji-dance/pixel/chars": ("dawanji-run/chars", 112, 22),
     "dawanji-ludo/pixel/heads": ("dawanji-snake/heads", 72, 22),
+    "dawanji-food/pixel/chars": ("dawanji-run/chars", 112, 22),
 }
 
 
@@ -71,6 +72,15 @@ def main():
         for path in sorted((root / source).glob("*.webp"))[:count]:
             pixelate(Image.open(path), grid).save(target / path.name, lossless=True, method=6)
         print(f"{folder} <- {source}: {count}")
+    # 美食街的场景和点心是渲染图：按 4×4 合成一格
+    scenes = root / "dawanji-food/pixel/art"
+    scenes.mkdir(parents=True, exist_ok=True)
+    for path in sorted((root / "dawanji-food/art").glob("*.webp")):
+        image = Image.open(path).convert("RGBA")
+        small = image.convert("RGBa").resize((image.width // 4, image.height // 4), Image.BOX).convert("RGBA")
+        pixels = np.array(small)
+        pixels[..., 3] = np.where(pixels[..., 3] > 110, 255, 0)
+        Image.fromarray(pixels).resize(image.size, Image.NEAREST).save(scenes / path.name, lossless=True, method=6)
     banner = Image.open(root / "dawanji/art/banner.webp").convert("RGB")
     small = banner.resize((480, round(banner.height * 480 / banner.width)), Image.LANCZOS)
     big = paint(small, 96).resize((small.width * 3, small.height * 3), Image.NEAREST)

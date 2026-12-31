@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>大湾鸡美食街</title>
+  <link rel="icon" href="chars/01.webp?v=0a83fc0af0">
+  <link rel="stylesheet" href="styles.css?v=0a83fc0af0">
+  <link rel="stylesheet" href="pixel/theme.css?v=0a83fc0af0">
+</head>
+<body>
+  <div id="stage">
+    <section id="map">
+      <img id="town" src="art/map.webp?v=0a83fc0af0" alt="">
+      <button class="shop" id="gz"><img src="art/house-gz.webp?v=0a83fc0af0" alt=""><span class="sign"><b>广州早茶</b><small id="gz-note"></small></span></button>
+      <button class="shop locked" id="hk"><img src="art/house-hk.webp?v=0a83fc0af0" alt=""><span class="sign"><b>香港茶餐厅</b><small id="hk-note"></small></span></button>
+      <button class="shop locked" id="mo"><img src="art/house-mo.webp?v=0a83fc0af0" alt=""><span class="sign"><b>澳门蛋挞</b><small>敬请期待</small></span></button>
+      <img class="mascot" id="boss" src="chars/01.webp?v=0a83fc0af0" alt="">
+      <header>
+        <a id="arcade" href="../">‹ 嘉年华首页</a>
+        <h1>大湾鸡美食街</h1>
+        <span class="chip" id="wallet"></span>
+        <span class="chip" id="total"></span>
+        <button id="sound"></button>
+        <button id="help-open">玩法</button>
+      </header>
+    </section>
+
+    <section id="kitchen" hidden>
+      <canvas id="canvas" aria-label="茶楼"></canvas>
+      <button id="menu">暂停</button>
+    </section>
+
+    <div id="shade" hidden></div>
+
+    <div class="sheet" id="levels" role="dialog" aria-label="选关" hidden>
+      <h2>广州早茶</h2>
+      <div id="level-grid"></div>
+      <div class="row">
+        <button id="levels-close">回地图</button>
+        <button id="levels-shop" class="primary">升级店铺</button>
+      </div>
+    </div>
+
+    <div class="sheet" id="shopping" role="dialog" aria-label="升级" hidden>
+      <h2>升级店铺</h2>
+      <p id="money"></p>
+      <div id="upgrade-list"></div>
+      <div class="row"><button id="shop-close">返回</button></div>
+    </div>
+
+    <div class="sheet" id="result" role="dialog" aria-label="结算" hidden>
+      <h2 id="result-title"></h2>
+      <p id="result-stars"></p>
+      <p id="result-text"></p>
+      <div class="row">
+        <button id="to-map">回地图</button>
+        <button id="result-shop">去升级</button>
+        <button id="again">再来一次</button>
+        <button id="next" class="primary">下一关</button>
+      </div>
+    </div>
+
+    <div class="sheet" id="pause" role="dialog" aria-label="暂停" hidden>
+      <h2>暂停</h2>
+      <div class="row">
+        <button id="resume" class="primary">继续</button>
+        <button id="retry">重来</button>
+        <button id="quit">不做了</button>
+      </div>
+    </div>
+
+    <div class="sheet" id="help" role="dialog" aria-label="玩法说明" hidden>
+      <h2>玩法说明</h2>
+      <ul>
+        <li><b>1</b><span>点案板下面的生点心、米浆或茶壶，开始做。</span></li>
+        <li><b>2</b><span>出现 ✓ 就是做好了，点一下，自动端给要它的客人；暂时没人要的放进保温台。</span></li>
+        <li><b>3</b><span>圈变红说明快糊了；糊了点一下倒掉，扣 3 块钱。</span></li>
+        <li><b>4</b><span>上得快有小费，连着招呼好客人有连击。赚到星线就过关。</span></li>
+        <li><b>5</b><span>赚的钱拿去升级；攒星星换钥匙，开下一家店。</span></li>
+      </ul>
+      <button id="help-close" class="primary">开张啦</button>
+    </div>
+
+    <p id="toast" role="status" hidden></p>
+  </div>
+  <script type="module" src="main.js?v=0a83fc0af0"></script>
+</body>
+</html>

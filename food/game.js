@@ -1,0 +1,183 @@
+// 一关里的经营逻辑，不碰页面。
+import { DISHES, LEVELS, UPGRADES } from './levels.js?v=0a83fc0af0';
+
+export const SEATS = 4;
+export const PAN_COUNT = 2;
+export const COMBO_TIME = 5;
+
+export function values(owned = {}) {
+  return Object.fromEntries(UPGRADES.map((u) => [u.id, u.values[Math.min(owned[u.id] || 0, u.values.length - 1)]]));
+}
+
+function seeded(seed) {
+  let s = seed * 7919 + 17;
+  return () => (s = (s * 48271) % 2147483647) / 2147483647;
+}
+
+/** 这一关会来的客人，每次玩都一样。 */
+export function guestList(n) {
+  const level = LEVELS[n];
+  const random = seeded(n + 1);
+  const newest = level.dishes.at(-1);
+  return Array.from({ length: level.guests }, (_, i) => {
+    const size = i < 2 ? 1 : 1 + Math.floor(random() * level.most);
+    const order = Array.from({ length: size }, () => level.dishes[Math.floor(random() * level.dishes.length)]);
+    if (i === 0) order[0] = newest; // 第一位就点新菜
+    return { order, face: 1 + Math.floor(random() * 22), at: 0.8 + i * level.gap };
+  });
+}
+
+/** 星级线：按菜钱算，三星要靠小费和连击。 */
+export function goals(n) {
+  const sales = guestList(n).reduce((sum, g) => sum + g.order.reduce((a, d) => a + DISHES[d].price, 0), 0);
+  return [0.75, 1.18, 1.5].map((k) => Math.round((sales * k) / 5) * 5);
+}
+
+export function createShift(n, owned = {}) {
+  const up = values(owned);
+  return {
+    level: n,
+    up,
+    time: 0,
+    coins: 0,
+    combo: 0,
+    lastDone: -99,
+    queue: guestList(n),
+    seats: Array(SEATS).fill(null),
+    steam: Array(up.steamers).fill(null),
+    roll: Array(PAN_COUNT).fill(null),
+    tea: [null],
+    tray: Array(up.tray).fill(null),
+    goals: goals(n),
+    lost: 0,
+    done: false,
+  };
+}
+
+export const stars = (shift) => shift.goals.filter((g) => shift.coins >= g).length;
+
+export function progress(shift, food) {
+  const dish = DISHES[food.dish];
+  const cook = dish.cook * shift.up.fire;
+  if (food.t < cook) return { state: 'cooking', k: food.t / cook };
+  if (food.t < cook + dish.burn) return { state: 'ready', k: (food.t - cook) / dish.burn };
+  return { state: 'burnt', k: 1 };
+}
+
+/** 下锅。没有空位返回 false。 */
+export function start(shift, dish) {
+  const station = shift[DISHES[dish].station];
+  const free = station.indexOf(null);
+  if (free < 0 || shift.done) return false;
+  station[free] = { dish, t: 0 };
+  return true;
+}
+
+/** 正在等这道菜、耐心最少的那位。 */
+function wants(shift, dish) {
+  let best = -1;
+  shift.seats.forEach((g, i) => {
+    if (!g || g.leaving || !g.need.includes(dish)) return;
+    if (best < 0 || g.left / g.patience < shift.seats[best].left / shift.seats[best].patience) best = i;
+  });
+  return best;
+}
+
+function serve(shift, seat, dish, events) {
+  const guest = shift.seats[seat];
+  const price = Math.round(DISHES[dish].price * shift.up.food);
+  guest.need.splice(guest.need.indexOf(dish), 1);
+  guest.paid += price;
+  guest.left = Math.min(guest.patience, guest.left + guest.patience * 0.12);
+  shift.coins += price;
+  events.push({ type: 'serve', seat, dish, price });
+  if (guest.need.length) return;
+  shift.combo = shift.time - shift.lastDone <= COMBO_TIME ? shift.combo + 1 : 0;
+  shift.lastDone = shift.time;
+  const tip = Math.round(guest.paid * 0.3 * (guest.left / guest.patience)) + Math.min(shift.combo, 5) * 3;
+  shift.coins += tip;
+  guest.leaving = 'happy';
+  guest.gone = 1;
+  events.push({ type: 'happy', seat, tip, combo: shift.combo });
+}
+
+/** 点锅里（或蒸笼、茶位）的东西。 */
+export function tap(shift, station, i) {
+  const events = [];
+  const food = shift[station][i];
+  if (!food || shift.done) return events;
+  const { state } = progress(shift, food);
+  if (state === 'cooking') return events;
+  if (state === 'burnt') {
+    shift[station][i] = null;
+    shift.coins = Math.max(0, shift.coins - 3);
+    events.push({ type: 'trash', station, i });
+    return events;
+  }
+  const seat = wants(shift, food.dish);
+  if (seat >= 0) {
+    shift[station][i] = null;
+    events.push({ type: 'fly', from: [station, i], seat, dish: food.dish });
+    serve(shift, seat, food.dish, events);
+    return events;
+  }
+  const free = shift.tray.indexOf(null);
+  if (free < 0) { events.push({ type: 'full' }); return events; }
+  shift[station][i] = null;
+  shift.tray[free] = food.dish;
+  events.push({ type: 'store', from: [station, i], to: free, dish: food.dish });
+  return events;
+}
+
+export function tapTray(shift, i) {
+  const events = [];
+  const dish = shift.tray[i];
+  if (!dish || shift.done) return events;
+  const seat = wants(shift, dish);
+  if (seat < 0) return events;
+  shift.tray[i] = null;
+  events.push({ type: 'fly', from: ['tray', i], seat, dish });
+  serve(shift, seat, dish, events);
+  return events;
+}
+
+export function update(shift, dt) {
+  const events = [];
+  if (shift.done) return events;
+  shift.time += dt;
+  for (const station of ['steam', 'roll', 'tea']) {
+    shift[station].forEach((food, i) => {
+      if (!food) return;
+      const before = progress(shift, food).state;
+      food.t += dt;
+      const after = progress(shift, food).state;
+      if (before !== after) events.push({ type: after, station, i });
+    });
+  }
+  shift.seats.forEach((guest, i) => {
+    if (!guest) return;
+    if (guest.leaving) {
+      if ((guest.gone -= dt) <= 0) shift.seats[i] = null;
+      return;
+    }
+    guest.left -= dt;
+    if (guest.left <= 0) {
+      guest.leaving = 'angry';
+      guest.gone = 1;
+      shift.lost++;
+      events.push({ type: 'angry', seat: i });
+    }
+  });
+  const free = shift.seats.indexOf(null);
+  if (free >= 0 && shift.queue.length && shift.time >= shift.queue[0].at) {
+    const next = shift.queue.shift();
+    const patience = LEVELS[shift.level].patience * shift.up.decor;
+    shift.seats[free] = { need: [...next.order], face: next.face, patience, left: patience, paid: 0, leaving: null, gone: 0, age: shift.time };
+    events.push({ type: 'arrive', seat: free });
+  }
+  if (!shift.queue.length && shift.seats.every((s) => !s)) {
+    shift.done = true;
+    events.push({ type: 'end' });
+  }
+  return events;
+}
