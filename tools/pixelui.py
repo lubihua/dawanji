@@ -12,7 +12,7 @@ import numpy as np
 from fontTools import subset
 from PIL import Image
 
-PROJECTS = ["dawanji", "dawanji-run", "dawanji-snake", "dawanji-chase", "dawanji-parkour"]
+PROJECTS = ["dawanji", "dawanji-run", "dawanji-snake", "dawanji-chase", "dawanji-parkour", "dawanji-dance"]
 # 图集和背景按 4×4 合成一格；道具图标缩到 32 格
 BLOCK = 4
 ICONS = {"burger", "fries", "cola", "potato", "snail"}

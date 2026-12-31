@@ -12,14 +12,15 @@
 - **贪吃鸡**：贪食蛇玩法，带队吃蛋挞，集齐 22 只大湾鸡（[直接进入](https://lubihua.github.io/dawanji/snake/)）
 - **老鹰抓小鸡**：拖动鸡妈妈护住小鸡，5 座城市 5 关（[直接进入](https://lubihua.github.io/dawanji/chase/)）
 - **城市跑酷**：三车道换道、跳、蹲，跑遍大湾区 11 座城市（[直接进入](https://lubihua.github.io/dawanji/parkour/)）
+- **跳舞机**：跟着节拍踩四个方向的箭头，也能导入自己的歌（[直接进入](https://lubihua.github.io/dawanji/dance/)）
 
 ## 本地运行
 
     npm start      # 打开 http://localhost:8000
     npm test
 
-纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录，城市跑酷在 `parkour/` 目录。
+纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录，城市跑酷在 `parkour/` 目录，跳舞机在 `dance/` 目录。
 
 ## 素材来源
 
-角色图与标题图由豆包 AI 生成。大冒险的地形、敌人和远景来自 [Kenney New Platformer Pack](https://kenney.nl/assets/new-platformer-pack)（CC0），部分道具图标来自 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)（MIT），许可证在 `run/img/`、`snake/img/`、`chase/img/` 和 `parkour/img/`。
+角色图与标题图由豆包 AI 生成。大冒险的地形、敌人和远景来自 [Kenney New Platformer Pack](https://kenney.nl/assets/new-platformer-pack)（CC0），部分道具图标来自 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)（MIT），许可证在 `run/img/`、`snake/img/`、`chase/img/` 和 `parkour/img/`。跳舞机的 Shenyang、Disco con Tutti、Monkeys Spinning Monkeys 由 Kevin MacLeod（[incompetech.com](https://incompetech.com)）创作，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，见 `dance/music/LICENSE.txt`；《茉莉花》是传统民歌，现场合成。

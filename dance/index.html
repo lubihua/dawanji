@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>大湾鸡跳舞机</title>
+  <link rel="icon" href="chars/01.webp?v=6d4472190d">
+  <link rel="stylesheet" href="styles.css?v=6d4472190d">
+  <link rel="stylesheet" href="pixel/theme.css?v=6d4472190d">
+</head>
+<body>
+  <section id="title">
+    <a id="arcade" href="../">‹ 嘉年华首页</a>
+    <h1 aria-label="跳舞机"><span>跳</span><span>舞</span><span>机</span></h1>
+    <div id="songs" role="group" aria-label="选歌">
+      <div id="free-songs"></div>
+      <p class="group">下面三首要导入自己的文件</p>
+      <div id="own-songs"></div>
+    </div>
+    <div class="row" id="own">
+      <button id="import">导入这首歌的文件</button>
+      <button id="forget" hidden>移除</button>
+    </div>
+    <input id="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav" hidden>
+    <p id="about"></p>
+    <h2>领舞</h2>
+    <div id="roster" role="group" aria-label="选领舞"></div>
+    <div class="options" id="levels" role="group" aria-label="难度"></div>
+    <div class="options" id="speeds" role="group" aria-label="箭头速度"></div>
+    <button id="start" class="primary">开跳</button>
+    <div class="row">
+      <button id="help-open">玩法说明</button>
+      <button id="offset-down" aria-label="校准减">−</button>
+      <span id="offset"></span>
+      <button id="offset-up" aria-label="校准加">＋</button>
+    </div>
+    <p id="credit">Shenyang、Disco con Tutti、Monkeys Spinning Monkeys：Kevin MacLeod（incompetech.com），<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+  </section>
+
+  <section id="game" hidden>
+    <header>
+      <span class="chip" id="hud-score"></span>
+      <span id="life"><i></i></span>
+      <button id="menu">暂停</button>
+    </header>
+    <div id="arena">
+      <canvas id="board" aria-label="游戏画面"></canvas>
+      <p id="ready" hidden></p>
+    </div>
+    <div id="pads">
+      <button data-lane="0" aria-label="左">◀</button>
+      <button data-lane="1" aria-label="下">▼</button>
+      <button data-lane="2" aria-label="上">▲</button>
+      <button data-lane="3" aria-label="右">▶</button>
+    </div>
+    <div id="pause" hidden>
+      <div class="row">
+        <button id="resume" class="primary">继续</button>
+        <button id="retry">重来</button>
+        <button id="quit">回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="result-title"></h2>
+    <p id="grade"></p>
+    <p id="result-text"></p>
+    <button id="calibrate" hidden></button>
+    <div class="row">
+      <button id="home">回首页</button>
+      <button id="again" class="primary">再跳一次</button>
+    </div>
+  </section>
+
+  <div id="help" hidden>
+    <div class="sheet" role="dialog" aria-label="玩法说明">
+      <h2>玩法说明</h2>
+      <p>箭头跟着音乐落下来，落到圆圈里的时候，按下面同方向的键。</p>
+      <ul>
+        <li><b>↓</b><span>四个键可以两指同时按；电脑用方向键或 D F J K。</span></li>
+        <li><b>♥</b><span>漏太多，舞台能量掉光就结束。</span></li>
+        <li><b>♪</b><span>后三首歌有版权，要导入自己的文件（mp3、m4a 等）。文件只存在你的手机里，不会上传。没导入时用合成的练习节拍。</span></li>
+        <li><b>±</b><span>总觉得按得准却判得不准，调首页的“校准”；结算页也能一键校准。</span></li>
+      </ul>
+      <p>苹果手机听不到声音时，看看侧边的静音开关。</p>
+      <button id="help-close" class="primary">知道了</button>
+    </div>
+  </div>
+
+  <script type="module" src="main.js?v=6d4472190d"></script>
+</body>
+</html>

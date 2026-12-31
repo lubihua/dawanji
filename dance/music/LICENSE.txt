@@ -1,0 +1,9 @@
+shenyang.mp3  "Shenyang"                  Kevin MacLeod (incompetech.com)
+disco.mp3     "Disco con Tutti"           Kevin MacLeod (incompetech.com)
+monkeys.mp3   "Monkeys Spinning Monkeys"  Kevin MacLeod (incompetech.com)
+
+Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+Changes: re-encoded at 112 kbps to save bandwidth.
+
+《茉莉花》是传统民歌，游戏里的版本由 jasmine.js 现场合成，没有音频文件。
