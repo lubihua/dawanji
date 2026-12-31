@@ -1,10 +1,10 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
 import { PIXEL, ART, readArt } from './art-mode.js';
 import { whenFontReady } from './pixel-canvas.js';
-import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=0a83fc0af0';
-import { LEVELS, UPGRADES, DISHES, NEXT_KEYS } from './levels.js?v=0a83fc0af0';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=0a83fc0af0';
-import { paint, spots, seatPoint, createFx } from './kitchen.js?v=0a83fc0af0';
+import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=eaf3f5b3bf';
+import { LEVELS, UPGRADES, DISHES, NEXT_KEYS } from './levels.js?v=eaf3f5b3bf';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=eaf3f5b3bf';
+import { paint, spots, seatPoint, createFx } from './kitchen.js?v=eaf3f5b3bf';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);

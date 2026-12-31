@@ -83,6 +83,22 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 #win-face { width: 130px; height: 130px; object-fit: contain; }
 
 /* 矮屏幕：收紧首页，“开始”不用滚就能点到 */
+/* 轮到你：四周闪、状态变色、中间弹大字、骰子跳并指着它 */
+#game[data-wait="roll"]::after, #game[data-wait="pick"]::after { content: ""; position: fixed; z-index: 3; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; box-shadow: inset 0 0 0 6px var(--me), inset 0 0 34px 10px var(--me); animation: flash .9s ease-in-out infinite alternate; }
+#game[data-wait="roll"] #status, #game[data-wait="pick"] #status { background: var(--me); color: #fff; font-weight: 900; font-size: 18px; text-shadow: 0 1px 2px #000a; }
+#game[data-wait="roll"] #die { z-index: 4; animation: beckon .8s ease-in-out infinite; box-shadow: 0 6px 0 #35303f, 0 0 0 7px var(--me), 0 0 26px 14px #ffd000; }
+#game[data-wait="roll"] #die::after { content: "◀ 点这里"; position: absolute; left: calc(100% + 22px); top: 50%; margin-top: -18px; padding: 5px 12px; border: 3px solid #35303f; border-radius: 99px; background: #ffd000; color: #35303f; font-size: 17px; font-weight: 900; line-height: 1.3; white-space: nowrap; animation: point .5s ease-in-out infinite alternate; }
+/* 大字放在棋盘上方，不挡飞机。黑边用四向阴影描，-webkit-text-stroke 会把字盖住 */
+#call { position: fixed; z-index: 5; left: 0; right: 0; top: max(62px, 11%); text-align: center; pointer-events: none; font-size: min(11vw, 50px); font-weight: 900; color: #ffd000; text-shadow: -3px 0 0 #35303f, 3px 0 0 #35303f, 0 -3px 0 #35303f, 0 3px 0 #35303f, -2px -2px 0 #35303f, 2px -2px 0 #35303f, -2px 2px 0 #35303f, 2px 2px 0 #35303f, 0 7px 0 #35303f, 0 0 24px #fff; animation: call 1.3s ease-out forwards; }
+@keyframes flash { from { opacity: .25; } to { opacity: 1; } }
+@keyframes beckon { 50% { transform: scale(1.14); } }
+@keyframes point { to { transform: translateX(9px); } }
+@keyframes call { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: scale(1.2); } 30%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-30px); visibility: hidden; } }
+
+@media (max-width: 360px) {
+  #game[data-wait="roll"] #die::after { content: "◀ 点我"; left: calc(100% + 14px); padding: 4px 8px; font-size: 15px; }
+}
+
 @media (max-height: 700px) {
   #title { position: relative; gap: 7px; }
   #title > #arcade { position: absolute; left: 8px; top: max(6px, env(safe-area-inset-top)); margin: 0; padding: 2px 9px; font-size: 0; }
@@ -107,7 +123,10 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   #arena { height: 100%; }
   footer { justify-content: center; font-size: 13px; }
   #status { border-radius: 12px; }
+  #game[data-wait="roll"] #status, #game[data-wait="pick"] #status { font-size: 15px; padding: 3px 6px; }
+  #game[data-wait="roll"] #die::after { content: "▲ 点这里"; left: 50%; top: calc(100% + 18px); margin: 0 0 0 -52px; width: 104px; box-sizing: border-box; padding: 4px 0; text-align: center; font-size: 15px; animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   #die.tumble, #confetti i { animation: none; }
+  #game #die, #game #die::after, #game::after { animation: none !important; }
 }

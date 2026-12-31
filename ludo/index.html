@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>大湾鸡飞行棋</title>
-  <link rel="icon" href="heads/01.webp?v=0a83fc0af0">
-  <link rel="stylesheet" href="styles.css?v=0a83fc0af0">
-  <link rel="stylesheet" href="pixel/theme.css?v=0a83fc0af0">
+  <link rel="icon" href="heads/01.webp?v=eaf3f5b3bf">
+  <link rel="stylesheet" href="styles.css?v=eaf3f5b3bf">
+  <link rel="stylesheet" href="pixel/theme.css?v=eaf3f5b3bf">
 </head>
 <body>
   <section id="title">
@@ -32,6 +32,7 @@
       <button id="menu">暂停</button>
     </header>
     <div id="arena"><canvas id="board" aria-label="飞行棋棋盘"></canvas></div>
+    <div id="call" aria-hidden="true" hidden></div>
     <footer>
       <p id="status" role="status"></p>
       <button id="die" data-value="0" aria-label="掷骰子"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>掷</span></button>
@@ -73,6 +74,7 @@
     <div class="sheet" role="dialog" aria-label="玩法说明">
       <h2>玩法说明</h2>
       <ul>
+        <li><b>走</b><span>掷完骰子，点你要走的飞机（它们会跳动）。场上还没有飞机时，掷到能起飞的点数会自动起飞。</span></li>
         <li><b>起</b><span>掷到 5 或 6，才能从机场起飞一架。</span></li>
         <li><b>6</b><span>掷到 6 可以再掷一次；连掷三个 6，第三次作废。</span></li>
         <li><b>跳</b><span>停在自己颜色的格子上，往前跳到下一个同色格。</span></li>
@@ -85,6 +87,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=0a83fc0af0"></script>
+  <script type="module" src="main.js?v=eaf3f5b3bf"></script>
 </body>
 </html>

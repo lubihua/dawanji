@@ -4,65 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>大湾鸡嘉年华</title>
-  <link rel="icon" href="heads/01.webp?v=0a83fc0af0">
-  <link rel="stylesheet" href="styles.css?v=0a83fc0af0">
-  <link rel="stylesheet" href="pixel/theme.css?v=0a83fc0af0">
+  <link rel="icon" href="heads/01.webp?v=eaf3f5b3bf">
+  <link rel="stylesheet" href="styles.css?v=eaf3f5b3bf">
+  <link rel="stylesheet" href="pixel/theme.css?v=eaf3f5b3bf">
 </head>
 <body>
   <section id="home">
-    <h1><img src="art/banner.webp?v=0a83fc0af0" alt="大湾鸡嘉年华 年星天团" width="1200" height="595"></h1>
+    <h1><img src="art/banner.webp?v=eaf3f5b3bf" alt="大湾鸡嘉年华 年星天团" width="1200" height="595"></h1>
 
     <div class="pick">
       <div class="segment" role="group" aria-label="画风">
         <button data-art="photo">正常版</button>
         <button data-art="pixel">像素版</button>
       </div>
-      <div class="segment" role="group" aria-label="形象">
-        <button data-set="body">整身版</button>
-        <button data-set="heads">头像版</button>
-      </div>
-      <div class="segment" role="group" aria-label="难度">
-        <button data-level="easy">简单</button>
-        <button data-level="normal">普通</button>
-        <button data-level="hard">困难</button>
-      </div>
     </div>
 
     <nav class="modes">
       <a class="card red" href="#link">
-        <img src="heads/10.webp?v=0a83fc0af0" alt="">
+        <img src="heads/10.webp?v=eaf3f5b3bf" alt="">
         <span><strong>连连看</strong><small>相同的两个，连得上才能消</small></span>
       </a>
       <a class="card yellow" href="#map">
-        <img src="heads/19.webp?v=0a83fc0af0" alt="">
+        <img src="heads/19.webp?v=eaf3f5b3bf" alt="">
         <span><strong>消消乐</strong><small>30 关闯关，三个排一排就消除</small></span>
       </a>
       <a class="card pink" id="run-card" href="run/">
-        <img src="heads/01.webp?v=0a83fc0af0" alt="">
+        <img src="heads/01.webp?v=eaf3f5b3bf" alt="">
         <span><strong>大冒险</strong><small>跑跳顶砖，闯过大湾区 10 关</small></span>
       </a>
       <a class="card green" id="snake-card" href="snake/">
-        <img src="heads/05.webp?v=0a83fc0af0" alt="">
+        <img src="heads/05.webp?v=eaf3f5b3bf" alt="">
         <span><strong>贪吃鸡</strong><small>吃蛋挞收队员，集齐 22 只</small></span>
       </a>
       <a class="card purple" id="chase-card" href="chase/">
-        <img src="heads/12.webp?v=0a83fc0af0" alt="">
+        <img src="heads/12.webp?v=eaf3f5b3bf" alt="">
         <span><strong>老鹰抓小鸡</strong><small>护住小鸡，闯过 5 座城</small></span>
       </a>
       <a class="card blue" id="parkour-card" href="parkour/">
-        <img src="heads/15.webp?v=0a83fc0af0" alt="">
+        <img src="heads/15.webp?v=eaf3f5b3bf" alt="">
         <span><strong>城市跑酷</strong><small>换道跳蹲，跑遍大湾区 11 城</small></span>
       </a>
       <a class="card teal" id="dance-card" href="dance/">
-        <img src="heads/18.webp?v=0a83fc0af0" alt="">
+        <img src="heads/18.webp?v=eaf3f5b3bf" alt="">
         <span><strong>跳舞机</strong><small>跟着节拍踩箭头，领舞开跳</small></span>
       </a>
       <a class="card plum" id="ludo-card" href="ludo/">
-        <img src="heads/22.webp?v=0a83fc0af0" alt="">
+        <img src="heads/22.webp?v=eaf3f5b3bf" alt="">
         <span><strong>飞行棋</strong><small>掷骰子起飞，和朋友或电脑下</small></span>
       </a>
       <a class="card brown" id="food-card" href="food/">
-        <img src="heads/08.webp?v=0a83fc0af0" alt="">
+        <img src="heads/08.webp?v=eaf3f5b3bf" alt="">
         <span><strong>美食街</strong><small>开茶楼做点心，赚钱升级</small></span>
       </a>
     </nav>
@@ -82,6 +73,17 @@
     </header>
     <ol id="levels"></ol>
     <div class="row">
+      <div class="segment" role="group" aria-label="形象">
+        <button data-set="body">整身版</button>
+        <button data-set="heads">头像版</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="segment" role="group" aria-label="难度">
+        <button data-level="easy">简单</button>
+        <button data-level="normal">普通</button>
+        <button data-level="hard">困难</button>
+      </div>
       <button id="free">自由模式</button>
     </div>
   </section>
@@ -123,13 +125,37 @@
     </div>
   </div>
 
+  <!-- 连连看开局前选形象和难度，记住上次的选择 -->
+  <div id="setup" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <h2 id="setup-title">连连看</h2>
+      <div class="row">
+      <div class="segment" role="group" aria-label="形象">
+        <button data-set="body">整身版</button>
+        <button data-set="heads">头像版</button>
+      </div>
+      </div>
+      <div class="row">
+      <div class="segment" role="group" aria-label="难度">
+        <button data-level="easy">简单</button>
+        <button data-level="normal">普通</button>
+        <button data-level="hard">困难</button>
+      </div>
+      </div>
+      <div class="row">
+        <button id="setup-back">回首页</button>
+        <button id="setup-start" class="primary">开始</button>
+      </div>
+    </div>
+  </div>
+
   <div id="help" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
       <h2 id="help-title">玩法说明</h2>
       <h3>连连看</h3>
-      <p>点两只相同的鸡，连线最多转两个弯就能消除。5 秒内接着消有连击。</p>
+      <p>开始前可以选整身版或头像版、难度。点两只相同的鸡，连线最多转两个弯就能消除。5 秒内接着消有连击。</p>
       <h3>消消乐</h3>
-      <p>交换相邻两只（点两下或滑动），三只排成一线就消除。在步数用完前达到目标分，或收集够指定的鸡，就能过关。闯关共 30 关，过一关开下一关；地图下方的自由模式按首页选的难度玩。</p>
+      <p>交换相邻两只（点两下或滑动），三只排成一线就消除。在步数用完前达到目标分，或收集够指定的鸡，就能过关。闯关共 30 关，过一关开下一关；地图下方的自由模式按旁边选的难度玩。</p>
       <dl>
         <dt>↔ ↕</dt><dd>四连生成。清一整行或一整列。</dd>
         <dt>✹</dt><dd>L 形、T 形生成。炸掉周围一圈。</dd>
@@ -140,6 +166,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=0a83fc0af0"></script>
+  <script type="module" src="app.js?v=eaf3f5b3bf"></script>
 </body>
 </html>

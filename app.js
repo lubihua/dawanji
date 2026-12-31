@@ -1,8 +1,8 @@
 // 首页、设置、主题、声音和成绩。连连看在 game.js，消消乐在 crush.js。
-import { startGame } from './game.js?v=0a83fc0af0';
-import { startCrush, FREE } from './crush.js?v=0a83fc0af0';
-import { LEVELS } from './levels.js?v=0a83fc0af0';
-import { watchImages, preload } from './images.js?v=0a83fc0af0';
+import { startGame } from './game.js?v=eaf3f5b3bf';
+import { startCrush, FREE } from './crush.js?v=eaf3f5b3bf';
+import { LEVELS } from './levels.js?v=eaf3f5b3bf';
+import { watchImages, preload } from './images.js?v=eaf3f5b3bf';
 
 const MODES = {
   link: { name: '连连看', start: startGame },
@@ -15,7 +15,7 @@ const SETS = {
 };
 // 像素版的图放在 pixel/ 下，文件名一样
 const artDir = () => (settings.art === 'pixel' ? 'pixel/' : '');
-for (const set of Object.values(SETS)) set.src = (kind) => `${artDir()}${set.dir}/${String(kind).padStart(2, '0')}.webp?v=0a83fc0af0`;
+for (const set of Object.values(SETS)) set.src = (kind) => `${artDir()}${set.dir}/${String(kind).padStart(2, '0')}.webp?v=eaf3f5b3bf`;
 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
@@ -237,6 +237,7 @@ function route() {
   }
   mode = name in MODES ? name : null;
   $('#help').hidden = true;
+  $('#setup').hidden = true;
   $('#home').hidden = Boolean(mode) || name === 'map';
   $('#map').hidden = name !== 'map';
   $('#play').hidden = !mode;
@@ -250,6 +251,17 @@ function route() {
   $('#back').textContent = fromMap ? '‹ 地图' : '‹ 首页';
   $('#home-again').textContent = fromMap ? '回地图' : '回首页';
   $('#mode-name').textContent = mode === 'level' ? `第 ${levelId} 关` : MODES[mode].name;
+  // 连连看先选形象和难度，点“开始”才发牌
+  if (mode === 'link') {
+    stop();
+    boardEl.replaceChildren();
+    $('#stats').replaceChildren();
+    $('#hint').hidden = true;
+    $('#shuffle').hidden = true;
+    $('#setup').hidden = false;
+    $('#setup-start').focus();
+    return;
+  }
   start();
   if (mode === 'level') ui.toast(LEVELS[levelId - 1].goal.collect ? '收集上面这些鸡' : '步数内达到目标分');
 }
@@ -259,7 +271,7 @@ const leave = () => { location.hash = mode === 'link' ? '' : 'map'; };
 function showSettings() {
   const pixel = settings.art === 'pixel';
   document.body.classList.toggle('pixel', pixel);
-  $('h1 img').src = pixel ? `pixel/art/banner.webp?v=0a83fc0af0` : `art/banner.webp`;
+  $('h1 img').src = pixel ? `pixel/art/banner.webp?v=eaf3f5b3bf` : `art/banner.webp`;
   // 卡片上的头像换画风，不换角色
   document.querySelectorAll('.card img').forEach((img) => {
     const kind = img.getAttribute('src').match(/(\d\d)\.webp/);
@@ -298,6 +310,8 @@ for (const [selector, key] of [['.theme', 'dark'], ['.sound', 'sound']]) {
 $('#help-open').onclick = () => { $('#help').hidden = false; $('#help-close').focus(); };
 $('#help-close').onclick = () => { $('#help').hidden = true; };
 $('#back').onclick = leave;
+$('#setup-back').onclick = leave;
+$('#setup-start').onclick = () => { $('#setup').hidden = true; start(); };
 $('#home-again').onclick = leave;
 // 用 replace：连过几关后按返回键直接回地图，而不是倒着重打
 $('#next').onclick = () => { location.replace(`#level-${levelId + 1}`); };

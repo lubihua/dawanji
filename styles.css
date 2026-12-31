@@ -286,7 +286,9 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 #levels button.done { background: var(--orange); color: #fff; box-shadow: 0 4px 0 #cf7d0c; }
 #levels button.current { background: var(--red); color: #fff; box-shadow: 0 4px 0 #b8243a; animation: beat .6s ease-in-out infinite alternate; }
 #levels small { margin-top: 4px; font-size: 12px; }
-#map .row { padding-top: 6px; }
+#map .row { padding-top: 6px; align-items: center; }
+#setup .row { margin-top: 12px; }
+#setup .sheet { max-width: 360px; }
 
 .goals { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
 .goals img { width: 24px; height: 24px; margin-left: 3px; border-radius: 30%; object-fit: cover; }
@@ -308,7 +310,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 }
 #toast.show { opacity: 1; }
 
-#win, #help {
+#win, #help, #setup {
   position: fixed;
   top: 0;
   right: 0;

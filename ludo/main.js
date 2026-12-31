@@ -1,15 +1,15 @@
 // 页面部分：选座位、掷骰子、画棋盘和动画。规则在 game.js。
 import { PIXEL, ART, readArt } from './art-mode.js';
 import { whenFontReady } from './pixel-canvas.js';
-import { createGame, roll, move, pass, movable, choose, HANGAR, DONE } from './game.js?v=0a83fc0af0';
-import { SIZE, CELLS, colorOfCell, home, readySpot, hangarSpot, corner, spot } from './board.js?v=0a83fc0af0';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=0a83fc0af0';
-import * as fx from './effects.js?v=0a83fc0af0';
+import { createGame, roll, move, pass, movable, choose, HANGAR, DONE } from './game.js?v=eaf3f5b3bf';
+import { SIZE, CELLS, colorOfCell, home, readySpot, hangarSpot, corner, spot } from './board.js?v=eaf3f5b3bf';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=eaf3f5b3bf';
+import * as fx from './effects.js?v=eaf3f5b3bf';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=0a83fc0af0`;
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=eaf3f5b3bf`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-ludo.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -143,6 +143,7 @@ function begin(state, chosen) {
   moving = null;
   picking = [];
   show('game');
+  waiting();
   fx.clear();
   spoke = -1;
   resize();
@@ -153,6 +154,21 @@ function begin(state, chosen) {
 const persist = () => save('game', game.winner < 0 ? { state: game, faces } : null);
 
 function status(text) { $('#status').textContent = text; }
+
+/** 等玩家动手时的醒目提示。what：'roll' 点骰子，'pick' 点飞机，空着就是不用你管。 */
+function waiting(what = '') {
+  $('#game').dataset.wait = what;
+  if (!what) $('#call').hidden = true;
+}
+/** 屏幕中间弹一下大字。 */
+function call(text) {
+  const box = $('#call');
+  box.hidden = true;
+  box.textContent = text;
+  void box.offsetWidth; // 让动画从头播
+  box.hidden = false;
+  navigator.vibrate?.(120);
+}
 
 function face(value) {
   const die = $('#die');
@@ -171,15 +187,21 @@ function turn(id) {
   $('#die').disabled = cpu;
   // 掷过了还没走（中途退出再继续）
   if (game.die) { face(game.die); choosePlane(id); return; }
-  status(cpu ? '电脑掷骰子…' : '点骰子');
+  status(cpu ? '电脑掷骰子…' : '轮到你了，点骰子');
+  waiting(cpu ? '' : 'roll');
   draw();
   if (cpu) wait(650, id).then(() => throwDie(id));
-  else if (spoke >= 0 && spoke !== p) say('turn');
+  else {
+    const alone = game.seats.filter((s) => s === 'human').length === 1;
+    call(spoke === p ? '再掷一次！' : alone ? '轮到你啦！' : `轮到${NAMES[p]}！`);
+    if (spoke >= 0 && spoke !== p) say('turn');
+  }
   spoke = p;
 }
 
 async function throwDie(id) {
   if (id !== run || game.die || game.winner >= 0 || $('#die').dataset.rolling) return;
+  waiting();
   $('#die').disabled = true;
   $('#die').dataset.rolling = '1';
   play('roll');
@@ -208,19 +230,20 @@ async function choosePlane(id) {
   const p = game.turn;
   const options = movable(game);
   if (!options.length) { pass(game); turn(id); return; }
-  // 几架在同一个地方时走哪架都一样
-  const same = options.every((i) => game.planes[p][i] === game.planes[p][options[0]]);
+  // 玩家的棋都自己点，哪怕只有一架能走。只有场上没飞机、掷到起飞点数时自动起飞：机场里的几架没区别
   if (game.seats[p] === 'cpu') {
     status(`掷出 ${game.die}`);
     await wait(500, id);
     go(choose(game), id);
-  } else if (same) {
+  } else if (options.every((i) => game.planes[p][i] === HANGAR)) {
     status(`掷出 ${game.die}`);
     await wait(250, id);
     go(options[0], id);
   } else {
     picking = options;
     status(`掷出 ${game.die}，点一架飞机`);
+    waiting('pick');
+    call('选一架飞机！');
     draw();
   }
 }
@@ -267,6 +290,7 @@ requestAnimationFrame(frame);
 async function go(i, id) {
   if (id !== run) return;
   picking = [];
+  waiting();
   const p = game.turn;
   const die = game.die;
   status(`掷出 ${die}`);
@@ -483,6 +507,7 @@ function draw() {
   // 自己的、该走的后画，压在别人上面
   const order = [...groups.values()].sort((a, b) => (isMine(a.list[0].p) - isMine(b.list[0].p)) || (a.at[1] - b.at[1]));
   const tags = [];
+  const picks = [];
   for (const { at, list } of order) {
     list.forEach(({ p, i, pos }, n) => {
       const parked = pos === HANGAR || pos === DONE;
@@ -492,11 +517,16 @@ function draw() {
       const r = (parked ? 0.86 : 0.66) + (mine && !parked ? 0.12 : 0);
       const here = [at[0] + shift, at[1] - Math.abs(shift) * 0.2 - (can ? Math.abs(Math.sin(clock * 7)) * 0.3 : 0)];
       plane(p, here, r, mine);
-      if (can) circle(context, here, r + 0.3, null, '#35303f', 0.12);
+      if (can) {
+        const beat = 0.5 + 0.5 * Math.sin(clock * 7);
+        circle(context, here, r + 0.28 + beat * 0.14, null, '#ffd000', 0.24);
+        circle(context, here, r + 0.42 + beat * 0.14, null, '#35303f', 0.08);
+        picks.push([here, r]);
+      }
       if (pos === DONE) {
         circle(context, [here[0] + 0.55, here[1] + 0.55], 0.36, '#35303f');
         write(context, [here[0] + 0.55, here[1] + 0.57], '✓', 0.5, '#fff');
-      } else if (mine && n === list.length - 1) tags.push([here, r]);
+      } else if (mine && !can && n === list.length - 1) tags.push([here, r]);
     });
     if (list.length > 1 && list[0].pos > -1 && list[0].pos < DONE) {
       circle(context, [at[0] + 0.55, at[1] + 0.45], 0.32, '#35303f');
@@ -504,6 +534,11 @@ function draw() {
     }
   }
   for (const [at, r] of tags) tag(at, r, '我');
+  for (const [[x, y], r] of picks) {
+    const tip = y - r - 0.3 - Math.abs(Math.sin(clock * 7)) * 0.25;
+    arrow(context, [x, tip], [x, tip + 1], 0.5, '#35303f');
+    arrow(context, [x, tip], [x, tip + 1], 0.34, '#ffd000');
+  }
   if (moving) {
     const { lift, at } = where();
     plane(moving.player, at, 0.78 + lift * 0.14, isMine(moving.player));
