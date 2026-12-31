@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, tick, move, jump, slide, stars, speed, LEVELS } from '../game.js';
+import { createGame, tick, move, jump, slide, stars, speed, positionOf, LEVELS } from '../game.js';
 
 const STEP = 1 / 60;
 const empty = (level = 1) => Object.assign(createGame({ level, seed: 1 }), { rows: [], tarts: [], items: [] });
@@ -18,7 +18,7 @@ function bot(g) {
   const clear = !prev || g.d > prev.z + Math.max(1, beside ? beside.len + 0.5 : 0);
   if (clear && g.lane !== row.path) move(g, Math.sign(row.path - g.lane));
   const o = row.obstacles.find((x) => x.lane === g.lane);
-  if (!o || row.z - g.d > speed(g) * 0.2 || row.z < g.d) return;
+  if (!o || row.z - g.d > speed(g) * 0.18 || row.z < g.d) return;
   if (o.type === 'low') jump(g);
   if (o.type === 'high' && g.slide <= 0) slide(g);
 }
@@ -92,4 +92,14 @@ test('跑到终点过关，无伤且吃够蛋挞是三星', () => {
   run(g, 40);
   assert.equal(g.over, 'win');
   assert.equal(stars(g), 3);
+});
+
+test('迎面开来的车从远处过来，在原定位置和跑手相遇', () => {
+  const car = { lane: 0, type: 'car', z: 40, len: 3.5, v: 0.8, hit: false };
+  assert.ok(positionOf(car, 0) > 70);
+  assert.equal(positionOf(car, 40), 40);
+  const g = empty();
+  g.rows = [{ z: 40, path: 1, obstacles: [car] }];
+  while (!g.hits && g.d < 50) tick(g, STEP);
+  assert.ok(Math.abs(g.d - 40) < 1, `撞在 ${g.d}`);
 });

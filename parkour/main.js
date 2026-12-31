@@ -1,15 +1,15 @@
 // 页面部分：首页、操作、伪 3D 画面、声音。规则在 game.js。
 import { PIXEL, ART, readArt } from './art-mode.js';
-import { blocky, whenFontReady } from './pixel-canvas.js';
-import { createGame, tick, move, jump, slide, stars, needed, height, LEVELS, MAX_LIVES } from './game.js?v=18bd909dce';
-import { icon, sprite } from './art.js?v=18bd909dce';
-import { scenery } from './scenery.js?v=18bd909dce';
+import { blocky } from './pixel-canvas.js';
+import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG } from './game.js?v=73461fb953';
+import { icon, sprite } from './art.js?v=73461fb953';
+import { SPRITES } from './sprites.js?v=73461fb953';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=18bd909dce`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=73461fb953`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-parkour.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -19,14 +19,58 @@ const save = (name, value) => {
 
 const INK = '#35303f';
 const POWER = { potato: '番薯：蛋挞自己飞过来', pill: '补肾丸：挡一次', cola: '可乐：无敌冲刺！', burger: '汉堡包：回一颗心' };
-// 每座城市的配色：路边、路面、车道线、楼、窗、车
+// 每座城市的图片前缀和地面配色：路边、地砖缝、路面、车道线、路沿两色
 const THEMES = {
-  广州: { side: '#a6e28c', road: '#8d93a6', line: '#fff', walls: ['#b7d4f0', '#f6c9a8', '#cfe8c4'], glass: '#fff', car: '#2eb85c' },
-  珠海: { side: '#ffe3a3', road: '#9aa3b5', line: '#fff', walls: ['#fff3e0', '#bfe6f5', '#ffd0d8'], glass: '#5cb8e8', car: '#2f9be8' },
-  佛山: { side: '#e9ddcc', road: '#a39a92', line: '#fff3c4', walls: ['#b9bcc4', '#d9b9a0', '#a9b7b0'], glass: '#5a6b7a', car: '#e8932f' },
-  深圳: { side: '#3d3f7a', road: '#2a2c52', line: '#54e0ff', walls: ['#353a78', '#2b2f66', '#4a3f86'], glass: '#ffd96b', car: '#8f5cf0' },
-  香港: { side: '#d9a877', road: '#6f6878', line: '#ffe08a', walls: ['#40457a', '#8a93c8', '#b4636a'], glass: '#ffe08a', car: '#d8362c' },
+  广州: { key: 'gz', side: '#9fdc86', joint: '#8cca74', road: '#868da3', line: '#fff', kerb: ['#e8483c', '#fff'] },
+  珠海: { key: 'zh', side: '#ffdf9c', joint: '#eec680', road: '#8f9ab0', line: '#fff', kerb: ['#2f9be8', '#fff'] },
+  佛山: { key: 'fs', side: '#e8d9c2', joint: '#cdb99b', road: '#98908a', line: '#fff3c4', kerb: ['#a5302a', '#e8c268'] },
+  深圳: { key: 'sz', side: '#2e3068', joint: '#4a4fa0', road: '#1f2142', line: '#54e0ff', kerb: ['#ff4fa3', '#54e0ff'] },
+  香港: { key: 'hk', side: '#b98d74', joint: '#9d735c', road: '#544f66', line: '#ffe08a', kerb: ['#ffc22e', '#35303f'] },
+  澳门: { key: 'mo', side: '#cfc8d8', joint: '#3a3450', road: '#2c2748', line: '#ffd98a', kerb: ['#ffd23a', '#c8323c'] },
+  东莞: { key: 'dg', side: '#b8dc94', joint: '#a2c87e', road: '#8a8f9e', line: '#fff', kerb: ['#e8842c', '#fff'] },
+  惠州: { key: 'hz', side: '#cfe8d4', joint: '#b3d3bb', road: '#8b98a2', line: '#fff', kerb: ['#2f8f74', '#fff'] },
+  中山: { key: 'zs', side: '#f6d9cf', joint: '#e6bfb3', road: '#938c9e', line: '#fff', kerb: ['#d8577a', '#fff'] },
+  江门: { key: 'jm', side: '#b9d670', joint: '#dcc860', road: '#9a9084', line: '#fff3c4', kerb: ['#8a5a3a', '#f3ead8'] },
+  肇庆: { key: 'zq', side: '#b9dcc0', joint: '#9cc6a6', road: '#848f96', line: '#fff', kerb: ['#3f7a4a', '#e8c268'] },
 };
+
+// ---- 渲染好的图片（Blender，见 tools/city.py） ----
+const art = new Map();
+/** 第一次用到才下载。返回 { levels: [原图, 半尺寸, 四分之一], ready }。 */
+function picture(name) {
+  let entry = art.get(name);
+  if (entry) return entry;
+  entry = { levels: [], ready: false };
+  art.set(name, entry);
+  const image = new Image();
+  image.onload = () => {
+    let full = image;
+    if (PIXEL) {
+      const base = document.createElement('canvas');
+      base.width = image.naturalWidth;
+      base.height = image.naturalHeight;
+      base.getContext('2d').drawImage(image, 0, 0);
+      full = blocky(base, name.endsWith('-sky') ? 4 : 3);
+    }
+    entry.levels = [full];
+    // 远处的东西很小，直接用原图缩会闪，先备两档小图
+    for (let i = 0; i < 2 && !PIXEL; i++) {
+      const from = entry.levels[i];
+      const half = document.createElement('canvas');
+      half.width = Math.max(1, Math.round(from.width / 2));
+      half.height = Math.max(1, Math.round(from.height / 2));
+      half.getContext('2d').drawImage(from, 0, 0, half.width, half.height);
+      entry.levels.push(half);
+    }
+    entry.ready = true;
+  };
+  image.onerror = () => { art.delete(name); };
+  image.src = `art/${name}.webp?v=73461fb953`;
+  return entry;
+}
+const cityArt = (city) => [...Object.keys(SPRITES).filter((n) => n.startsWith(`${THEMES[city].key}-`)), `${THEMES[city].key}-sky`, 'barrier', 'gate'];
+/** 这座城市的图是不是都下载好了（顺便开始下载）。 */
+const loaded = (city) => cityArt(city).map((name) => picture(name).ready).every(Boolean);
 
 const runners = Array.from({ length: 22 }, (_, i) => {
   const image = new Image();
@@ -36,7 +80,9 @@ const runners = Array.from({ length: 22 }, (_, i) => {
 
 const canvas = $('#board');
 const ctx = canvas.getContext('2d');
-let unlocked = Math.max(1, Math.min(LEVELS.length, load('unlocked', 1)));
+// 加了新城市之后，之前通关过最后一关的人直接解锁下一座
+const cleared = Object.keys(load('stars', {})).map(Number).filter((n) => load('stars', {})[n] > 0);
+let unlocked = Math.max(1, Math.min(LEVELS.length, Math.max(load('unlocked', 1), ...cleared.map((n) => n + 1))));
 let level = load('level', 1);
 if (!(level >= 1 && level <= unlocked)) level = unlocked;
 let runner = load('runner', 1);
@@ -96,8 +142,9 @@ addEventListener('keydown', (e) => {
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---- 伪 3D：z 是离跑手前方几米，lane 是第几条道 ----
-const DEPTH = 7; // 越小透视越强
-const FAR = 80;
+const DEPTH = 7; // 和渲染图片用的相机一致
+const CAMERA = 5.9; // 相机高度（米），同上
+const FAR = 85;
 let view = { w: 1, h: 1, horizon: 0, ground: 0, lane: 1, ratio: 1 };
 
 function layout() {
@@ -108,7 +155,8 @@ function layout() {
   const h = Math.round(box.height * ratio);
   canvas.width = w;
   canvas.height = h;
-  view = { w, h, ratio, horizon: h * 0.34, ground: h * 0.84, lane: Math.min(w * 0.27, h * 0.2) };
+  const lane = Math.min(w * 0.27, h * 0.2);
+  view = { w, h, ratio, horizon: h * 0.34, ground: h * 0.34 + (CAMERA / 2) * lane, lane };
 }
 addEventListener('resize', layout);
 
@@ -118,16 +166,12 @@ function project(lane, up, z) {
   const s = scaleAt(z);
   return [view.w / 2 + lane * view.lane * s, view.horizon + (view.ground - view.horizon - up * (view.lane / 2)) * s, s];
 }
-function quad(points, color, edge) {
+function quad(points, color) {
   ctx.beginPath();
   points.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
-  if (!edge) return;
-  ctx.lineWidth = 2 * view.ratio;
-  ctx.strokeStyle = edge;
-  ctx.stroke();
 }
 /** 一段平铺在地上的带子。 */
 function strip(a, b, z0, z1, color) {
@@ -158,85 +202,96 @@ function text(value, x, y, size, color, edge = '#fff') {
   ctx.fillText(value, x, y);
 }
 
-// 天空和地标只画一次
-let backdrop = null;
-function skyline() {
-  const key = [game.cfg.city, view.w, view.h].join();
-  if (backdrop?.key !== key) {
-    let image = document.createElement('canvas');
-    image.width = view.w;
-    image.height = Math.ceil((view.w * 196) / 360);
-    const c = image.getContext('2d');
-    c.scale(view.w / 360, view.w / 360);
-    scenery(c, game.cfg.city);
-    if (PIXEL) image = blocky(image, Math.max(2, view.ratio * 2));
-    const top = c.getImageData(1, 1, 1, 1).data;
-    backdrop = { key, image, sky: `rgb(${top[0]}, ${top[1]}, ${top[2]})` };
-  }
-  ctx.fillStyle = backdrop.sky;
+/** 把渲染图立在赛道上。mirror 用于右边的车和房子。 */
+function stand(name, lane, z, mirror = false) {
+  const entry = picture(name);
+  const meta = SPRITES[name];
+  if (!entry.ready || !meta) return;
+  const [ax, ay, ppm, w, h] = meta;
+  const [x, y, s] = project(lane, 0, z);
+  const k = ((view.lane / 2) * s) / ppm;
+  const image = entry.levels[k < 0.3 ? 2 : k < 0.6 ? 1 : 0] || entry.levels[0];
+  ctx.save();
+  ctx.translate(x, y);
+  if (mirror) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = !PIXEL || k < 1;
+  ctx.drawImage(image, -ax * k, -ay * k, w * k, h * k);
+  ctx.restore();
+}
+
+// 天空和地标
+const skyColor = new Map();
+function skyline(theme) {
+  const entry = picture(`${theme.key}-sky`);
+  ctx.fillStyle = skyColor.get(theme.key) || '#8fd4ff';
   ctx.fillRect(0, 0, view.w, view.horizon);
-  ctx.drawImage(backdrop.image, 0, view.horizon - backdrop.image.height);
+  if (!entry.ready) return;
+  const image = entry.levels[0];
+  if (!skyColor.has(theme.key)) {
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 1;
+    const c = probe.getContext('2d');
+    c.drawImage(image, 0, 0, image.width, 8, 0, 0, 1, 1);
+    const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+    skyColor.set(theme.key, `rgb(${r}, ${g}, ${b})`);
+  }
+  // 竖屏按宽度铺满；横屏太宽时缩小一点保住地标，两边用镜像接上
+  const k = Math.min(Math.max(view.w / image.width, view.horizon / image.height), view.horizon / (image.height * 0.82));
+  const w = image.width * k;
+  const h = image.height * k;
+  const left = (view.w - w) / 2;
+  const top = view.horizon - h + 1;
+  ctx.drawImage(image, left, top, w, h);
+  if (left <= 0) return;
+  // 两边只镜像最靠边的一条（没有地标），不然会冒出好几个广州塔
+  for (const [edge, from, share, dir] of [[left, 0, 0.16, -1], [left + w, 0.86, 0.14, 1]]) {
+    const piece = w * share;
+    for (let i = 0; dir < 0 ? edge - i * piece > 0 : edge + i * piece < view.w; i++) {
+      ctx.save();
+      ctx.translate(edge + dir * i * piece, 0);
+      // 一正一反地接，接缝处对得上
+      ctx.scale(i % 2 ? 1 : -1, 1);
+      const x = i % 2 === 0 ? (dir < 0 ? 0 : -piece) : (dir < 0 ? -piece : 0);
+      ctx.drawImage(image, image.width * from, 0, image.width * share, image.height, x, top, piece + 1, h);
+      ctx.restore();
+    }
+  }
 }
 
 function road(theme) {
   ctx.fillStyle = theme.side;
   ctx.fillRect(0, view.horizon, view.w, view.h - view.horizon);
   const near = -DEPTH * 0.55;
-  strip(-1.62, 1.62, near, 400, INK);
-  strip(-1.56, 1.56, near, 400, theme.road);
-  // 车道虚线跟着跑的距离往后退
+  // 人行道的砖缝
+  for (let z = -(game.d % 3); z < 50; z += 3) if (z > near) strip(-9, 9, z, z + 0.14, theme.joint);
+  strip(-1.6, 1.6, near, 500, theme.road);
+  // 路沿两色相间、车道虚线，都跟着跑的距离往后退
   const offset = game.d % 6;
+  for (let z = -offset - 6; z < FAR; z += 3) {
+    if (z + 3 < near) continue;
+    const color = theme.kerb[Math.round((z + offset) / 3 + 2) % 2];
+    for (const lane of [-1.69, 1.6]) strip(lane, lane + 0.09, Math.max(near, z), z + 3, color);
+  }
   for (let z = -offset; z < FAR; z += 6) {
     if (z + 3 < near) continue;
     for (const lane of [-0.5, 0.5]) strip(lane - 0.025, lane + 0.025, Math.max(near, z), z + 3, theme.line);
   }
-}
-
-/** 路两边的楼。 */
-function building(theme, side, k, z) {
-  const tall = 4 + ((k * 7 + side * 3 + 20) % 5);
-  const left = side * 2.05 - (side < 0 ? 1.5 : 0);
-  panel(left, left + 1.5, 0, tall, z, theme.walls[(k + (side > 0 ? 1 : 0)) % theme.walls.length], INK);
-  if (z > 45) return;
-  for (let up = 1.2; up < tall - 0.6; up += 1.3) for (const dx of [0.18, 0.62, 1.06]) panel(left + dx, left + dx + 0.26, up, up + 0.7, z, theme.glass);
-  panel(left + 0.1, left + 1.4, tall, tall + 0.3, z, INK);
+  // 每隔一段一条斑马线
+  const cross = 70 - (game.d % 90);
+  if (cross > near && cross < FAR) for (let lane = -1.45; lane < 1.45; lane += 0.36) strip(lane, lane + 0.2, cross, cross + 3.2, '#ffffffc0');
 }
 
 function obstacle(o, z, theme) {
-  const l = o.lane - 0.44;
-  const r = o.lane + 0.44;
-  if (o.type === 'low') {
-    for (const x of [l + 0.06, r - 0.14]) panel(x, x + 0.08, 0, 0.55, z, INK);
-    panel(l, r, 0.4, 0.95, z, '#fff', INK);
-    for (let i = 0; i < 4; i++) panel(l + 0.02 + i * 0.22, l + 0.13 + i * 0.22, 0.42, 0.93, z, '#e8392f');
+  if (o.type !== 'car') {
+    stand(o.type === 'low' ? 'barrier' : 'gate', o.lane, z);
     return;
   }
-  if (o.type === 'high') {
-    for (const x of [l, r - 0.06]) panel(x, x + 0.06, 0, 2.9, z, INK);
-    panel(l, r, 1.35, 2.5, z, '#ffc22e', INK);
-    const [x, y, s] = project(o.lane, 1.92, z);
-    text('蹲 ▼', x, y, view.lane * 0.22 * s, INK, null);
-    return;
-  }
-  // 车：车顶和朝里的侧面做出长度
-  const back = z + o.len;
-  const front = Math.max(z, -DEPTH * 0.5);
-  if (o.lane) {
-    const x = o.lane > 0 ? l : r;
-    quad([project(x, 0.25, front), project(x, 2.4, front), project(x, 2.4, back), project(x, 0.25, back)], theme.car, INK);
-    quad([project(x, 1.3, front), project(x, 2.1, front), project(x, 2.1, back), project(x, 1.3, back)], '#cdeaff');
-  }
-  const roof = (a, b, color, edge) => quad([project(a, 2.4, front), project(b, 2.4, front), project(b, 2.4, back), project(a, 2.4, back)], color, edge);
-  roof(l, r, theme.car, INK);
-  roof(o.lane - 0.24, o.lane + 0.24, '#fdfaf0', INK);
-  if (z < -DEPTH * 0.5) return;
-  panel(l + 0.04, l + 0.2, 0, 0.3, z, INK);
-  panel(r - 0.2, r - 0.04, 0, 0.3, z, INK);
-  panel(l, r, 0.25, 2.4, z, theme.car, INK);
-  panel(l + 0.08, r - 0.08, 1.25, 2.1, z, '#cdeaff', INK);
-  panel(o.lane - 0.02, o.lane + 0.02, 1.25, 2.1, z, INK);
-  panel(l + 0.08, l + 0.24, 0.5, 0.75, z, '#fff3b0', INK);
-  panel(r - 0.24, r - 0.08, 0.5, 0.75, z, '#fff3b0', INK);
+  const name = `${theme.key}-${o.len === CAR_LONG ? 'long' : 'short'}-${o.lane ? 'left' : 'mid'}`;
+  stand(name, o.lane, z, o.lane > 0);
+  // 迎面开来的车亮大灯、顶上挂警示
+  if (!o.v || z < 0) return;
+  const [x, y, s] = project(o.lane, 3.6, z);
+  if (Math.floor(clock * 6) % 2) text('!', x, y, view.lane * 0.55 * s + 8 * view.ratio, '#e8392f');
 }
 
 function thing(name, lane, up, z, size) {
@@ -300,22 +355,37 @@ function hero() {
 function draw() {
   const theme = THEMES[game.cfg.city];
   ctx.clearRect(0, 0, view.w, view.h);
-  skyline();
+  skyline(theme);
   road(theme);
   // 所有立着的东西按远近排好，从远画到近
   const scene = [];
   const d = game.d;
   const behind = -DEPTH * 0.5;
   const visible = (z) => z > behind && z < FAR;
-  for (let k = Math.floor(d / 9); k * 9 - d < FAR; k++) {
-    const z = k * 9 - d;
-    if (z > behind) for (const side of [-1, 1]) scene.push([z + 0.1, () => building(theme, side, k, z)]);
+  // 两边每 7 米一栋楼，楼之间隔一段摆一棵树或灯柱
+  for (let k = Math.floor(d / 7) - 1; k * 7 - d < FAR; k++) {
+    const z = k * 7 - d;
+    for (const side of [-1, 1]) {
+      const house = `${theme.key}-house${(((k * 3 + side) % 4) + 4) % 4}`;
+      if (z > behind) scene.push([z + 0.1, () => stand(house, side * 2.1, z, side > 0)]);
+      // 横屏两边很空，再往外排两列房子
+      for (let row = 1; view.w > view.h && row <= 3; row++) {
+        const far = z + row * 3;
+        if (visible(far)) scene.push([far + 0.2, () => stand(`${theme.key}-house${(((k + row * 2) % 4) + 4) % 4}`, side * (2.1 + row * 1.8), far, side > 0)]);
+      }
+      const at = z + 5.5;
+      if (visible(at) && (k + (side > 0 ? 1 : 0)) % 2 === 0) scene.push([at, () => stand(`${theme.key}-prop`, side * 1.95, at, side > 0)]);
+    }
   }
   for (const row of game.rows) {
     for (const o of row.obstacles) {
-      const z = o.z - d;
+      const z = positionOf(o, d) - d;
       // 撞坏的东西不再画
-      if (!o.hit && z < FAR && z + o.len > behind) scene.push([z, () => obstacle(o, z, theme)]);
+      // 跑过去的东西很快淡掉，不挡着主角
+      const fade = z < -0.3 ? Math.max(0, 0.45 + (z + 0.3) / 4) : 1;
+      if (!o.hit && z < FAR && z + o.len > behind && fade > 0) {
+        scene.push([z, () => { ctx.globalAlpha = fade; obstacle(o, Math.max(z, behind), theme); ctx.globalAlpha = 1; }]);
+      }
     }
   }
   for (const t of game.tarts) if (!t.taken && visible(t.z - d)) scene.push([t.z - d, () => thing('tart', t.lane, 0.6, t.z - d, 0.42)]);
@@ -408,10 +478,12 @@ function frame(now) {
   if (!game) return;
   if (!paused) {
     clock += dt;
-    if (countdown > 0) countdown -= dt;
+    // 图没下完不开跑，免得撞上看不见的东西
+    const ready = loaded(game.cfg.city);
+    if (countdown > 0) countdown -= ready ? dt : 0;
     else tick(game, dt);
     $('#ready').hidden = countdown <= 0;
-    $('#ready').textContent = String(Math.max(1, Math.ceil(countdown)));
+    $('#ready').textContent = ready ? String(Math.max(1, Math.ceil(countdown))) : '加载中…';
     for (const event of game.events.splice(0)) handle(event);
     for (const f of floats) f.life -= dt;
     floats = floats.filter((f) => f.life > 0);
@@ -434,6 +506,7 @@ function choose() {
   const cfg = LEVELS[level - 1];
   $('#about').textContent = `${cfg.length} 米 · ${cfg.hint}`;
   $('#sound').textContent = sound ? '声音开' : '声音关';
+  loaded(cfg.city); // 提前下载选中城市的图
 }
 $('#roster').append(...runners.map((_, i) => {
   const button = document.createElement('button');
@@ -475,6 +548,5 @@ window.dawanjiParkour = { get game() { return game; } };
 
 home();
 if (PIXEL) document.querySelectorAll('img[src^="img/"]').forEach((img) => { img.src = `${ART}${img.getAttribute('src')}`; });
-whenFontReady(() => { backdrop = null; });
 if (!load('seen', false)) help(true);
 requestAnimationFrame(frame);

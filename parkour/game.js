@@ -1,17 +1,26 @@
 // 城市跑酷的规则：赛道生成、跑跳蹲、碰撞、道具。不碰页面，方便测试。距离单位是米。
-export const LANE_SPEED = 10; // 换道：每秒几条道
-export const JUMP_TIME = 0.7;
-export const SLIDE_TIME = 0.65;
+export const LANE_SPEED = 11; // 换道：每秒几条道
+export const JUMP_TIME = 0.6;
+export const SLIDE_TIME = 0.55;
 export const JUMP_HEIGHT = 1.8;
 export const MAX_LIVES = 3;
+export const CAR_SHORT = 3.5; // 和渲染出来的车一样长
+export const CAR_LONG = 7.5;
 
-// gap 是两排障碍之间至少隔几秒；density 是旁边车道放东西的概率
+// gap 是两排障碍之间至少隔几秒；density 是旁边车道放东西的概率；
+// long 是长车的比例；moving 是车迎面开来的概率，rush 是它相对你多快
 export const LEVELS = [
-  { city: '广州', length: 450, speed: 13, gap: 1.45, density: 0.45, types: ['low', 'car'], len: 3, hint: '认识路障和公交车：跳过去，或者换道' },
-  { city: '珠海', length: 600, speed: 14, gap: 1.3, density: 0.55, types: ['low', 'car', 'high'], len: 3, hint: '新增限高横幅：下滑蹲过去' },
-  { city: '佛山', length: 750, speed: 15.5, gap: 1.18, density: 0.62, types: ['low', 'car', 'high'], len: 7, hint: '长车变多，早点换道' },
-  { city: '深圳', length: 900, speed: 17, gap: 1.05, density: 0.7, types: ['low', 'car', 'high'], len: 7, hint: '夜跑提速，反应要快' },
-  { city: '香港', length: 1100, speed: 18.5, gap: 0.95, density: 0.78, types: ['low', 'car', 'high'], len: 9, hint: '最后一关：又长又快' },
+  { city: '广州', length: 600, speed: 16, gap: 1.1, density: 0.65, types: ['low', 'car'], long: 0.2, moving: 0, rush: 0, hint: '路障跳过去，公交车换道躲' },
+  { city: '珠海', length: 800, speed: 18, gap: 0.98, density: 0.75, types: ['low', 'car', 'high'], long: 0.3, moving: 0.25, rush: 0.5, hint: '限高横幅要蹲，还有迎面开来的车' },
+  { city: '佛山', length: 1000, speed: 20, gap: 0.9, density: 0.82, types: ['low', 'car', 'high'], long: 0.6, moving: 0.35, rush: 0.6, hint: '长车变多，早点换道' },
+  { city: '深圳', length: 1200, speed: 22, gap: 0.82, density: 0.9, types: ['low', 'car', 'high'], long: 0.6, moving: 0.45, rush: 0.7, hint: '夜跑提速，反应要快' },
+  { city: '香港', length: 1500, speed: 24, gap: 0.74, density: 0.95, types: ['low', 'car', 'high'], long: 0.7, moving: 0.55, rush: 0.8, hint: '维港黄昏：又长又快又挤' },
+  { city: '澳门', length: 1500, speed: 24.5, gap: 0.74, density: 0.95, types: ['low', 'car', 'high'], long: 0.7, moving: 0.6, rush: 0.8, hint: '夜色里迎面来车更多' },
+  { city: '东莞', length: 1550, speed: 25, gap: 0.73, density: 0.96, types: ['low', 'car', 'high'], long: 0.5, moving: 0.6, rush: 0.85, hint: '虎门大桥下，一路提速' },
+  { city: '惠州', length: 1600, speed: 25.5, gap: 0.73, density: 0.96, types: ['low', 'car', 'high'], long: 0.7, moving: 0.6, rush: 0.85, hint: '西湖边的长车阵' },
+  { city: '中山', length: 1650, speed: 26, gap: 0.72, density: 0.97, types: ['low', 'car', 'high'], long: 0.6, moving: 0.65, rush: 0.85, hint: '跳和蹲接得很紧' },
+  { city: '江门', length: 1700, speed: 26.5, gap: 0.72, density: 0.97, types: ['low', 'car', 'high'], long: 0.7, moving: 0.65, rush: 0.9, hint: '碉楼田野，几乎没有喘息' },
+  { city: '肇庆', length: 1800, speed: 27, gap: 0.72, density: 0.98, types: ['low', 'car', 'high'], long: 0.7, moving: 0.7, rush: 0.9, hint: '最后一关：跑完就集齐大湾区' },
 ];
 export const ITEMS = ['potato', 'pill', 'cola', 'burger'];
 
@@ -25,37 +34,56 @@ function random(seed) {
   };
 }
 
-/** 生成赛道。每一排都留着一条“安全路线”：相邻两排最多横移一条道，路线上只放能跳能蹲的东西。 */
+/**
+ * 生成赛道。每一排都留着一条“安全路线”：相邻两排最多横移一条道，路线上只放能跳能蹲的东西。
+ * 迎面开来的车在到达它那一排之前会画在更远处，所以它那条道后面两排不再放东西，免得穿模。
+ */
 export function buildTrack(cfg, rand) {
   const rows = [];
   const tarts = [];
   const items = [];
   const pick = (list) => list[Math.floor(rand() * list.length)];
+  const busy = { '-1': 0, 0: 0, 1: 0 };
   let path = 0;
-  let z = 36;
+  let z = 40;
   let n = 0;
-  while (z < cfg.length - 25) {
-    const step = cfg.speed * (cfg.gap + rand() * 0.35);
+  while (z < cfg.length - 30) {
+    const step = cfg.speed * (cfg.gap + rand() * 0.25);
     const from = path;
-    path = Math.max(-1, Math.min(1, path + Math.floor(rand() * 3) - 1));
+    if (rand() < 0.65) {
+      const dir = rand() < 0.5 ? -1 : 1;
+      path = Math.abs(path + dir) > 1 ? path - dir : path + dir;
+    }
     const obstacles = [];
-    const length = (type) => (type === 'car' ? Math.min(cfg.len, 2.5 + rand() * cfg.len, step * 0.45) : 0.6);
-    const add = (lane, type) => obstacles.push({ lane, type, z, len: length(type), hit: false });
+    const add = (lane, type) => {
+      if (busy[lane] > 0) return;
+      const obstacle = { lane, type, z, len: 0.6, v: 0, hit: false };
+      if (type === 'car') {
+        obstacle.len = rand() < cfg.long ? CAR_LONG : CAR_SHORT;
+        if (rand() < cfg.moving) obstacle.v = cfg.rush;
+      }
+      obstacles.push(obstacle);
+    };
     const soft = cfg.types.filter((t) => t !== 'car');
-    if (rand() < 0.5) add(path, pick(soft));
+    if (rand() < 0.6) add(path, pick(soft));
     const others = [-1, 0, 1].filter((lane) => lane !== path);
     for (const lane of others) if (rand() < cfg.density) add(lane, pick(cfg.types));
     if (!obstacles.length) add(pick(others), 'car');
+    for (const lane of [-1, 0, 1]) busy[lane] -= 1;
+    for (const o of obstacles) if (o.v) busy[o.lane] = 2;
     rows.push({ z, path, obstacles });
     // 两排之间：蛋挞沿着安全路线走，偶尔换成道具
     const start = z - step * 0.55;
-    if (n % 6 === 4) items.push({ lane: path, z: start + 4, type: ITEMS[Math.floor(n / 6) % ITEMS.length], taken: false });
+    if (n % 9 === 6) items.push({ lane: path, z: start + 4, type: ITEMS[Math.floor(n / 9) % ITEMS.length], taken: false });
     else if (from === path || n % 2) for (let i = 0; i < 4; i++) tarts.push({ lane: path, z: start + i * 1.8, y: 0, taken: false });
     z += step;
     n += 1;
   }
   return { rows, tarts, items };
 }
+
+/** 障碍现在在赛道上的位置。开过来的车在跑手到达 o.z 时正好和他相遇。 */
+export const positionOf = (o, d) => (o.v ? o.z + o.v * (o.z - d) : o.z);
 
 export function createGame({ level = 1, seed = Date.now() } = {}) {
   const cfg = LEVELS[level - 1];
@@ -68,7 +96,7 @@ export function createGame({ level = 1, seed = Date.now() } = {}) {
 }
 
 export const height = (g) => (g.air > 0 ? Math.sin((1 - g.air / JUMP_TIME) * Math.PI) * JUMP_HEIGHT : 0);
-export const speed = (g) => g.cfg.speed * (1 + 0.12 * Math.min(1, g.d / g.cfg.length)) * (g.rush > 0 ? 1.5 : 1);
+export const speed = (g) => g.cfg.speed * (1 + 0.15 * Math.min(1, g.d / g.cfg.length)) * (g.rush > 0 ? 1.5 : 1);
 
 export function move(g, dir) {
   const lane = Math.max(-1, Math.min(1, g.lane + dir));
@@ -126,9 +154,10 @@ export function tick(g, dt) {
   const at = Math.round(g.x);
   const h = height(g);
   for (const row of g.rows) {
-    if (row.z > g.d + 1 || row.z + 10 < before) continue;
+    if (row.z > g.d + 1 || row.z + 12 < before) continue;
     for (const o of row.obstacles) {
-      if (o.hit || o.lane !== at || o.z > g.d + 0.4 || o.z + o.len < before - 0.4) continue;
+      const z = positionOf(o, g.d);
+      if (o.hit || o.lane !== at || z > g.d + 0.4 || z + o.len < before - 0.4) continue;
       if (o.type === 'low' && h > 0.6) continue;
       if (o.type === 'high' && g.slide > 0) continue;
       crash(g, o);
@@ -155,6 +184,6 @@ export function tick(g, dt) {
   }
 }
 
-export const needed = (g) => Math.ceil(g.tarts.length * 0.6);
-/** 过关一星，蛋挞吃够六成一星，一次没撞一星。 */
+export const needed = (g) => Math.ceil(g.tarts.length * 0.7);
+/** 过关一星，蛋挞吃够七成一星，一次没撞一星。 */
 export const stars = (g) => (g.over === 'win' ? 1 + (g.eaten >= needed(g) ? 1 : 0) + (g.hits === 0 ? 1 : 0) : 0);

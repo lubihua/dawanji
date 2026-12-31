@@ -11,7 +11,7 @@
 - **大冒险**：横版跑跳顶砖，大湾区 10 关（[直接进入](https://lubihua.github.io/dawanji/run/)）
 - **贪吃鸡**：贪食蛇玩法，带队吃蛋挞，集齐 22 只大湾鸡（[直接进入](https://lubihua.github.io/dawanji/snake/)）
 - **老鹰抓小鸡**：拖动鸡妈妈护住小鸡，5 座城市 5 关（[直接进入](https://lubihua.github.io/dawanji/chase/)）
-- **城市跑酷**：三车道换道、跳、蹲，从广州跑到香港 5 关（[直接进入](https://lubihua.github.io/dawanji/parkour/)）
+- **城市跑酷**：三车道换道、跳、蹲，跑遍大湾区 11 座城市（[直接进入](https://lubihua.github.io/dawanji/parkour/)）
 
 ## 本地运行
 
