@@ -1,15 +1,15 @@
 // 页面部分：首页、操作、伪 3D 画面、声音。规则在 game.js。
 import { PIXEL, ART, readArt } from './art-mode.js';
 import { blocky } from './pixel-canvas.js';
-import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG } from './game.js?v=73461fb953';
-import { icon, sprite } from './art.js?v=73461fb953';
-import { SPRITES } from './sprites.js?v=73461fb953';
+import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=cdbc168b2a';
+import { icon, sprite } from './art.js?v=cdbc168b2a';
+import { SPRITES } from './sprites.js?v=cdbc168b2a';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=73461fb953`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=cdbc168b2a`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-parkour.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -65,7 +65,7 @@ function picture(name) {
     entry.ready = true;
   };
   image.onerror = () => { art.delete(name); };
-  image.src = `art/${name}.webp?v=73461fb953`;
+  image.src = `art/${name}.webp?v=cdbc168b2a`;
   return entry;
 }
 const cityArt = (city) => [...Object.keys(SPRITES).filter((n) => n.startsWith(`${THEMES[city].key}-`)), `${THEMES[city].key}-sky`, 'barrier', 'gate'];
@@ -88,6 +88,8 @@ if (!(level >= 1 && level <= unlocked)) level = unlocked;
 let runner = load('runner', 1);
 if (!(runner >= 1 && runner <= 22)) runner = 1;
 let sound = load('sound', true);
+let pace = load('pace', 'mid');
+if (!PACES[pace]) pace = 'mid';
 let game = null;
 let countdown = 0;
 let paused = false;
@@ -438,7 +440,7 @@ function show(name) {
 const setPause = (value) => { paused = value; $('#pause').hidden = !value; };
 
 function begin() {
-  game = createGame({ level });
+  game = createGame({ level, pace });
   countdown = 3;
   floats = [];
   overAt = 0;
@@ -494,6 +496,21 @@ function frame(now) {
 }
 
 // ---- 首页 ----
+const markPace = () => document.querySelectorAll('.speeds button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.pace === pace));
+for (const group of document.querySelectorAll('.speeds')) {
+  group.append(...Object.entries(PACES).map(([key, { name }]) => {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.dataset.pace = key;
+    button.onclick = () => {
+      pace = key;
+      save('pace', pace);
+      if (game) game.pace = pace; // 暂停时改，继续跑就生效
+      markPace();
+    };
+    return button;
+  }));
+}
 function choose() {
   document.querySelectorAll('#roster button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === runner));
   const all = record();
@@ -506,6 +523,7 @@ function choose() {
   const cfg = LEVELS[level - 1];
   $('#about').textContent = `${cfg.length} 米 · ${cfg.hint}`;
   $('#sound').textContent = sound ? '声音开' : '声音关';
+  markPace();
   loaded(cfg.city); // 提前下载选中城市的图
 }
 $('#roster').append(...runners.map((_, i) => {

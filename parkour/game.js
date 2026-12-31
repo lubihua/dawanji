@@ -22,6 +22,8 @@ export const LEVELS = [
   { city: '江门', length: 1700, speed: 26.5, gap: 0.72, density: 0.97, types: ['low', 'car', 'high'], long: 0.7, moving: 0.65, rush: 0.9, hint: '碉楼田野，几乎没有喘息' },
   { city: '肇庆', length: 1800, speed: 27, gap: 0.72, density: 0.98, types: ['low', 'car', 'high'], long: 0.7, moving: 0.7, rush: 0.9, hint: '最后一关：跑完就集齐大湾区' },
 ];
+// 速度档：只改跑得多快，赛道不变；中速是关卡的原设定
+export const PACES = { slow: { name: '慢速', factor: 0.75 }, mid: { name: '中速', factor: 1 }, fast: { name: '快速', factor: 1.2 } };
 export const ITEMS = ['potato', 'pill', 'cola', 'burger'];
 
 function random(seed) {
@@ -85,10 +87,10 @@ export function buildTrack(cfg, rand) {
 /** 障碍现在在赛道上的位置。开过来的车在跑手到达 o.z 时正好和他相遇。 */
 export const positionOf = (o, d) => (o.v ? o.z + o.v * (o.z - d) : o.z);
 
-export function createGame({ level = 1, seed = Date.now() } = {}) {
+export function createGame({ level = 1, seed = Date.now(), pace = 'mid' } = {}) {
   const cfg = LEVELS[level - 1];
   return {
-    level, cfg, ...buildTrack(cfg, random(seed)),
+    level, cfg, pace, ...buildTrack(cfg, random(seed)),
     d: 0, lane: 0, x: 0, air: 0, slide: 0, time: 0,
     lives: MAX_LIVES, hits: 0, safe: 0, shield: false, magnet: 0, rush: 0,
     score: 0, eaten: 0, over: null, events: [],
@@ -96,7 +98,7 @@ export function createGame({ level = 1, seed = Date.now() } = {}) {
 }
 
 export const height = (g) => (g.air > 0 ? Math.sin((1 - g.air / JUMP_TIME) * Math.PI) * JUMP_HEIGHT : 0);
-export const speed = (g) => g.cfg.speed * (1 + 0.15 * Math.min(1, g.d / g.cfg.length)) * (g.rush > 0 ? 1.5 : 1);
+export const speed = (g) => g.cfg.speed * (1 + 0.15 * Math.min(1, g.d / g.cfg.length)) * PACES[g.pace].factor * (g.rush > 0 ? 1.5 : 1);
 
 export function move(g, dir) {
   const lane = Math.max(-1, Math.min(1, g.lane + dir));

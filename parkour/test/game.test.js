@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, tick, move, jump, slide, stars, speed, positionOf, LEVELS } from '../game.js';
+import { createGame, tick, move, jump, slide, stars, speed, positionOf, LEVELS, PACES } from '../game.js';
 
 const STEP = 1 / 60;
 const empty = (level = 1) => Object.assign(createGame({ level, seed: 1 }), { rows: [], tarts: [], items: [] });
@@ -23,15 +23,23 @@ function bot(g) {
   if (o.type === 'high' && g.slide <= 0) slide(g);
 }
 
-test('每一关的每张赛道都能无伤跑完', () => {
-  for (let level = 1; level <= LEVELS.length; level++) {
-    for (let seed = 1; seed <= 200; seed++) {
-      const g = createGame({ level, seed });
-      for (let i = 0; i < 60 * 200 && !g.over; i++) { bot(g); tick(g, STEP); }
-      assert.equal(g.over, 'win', `level ${level} seed ${seed} 跑到 ${g.d.toFixed(0)}`);
-      assert.equal(g.hits, 0, `level ${level} seed ${seed}`);
+test('三档速度下每一关的每张赛道都能无伤跑完', () => {
+  for (const pace of Object.keys(PACES)) {
+    for (let level = 1; level <= LEVELS.length; level++) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const g = createGame({ level, seed, pace });
+        for (let i = 0; i < 60 * 300 && !g.over; i++) { bot(g); tick(g, STEP); }
+        assert.equal(g.over, 'win', `${pace} level ${level} seed ${seed} 跑到 ${g.d.toFixed(0)}`);
+        assert.equal(g.hits, 0, `${pace} level ${level} seed ${seed}`);
+      }
     }
   }
+});
+
+test('速度档只改快慢', () => {
+  const [slow, mid, fast] = ['slow', 'mid', 'fast'].map((pace) => createGame({ level: 3, seed: 5, pace }));
+  assert.ok(speed(slow) < speed(mid) && speed(mid) < speed(fast));
+  assert.deepEqual(slow.rows, fast.rows);
 });
 
 test('站着不动过不了任何一关', () => {
