@@ -1,5 +1,5 @@
 // 一关里的经营逻辑，不碰页面。
-import { DISHES, LEVELS, UPGRADES } from './levels.js?v=eaf3f5b3bf';
+import { DISHES, LEVELS, UPGRADES, CITIES, cityOf } from './levels.js?v=1f35e0bba3';
 
 export const SEATS = 4;
 export const PAN_COUNT = 2;
@@ -15,40 +15,43 @@ function seeded(seed) {
 }
 
 /** 这一关会来的客人，每次玩都一样。 */
-export function guestList(n) {
+export function guestList(n, city = 'gz') {
   const level = LEVELS[n];
-  const random = seeded(n + 1);
-  const newest = level.dishes.at(-1);
+  const shop = cityOf(city);
+  const dishes = shop.dishes.slice(0, level.count);
+  const random = seeded(n + 1 + 100 * CITIES.indexOf(shop));
+  const newest = dishes.at(-1);
   return Array.from({ length: level.guests }, (_, i) => {
     const size = i < 2 ? 1 : 1 + Math.floor(random() * level.most);
-    const order = Array.from({ length: size }, () => level.dishes[Math.floor(random() * level.dishes.length)]);
+    const order = Array.from({ length: size }, () => dishes[Math.floor(random() * dishes.length)]);
     if (i === 0) order[0] = newest; // 第一位就点新菜
-    return { order, face: 1 + Math.floor(random() * 22), at: 0.8 + i * level.gap };
+    return { order, face: 1 + Math.floor(random() * 22), at: 0.8 + i * level.gap * shop.rush };
   });
 }
 
 /** 星级线：按菜钱算，三星要靠小费和连击。 */
-export function goals(n) {
-  const sales = guestList(n).reduce((sum, g) => sum + g.order.reduce((a, d) => a + DISHES[d].price, 0), 0);
+export function goals(n, city = 'gz') {
+  const sales = guestList(n, city).reduce((sum, g) => sum + g.order.reduce((a, d) => a + DISHES[d].price, 0), 0);
   return [0.75, 1.18, 1.5].map((k) => Math.round((sales * k) / 5) * 5);
 }
 
-export function createShift(n, owned = {}) {
+export function createShift(n, owned = {}, city = 'gz') {
   const up = values(owned);
   return {
+    city: cityOf(city).id,
     level: n,
     up,
     time: 0,
     coins: 0,
     combo: 0,
     lastDone: -99,
-    queue: guestList(n),
+    queue: guestList(n, city),
     seats: Array(SEATS).fill(null),
     steam: Array(up.steamers).fill(null),
     roll: Array(PAN_COUNT).fill(null),
     tea: [null],
     tray: Array(up.tray).fill(null),
-    goals: goals(n),
+    goals: goals(n, city),
     lost: 0,
     done: false,
   };
@@ -171,7 +174,7 @@ export function update(shift, dt) {
   const free = shift.seats.indexOf(null);
   if (free >= 0 && shift.queue.length && shift.time >= shift.queue[0].at) {
     const next = shift.queue.shift();
-    const patience = LEVELS[shift.level].patience * shift.up.decor;
+    const patience = LEVELS[shift.level].patience * cityOf(shift.city).rush * shift.up.decor;
     shift.seats[free] = { need: [...next.order], face: next.face, patience, left: patience, paid: 0, leaving: null, gone: 0, age: shift.time };
     events.push({ type: 'arrive', seat: free });
   }

@@ -12,19 +12,19 @@ button:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 2px 0 #
 button:disabled { opacity: .5; cursor: default; }
 
 #town { position: absolute; left: 50%; top: 0; width: 2000px; height: 900px; margin-left: -1000px; }
-/* 店铺：图片里房子的地面中心在 (280, 504)，对准地图上的空地 */
-.shop, .shop:active:not(:disabled) { position: absolute; width: 504px; height: 576px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+/* 店铺：按钮 504×576，房子的地面中心在 (252, 454)，缩到 0.66 后对准地图上的空地（和 tools/food.py 的 LOTS 一致） */
+.shop, .shop:active:not(:disabled) { position: absolute; width: 504px; height: 576px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: scale(.66); transform-origin: 252px 454px; }
 .shop img { display: block; width: 100%; height: 100%; transition: transform .15s; }
 .shop:active img { transform: scale(1.04); }
-.shop.locked img { filter: grayscale(1) brightness(1.05); }
-#gz { left: calc(50% - 692px); top: 196px; }
-#hk { left: calc(50% - 252px); top: 51px; }
-#mo { left: calc(50% + 188px); top: 196px; }
+#gz { left: calc(50% - 692px); top: -24px; }
+#hk { left: calc(50% - 252px); top: -24px; }
+#fs { left: calc(50% + 188px); top: -24px; }
+#mo { left: calc(50% - 482px); top: 298px; }
+#sz { left: calc(50% - 22px); top: 298px; }
 .sign { position: absolute; left: 50%; top: 476px; transform: translateX(-50%); display: block; padding: 8px 26px; border: 5px solid #35303f; border-radius: 22px; background: #ffc22e; white-space: nowrap; line-height: 1.2; box-shadow: 0 7px 0 #35303f; }
-.sign b { display: block; font-size: 34px; }
-.sign small { font-size: 26px; }
-.locked .sign { background: #e8e6ee; }
-.mascot { position: absolute; left: calc(50% - 90px); top: 640px; width: 180px; height: 230px; object-fit: contain; pointer-events: none; animation: bob 1.6s ease-in-out infinite; }
+.sign b { display: block; font-size: 44px; }
+.sign small { font-size: 34px; }
+.mascot { position: absolute; left: calc(50% - 70px); top: 625px; width: 140px; height: 180px; object-fit: contain; pointer-events: none; animation: bob 1.6s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-14px); } }
 header { position: absolute; left: 0; right: 0; top: 18px; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 0 20px; }
 header h1 { margin-right: auto; font-size: 44px; color: #fff; -webkit-text-stroke: 12px #35303f; paint-order: stroke fill; white-space: nowrap; }

@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>大湾鸡美食街</title>
-  <link rel="icon" href="chars/01.webp?v=eaf3f5b3bf">
-  <link rel="stylesheet" href="styles.css?v=eaf3f5b3bf">
-  <link rel="stylesheet" href="pixel/theme.css?v=eaf3f5b3bf">
+  <link rel="icon" href="chars/01.webp?v=1f35e0bba3">
+  <link rel="stylesheet" href="styles.css?v=1f35e0bba3">
+  <link rel="stylesheet" href="pixel/theme.css?v=1f35e0bba3">
 </head>
 <body>
   <div id="stage">
     <section id="map">
-      <img id="town" src="art/map.webp?v=eaf3f5b3bf" alt="">
-      <button class="shop" id="gz"><img src="art/house-gz.webp?v=eaf3f5b3bf" alt=""><span class="sign"><b>广州早茶</b><small id="gz-note"></small></span></button>
-      <button class="shop locked" id="hk"><img src="art/house-hk.webp?v=eaf3f5b3bf" alt=""><span class="sign"><b>香港茶餐厅</b><small id="hk-note"></small></span></button>
-      <button class="shop locked" id="mo"><img src="art/house-mo.webp?v=eaf3f5b3bf" alt=""><span class="sign"><b>澳门蛋挞</b><small>敬请期待</small></span></button>
-      <img class="mascot" id="boss" src="chars/01.webp?v=eaf3f5b3bf" alt="">
+      <img id="town" src="art/map.webp?v=1f35e0bba3" alt="">
+      <button class="shop" id="gz"><img src="art/house-gz.webp?v=1f35e0bba3" alt=""><span class="sign"><b>广州早茶</b><small id="gz-note"></small></span></button>
+      <button class="shop" id="hk"><img src="art/house-hk.webp?v=1f35e0bba3" alt=""><span class="sign"><b>香港茶餐厅</b><small id="hk-note"></small></span></button>
+      <button class="shop" id="fs"><img src="art/house-fs.webp?v=1f35e0bba3" alt=""><span class="sign"><b>佛山甜品</b><small id="fs-note"></small></span></button>
+      <button class="shop" id="mo"><img src="art/house-mo.webp?v=1f35e0bba3" alt=""><span class="sign"><b>澳门饼家</b><small id="mo-note"></small></span></button>
+      <button class="shop" id="sz"><img src="art/house-sz.webp?v=1f35e0bba3" alt=""><span class="sign"><b>深圳大排档</b><small id="sz-note"></small></span></button>
+      <img class="mascot" id="boss" src="chars/01.webp?v=1f35e0bba3" alt="">
       <header>
         <a id="arcade" href="../">‹ 嘉年华首页</a>
         <h1>大湾鸡美食街</h1>
@@ -27,14 +29,14 @@
     </section>
 
     <section id="kitchen" hidden>
-      <canvas id="canvas" aria-label="茶楼"></canvas>
+      <canvas id="canvas" aria-label="店里"></canvas>
       <button id="menu">暂停</button>
     </section>
 
     <div id="shade" hidden></div>
 
     <div class="sheet" id="levels" role="dialog" aria-label="选关" hidden>
-      <h2>广州早茶</h2>
+      <h2 id="levels-title"></h2>
       <div id="level-grid"></div>
       <div class="row">
         <button id="levels-close">回地图</button>
@@ -73,17 +75,17 @@
     <div class="sheet" id="help" role="dialog" aria-label="玩法说明" hidden>
       <h2>玩法说明</h2>
       <ul>
-        <li><b>1</b><span>点案板下面的生点心、米浆或茶壶，开始做。</span></li>
+        <li><b>1</b><span>点案板下面的生食材或茶壶，开始做。</span></li>
         <li><b>2</b><span>出现 ✓ 就是做好了，点一下，自动端给要它的客人；暂时没人要的放进保温台。</span></li>
         <li><b>3</b><span>圈变红说明快糊了；糊了点一下倒掉，扣 3 块钱。</span></li>
         <li><b>4</b><span>上得快有小费，连着招呼好客人有连击。赚到星线就过关。</span></li>
-        <li><b>5</b><span>赚的钱拿去升级；攒星星换钥匙，开下一家店。</span></li>
+        <li><b>5</b><span>赚的钱拿去升级，升级五家店通用。广州、香港、佛山、澳门、深圳各有 10 关。</span></li>
       </ul>
       <button id="help-close" class="primary">开张啦</button>
     </div>
 
     <p id="toast" role="status" hidden></p>
   </div>
-  <script type="module" src="main.js?v=eaf3f5b3bf"></script>
+  <script type="module" src="main.js?v=1f35e0bba3"></script>
 </body>
 </html>

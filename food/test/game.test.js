@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createShift, start, tap, tapTray, update, progress, stars } from '../game.js';
-import { LEVELS, DISHES, UPGRADES } from '../levels.js';
+import { LEVELS, DISHES, UPGRADES, CITIES, tipOf } from '../levels.js';
 
 /** 一个手不算快的玩家：每 0.6 秒点一下。 */
 function play(shift, every = 0.6) {
@@ -51,21 +51,18 @@ test('蒸好能端给客人，放久了糊掉', () => {
   assert.equal(tap(s, 'steam', 0)[0].type, 'trash');
 });
 
-test('每一关：不升级能过关，升满级能拿三星', () => {
-  const report = [];
-  LEVELS.forEach((_, n) => {
-    const plain = play(createShift(n));
-    const rich = play(createShift(n, max));
-    report.push(`${n + 1}: ${stars(plain)}★ ${plain.coins}/${plain.goals} 走${plain.lost} | ${stars(rich)}★ ${rich.coins} 走${rich.lost}`);
-    assert.ok(plain.done && rich.done);
+for (const city of CITIES) {
+  test(`${city.name}每一关：不升级能过关，升满级能拿三星`, () => {
+    LEVELS.forEach((_, n) => {
+      assert.ok(stars(play(createShift(n, {}, city.id))) >= 1, `第 ${n + 1} 关不升级过不了`);
+      assert.equal(stars(play(createShift(n, max, city.id))), 3, `第 ${n + 1} 关升满拿不到三星`);
+      assert.ok(!tipOf(city, n).includes('{'), '提示里有没换掉的占位');
+    });
   });
-  console.log(report.join('\n'));
-  LEVELS.forEach((_, n) => {
-    assert.ok(stars(play(createShift(n))) >= 1, `第 ${n + 1} 关不升级过不了`);
-    assert.equal(stars(play(createShift(n, max))), 3, `第 ${n + 1} 关升满拿不到三星`);
-  });
-});
+}
 
 test('手慢一倍的玩家，前几关也能过', () => {
-  for (let n = 0; n < 5; n++) assert.ok(stars(play(createShift(n), 1.3)) >= 1, `第 ${n + 1} 关`);
+  for (const { id, name } of CITIES) {
+    for (let n = 0; n < 5; n++) assert.ok(stars(play(createShift(n, {}, id), 1.3)) >= 1, `${name}第 ${n + 1} 关`);
+  }
 });

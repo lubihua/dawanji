@@ -1,37 +1,48 @@
 // 茶楼画面：客人、灶台、动画。画面高 900，宽 W 随屏幕变。
 import { PIXEL, ART } from './art-mode.js';
-import { progress, stars, SEATS } from './game.js?v=eaf3f5b3bf';
-import { DISHES } from './levels.js?v=eaf3f5b3bf';
+import { progress, stars, SEATS } from './game.js?v=1f35e0bba3';
+import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=1f35e0bba3';
 
 const images = new Map();
 export function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = `${ART}${path}.webp?v=eaf3f5b3bf`;
+    img.src = `${ART}${path}.webp?v=1f35e0bba3`;
     images.set(path, img);
   }
   return images.get(path);
 }
 export const art = (name) => image(`art/${name}`);
 const chef = (n) => image(`chars/${String(n).padStart(2, '0')}`);
-['wall', 'counter', 'steamer', 'pan', 'pot', 'bin', 'jar', 'tea', ...['hargow', 'siumai', 'cheung'].flatMap((d) => [d, `${d}-raw`, `${d}-burnt`, `plate-${d}`])].forEach(art);
+/** 进店前先把这家要用的图下载好。 */
+export function preload(city) {
+  const shop = cityOf(city);
+  const names = [shop.wall, 'counter', shop.a.art, shop.b.art, shop.pot, 'bin', shop.b.source];
+  for (const d of shop.dishes) names.push(...(DISHES[d].drink ? [d] : [d, `${d}-raw`, `${d}-burnt`, `plate-${d}`]));
+  names.filter(Boolean).forEach(art);
+}
 
 const SEAT_X = [-540, -180, 180, 540];
 const FONT = (size, weight = 800) => `${weight} ${size}px ui-rounded, "PingFang SC", "Microsoft YaHei", sans-serif`;
 
+/** 这一关卖的几样。 */
+export const menuOf = (shift) => cityOf(shift.city).dishes.slice(0, LEVELS[shift.level].count);
+
 /** 各个可点的位置。x 是相对画面中线的偏移。 */
-export function spots(shift, dishes) {
+export function spots(shift) {
+  const [first, drink, second, other] = cityOf(shift.city).dishes;
+  const on = menuOf(shift);
   const list = [];
   shift.steam.forEach((_, i) => list.push({ kind: 'steam', i, x: -610 + i * 170, y: 645, r: 85 }));
-  if (dishes.includes('cheung')) shift.roll.forEach((_, i) => list.push({ kind: 'roll', i, x: 115 + i * 185, y: 645, r: 90 }));
-  if (dishes.includes('tea')) {
+  if (on.includes(other)) shift.roll.forEach((_, i) => list.push({ kind: 'roll', i, x: 115 + i * 185, y: 645, r: 90 }));
+  if (on.includes(drink)) {
     list.push({ kind: 'tea', i: 0, x: 462, y: 650, r: 78 });
-    list.push({ kind: 'bin', dish: 'tea', x: 462, y: 812, r: 88 });
+    list.push({ kind: 'bin', dish: drink, x: 462, y: 812, r: 88 });
   }
   shift.tray.forEach((_, i) => list.push({ kind: 'tray', i, x: 628, y: 590 + i * 115, r: 62 }));
-  list.push({ kind: 'bin', dish: 'hargow', x: -525, y: 810, r: 100 });
-  if (dishes.includes('siumai')) list.push({ kind: 'bin', dish: 'siumai', x: -270, y: 810, r: 100 });
-  if (dishes.includes('cheung')) list.push({ kind: 'bin', dish: 'cheung', x: 210, y: 812, r: 95 });
+  list.push({ kind: 'bin', dish: first, x: -525, y: 810, r: 100 });
+  if (on.includes(second)) list.push({ kind: 'bin', dish: second, x: -270, y: 810, r: 100 });
+  if (on.includes(other)) list.push({ kind: 'bin', dish: other, x: 210, y: 812, r: 95 });
   return list;
 }
 
@@ -82,7 +93,7 @@ function ring(c, x, y, r, k, color) {
   c.stroke();
 }
 
-const icon = (dish) => (dish === 'tea' ? art('tea') : art(`plate-${dish}`));
+const icon = (dish) => (DISHES[dish].drink ? art(dish) : art(`plate-${dish}`));
 
 function guest(c, g, x, time) {
   const img = chef(g.face);
@@ -121,39 +132,40 @@ function guest(c, g, x, time) {
 function food(c, shift, item, x, y, time) {
   if (!item) return;
   const { state, k } = progress(shift, item);
-  if (item.dish === 'tea') {
+  const drink = DISHES[item.dish].drink;
+  if (drink) {
     if (state === 'cooking') c.globalAlpha = 0.35 + k * 0.5;
-    picture(c, art('tea'), x, y, 150);
+    picture(c, art(item.dish), x, y, 150);
     c.globalAlpha = 1;
   } else {
     const name = state === 'burnt' ? `${item.dish}-burnt` : state === 'cooking' && k < 0.6 ? `${item.dish}-raw` : item.dish;
-    const wide = item.dish === 'cheung' ? 170 : 172;
-    picture(c, art(name), x, y - 6, wide);
+    picture(c, art(name), x, y - 6, 172);
   }
   if (state === 'cooking') ring(c, x + 56, y - 62, 24, k, '#ffa51f');
   else if (state === 'ready') {
     const hop = Math.abs(Math.sin(time * 6)) * 8;
-    if (item.dish === 'tea') pill(c, x + 34, y - 86 - hop, 48, 48, '#2eb85c', '#fff');
+    if (drink) pill(c, x + 34, y - 86 - hop, 48, 48, '#2eb85c', '#fff');
     else ring(c, x + 56, y - 62 - hop, 24, 1 - k, k > 0.6 ? '#f0465a' : '#2eb85c');
-    write(c, '✓', x + (item.dish === 'tea' ? 58 : 56), y - 62 - hop, 34, item.dish === 'tea' ? '#fff' : '#2eb85c', item.dish === 'tea' ? null : '#fff');
+    write(c, '✓', x + (drink ? 58 : 56), y - 62 - hop, 34, drink ? '#fff' : '#2eb85c', drink ? null : '#fff');
   } else write(c, '糊了 点掉', x, y - 70, 30, '#fff', '#35303f');
 }
 
 /** 每帧画一次。fx 里是飞行中的点心、飘字和蒸汽。 */
-export function paint(c, W, shift, level, fx, time, hint) {
+export function paint(c, W, shift, fx, time, hint) {
   const cx = W / 2;
+  const shop = cityOf(shift.city);
   c.imageSmoothingEnabled = !PIXEL;
-  picture(c, art('wall'), cx, 450, 2000, 900);
+  picture(c, art(shop.wall), cx, 450, 2000, 900);
   for (let i = 0; i < SEATS; i++) if (shift.seats[i]) guest(c, shift.seats[i], cx + SEAT_X[i], shift.time);
   picture(c, art('counter'), cx, 680, 2000, 440);
 
-  for (const s of spots(shift, level.dishes)) {
+  for (const s of spots(shift)) {
     const x = cx + s.x;
     if (s.kind === 'steam') {
-      picture(c, art('steamer'), x, s.y, 186);
+      picture(c, art(shop.a.art), x, s.y, 186);
       food(c, shift, shift.steam[s.i], x, s.y, time);
     } else if (s.kind === 'roll') {
-      picture(c, art('pan'), x, s.y, 200);
+      picture(c, art(shop.b.art), x, s.y, 200);
       food(c, shift, shift.roll[s.i], x, s.y, time);
     } else if (s.kind === 'tea') {
       pill(c, x - 66, s.y + 18, 132, 40, '#8a4a26');
@@ -164,8 +176,8 @@ export function paint(c, W, shift, level, fx, time, hint) {
       if (dish) picture(c, icon(dish), x, s.y, 112, 112);
       else write(c, '保温', x, s.y, 26, '#8a4a26');
     } else {
-      if (s.dish === 'tea') picture(c, art('pot'), x, s.y - 14, 190);
-      else if (s.dish === 'cheung') picture(c, art('jar'), x, s.y - 16, 180);
+      if (DISHES[s.dish].drink) picture(c, art(shop.pot), x, s.y - 14, 190);
+      else if (DISHES[s.dish].station === 'roll' && shop.b.source) picture(c, art(shop.b.source), x, s.y - 16, 180);
       else {
         picture(c, art('bin'), x, s.y, 210);
         picture(c, art(`${s.dish}-raw`), x, s.y - 14, 160);
@@ -194,10 +206,11 @@ export function paint(c, W, shift, level, fx, time, hint) {
   }
   if (shift.time < 6) {
     c.globalAlpha = Math.min(1, 6 - shift.time);
+    const tip = tipOf(shop, shift.level);
     c.font = FONT(32);
-    const w = c.measureText(level.tip).width + 60;
+    const w = c.measureText(tip).width + 60;
     pill(c, cx - w / 2, 516, w, 56, '#fffdf6', '#35303f');
-    write(c, level.tip, cx, 545, 32, '#35303f');
+    write(c, tip, cx, 545, 32, '#35303f');
     c.globalAlpha = 1;
   }
 }

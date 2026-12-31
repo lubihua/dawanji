@@ -1,10 +1,10 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
 import { PIXEL, ART, readArt } from './art-mode.js';
 import { whenFontReady } from './pixel-canvas.js';
-import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=eaf3f5b3bf';
-import { LEVELS, UPGRADES, DISHES, NEXT_KEYS } from './levels.js?v=eaf3f5b3bf';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=eaf3f5b3bf';
-import { paint, spots, seatPoint, createFx } from './kitchen.js?v=eaf3f5b3bf';
+import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=1f35e0bba3';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=1f35e0bba3';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=1f35e0bba3';
+import { paint, spots, seatPoint, createFx, preload } from './kitchen.js?v=1f35e0bba3';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -19,14 +19,20 @@ const store = (name, value) => {
 const old = load('save', {});
 const save = {
   wallet: Number.isFinite(old.wallet) ? old.wallet : 0,
-  stars: LEVELS.map((_, i) => Math.min(3, Number(old.stars?.[i]) || 0)),
+  // 第一版只有广州，stars 是个数组
+  stars: Object.fromEntries(CITIES.map((c) => {
+    const had = Array.isArray(old.stars) ? (c.id === 'gz' ? old.stars : []) : old.stars?.[c.id];
+    return [c.id, LEVELS.map((_, i) => Math.min(3, Number(had?.[i]) || 0))];
+  })),
   up: Object.fromEntries(UPGRADES.map((u) => [u.id, Math.min(u.cost.length, Number(old.up?.[u.id]) || 0)])),
 };
 const persist = () => store('save', save);
 setMuted(load('muted', false) === true);
 
-const total = () => save.stars.reduce((a, b) => a + b, 0);
-const opened = (n) => n === 0 || save.stars[n - 1] > 0;
+const earned = (city) => save.stars[city].reduce((a, b) => a + b, 0);
+const total = () => CITIES.reduce((a, c) => a + earned(c.id), 0);
+const opened = (city, n) => n === 0 || save.stars[city][n - 1] > 0;
+let city = 'gz'; // 选关页正在看哪一家
 
 if (PIXEL) document.querySelectorAll('#map img').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -81,8 +87,7 @@ function showMap() {
   $('#kitchen').hidden = true;
   $('#wallet').textContent = `¥ ${save.wallet}`;
   $('#total').textContent = `★ ${total()}`;
-  $('#gz-note').textContent = `★ ${total()}/30`;
-  $('#hk-note').textContent = total() >= NEXT_KEYS ? '装修中，下一版开张' : `钥匙 ${total()}/${NEXT_KEYS}`;
+  for (const c of CITIES) $(`#${c.id}-note`).textContent = `★ ${earned(c.id)}/30`;
 }
 
 function element(tag, className, text) {
@@ -93,12 +98,14 @@ function element(tag, className, text) {
 }
 
 function showLevels() {
+  $('#levels-title').textContent = cityOf(city).name;
   const grid = $('#level-grid');
   grid.textContent = '';
   LEVELS.forEach((_, n) => {
     const button = element('button', 'level');
-    button.disabled = !opened(n);
-    button.append(element('b', '', opened(n) ? String(n + 1) : '锁'), element('small', '', '★'.repeat(save.stars[n]) + '☆'.repeat(3 - save.stars[n])));
+    const got = save.stars[city][n];
+    button.disabled = !opened(city, n);
+    button.append(element('b', '', opened(city, n) ? String(n + 1) : '锁'), element('small', '', '★'.repeat(got) + '☆'.repeat(3 - got)));
     button.onclick = () => begin(n);
     grid.append(button);
   });
@@ -134,7 +141,8 @@ function showShop(back) {
 // ---- 一关 ----
 function begin(n) {
   unlock();
-  shift = createShift(n, save.up);
+  shift = createShift(n, save.up, city);
+  preload(city);
   fx = createFx();
   paused = false;
   panel(null);
@@ -147,7 +155,7 @@ function finish() {
   const got = stars(shift);
   const n = shift.level;
   save.wallet += shift.coins;
-  save.stars[n] = Math.max(save.stars[n], got);
+  save.stars[shift.city][n] = Math.max(save.stars[shift.city][n], got);
   persist();
   say(got ? 'win' : 'lose');
   if (got) play('star');
@@ -160,12 +168,13 @@ function finish() {
 
 /** 第一关手把手：先点虾饺，蒸好了点蒸笼。 */
 function hintSpot() {
-  if (!shift || shift.level > 1 || save.stars[shift.level] > 0 || shift.time > 25) return null;
-  const list = spots(shift, LEVELS[shift.level].dishes);
+  if (!shift || shift.level > 1 || save.stars[shift.city][shift.level] > 0 || shift.time > 25) return null;
+  const list = spots(shift);
+  const first = cityOf(shift.city).dishes[0];
   const ready = shift.steam.findIndex((f) => f && progress(shift, f).state === 'ready');
   if (ready >= 0) return list.find((s) => s.kind === 'steam' && s.i === ready);
-  const waiting = shift.seats.some((g) => g && !g.leaving && g.need.includes('hargow'));
-  if (waiting && !shift.steam.some(Boolean)) return list.find((s) => s.dish === 'hargow');
+  const waiting = shift.seats.some((g) => g && !g.leaving && g.need.includes(first));
+  if (waiting && !shift.steam.some(Boolean)) return list.find((s) => s.dish === first);
   return null;
 }
 
@@ -175,7 +184,7 @@ function react(events) {
     else if (e.type === 'ready') play('ready');
     else if (e.type === 'burnt') { play('burnt'); say('burnt'); }
     else if (e.type === 'fly' || e.type === 'store') {
-      const list = spots(shift, LEVELS[shift.level].dishes);
+      const list = spots(shift);
       const [kind, i] = e.from;
       const from = list.find((s) => s.kind === kind && s.i === i) || { x: 0, y: 650 };
       const to = e.type === 'fly' ? seatPoint(e.seat) : list.find((s) => s.kind === 'tray' && s.i === e.to);
@@ -191,7 +200,7 @@ function react(events) {
       if (e.tip) fx.float(`小费 +${e.tip}`, at.x + 40, 390, '#8dff9e', 36);
       if (e.combo) fx.float(`${e.combo + 1} 连击！`, at.x, 290, '#ff8a3d', 52);
     } else if (e.type === 'angry') { play('angry'); say('slow'); }
-    else if (e.type === 'trash') { play('no'); fx.float('-3', spots(shift, LEVELS[shift.level].dishes).find((s) => s.kind === e.station && s.i === e.i).x, 600, '#ff6b6b'); }
+    else if (e.type === 'trash') { play('no'); fx.float('-3', spots(shift).find((s) => s.kind === e.station && s.i === e.i).x, 600, '#ff6b6b'); }
     else if (e.type === 'full') { play('no'); say('full'); toast('保温台放满了'); }
     else if (e.type === 'end') finish();
   }
@@ -204,7 +213,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const y = e.offsetY;
   let best = null;
   let near = 1;
-  for (const s of spots(shift, LEVELS[shift.level].dishes)) {
+  for (const s of spots(shift)) {
     const d = Math.hypot(s.x - x, s.y - y) / s.r;
     if (d < near) { near = d; best = s; }
   }
@@ -212,7 +221,12 @@ canvas.addEventListener('pointerdown', (e) => {
   unlock();
   if (best.kind === 'bin') {
     if (start(shift, best.dish)) play('cook');
-    else { play('no'); toast(DISHES[best.dish].station === 'steam' ? '蒸笼满了' : DISHES[best.dish].station === 'roll' ? '拉肠炉满了' : '茶已经倒好了'); }
+    else {
+      const { a, b } = cityOf(shift.city);
+      const { station } = DISHES[best.dish];
+      play('no');
+      toast(station === 'steam' ? `${a.name}满了` : station === 'roll' ? `${b.name}满了` : `${DISHES[best.dish].name}已经倒好了`);
+    }
   } else if (best.kind === 'tray') react(tapTray(shift, best.i));
   else react(tap(shift, best.kind, best.i));
 });
@@ -230,20 +244,18 @@ function frame(now) {
     fx.step(dt);
     if (clock - steamAt > 0.18) {
       steamAt = clock;
-      for (const s of spots(shift, LEVELS[shift.level].dishes)) {
+      for (const s of spots(shift)) {
         const item = (s.kind === 'steam' || s.kind === 'roll') && shift[s.kind][s.i];
         if (item) fx.steam(s.x, s.y - 30, progress(shift, item).state === 'burnt');
       }
     }
   }
   context.clearRect(0, 0, W, 900);
-  paint(context, W, shift, LEVELS[shift.level], fx, clock, hintSpot());
+  paint(context, W, shift, fx, clock, hintSpot());
 }
 
 // ---- 按钮 ----
-$('#gz').onclick = () => { unlock(); showLevels(); };
-$('#hk').onclick = () => toast(total() >= NEXT_KEYS ? '钥匙够啦！香港茶餐厅还在装修，下一版开张' : `攒够 ${NEXT_KEYS} 颗星开香港茶餐厅`);
-$('#mo').onclick = () => toast('澳门蛋挞铺还在打地基，敬请期待');
+for (const c of CITIES) $(`#${c.id}`).onclick = () => { unlock(); city = c.id; showLevels(); };
 $('#levels-close').onclick = () => panel(null);
 $('#levels-shop').onclick = () => showShop(showLevels);
 $('#shop-close').onclick = () => after();
