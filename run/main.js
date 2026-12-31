@@ -1,10 +1,10 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { PIXEL, ART, readArt } from './art-mode.js';
-import { whenFontReady } from './pixel-canvas.js';
-import { createWorld, step, TILE, BUFFS } from './world.js?v=1f35e0bba3';
-import { LEVELS } from './levels.js?v=1f35e0bba3';
-import { sticker, tile, enemy, luckyBlock, background, ready, forget } from './art.js?v=1f35e0bba3';
-import { drawStreet, drawMap } from './menu.js?v=1f35e0bba3';
+import { PIXEL, ART, readArt } from './art-mode.js?v=4feeed991d';
+import { whenFontReady } from './pixel-canvas.js?v=4feeed991d';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=4feeed991d';
+import { LEVELS } from './levels.js?v=4feeed991d';
+import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=4feeed991d';
+import { drawStreet, drawMap } from './menu.js?v=4feeed991d';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -20,7 +20,7 @@ const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1f35e0bba3`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=4feeed991d`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }
@@ -684,6 +684,7 @@ let shownArea = -1;
 function setStage(n) {
   stage = n;
   save('stage', n);
+  preloadScene(LEVELS[n].theme);
   $('#stage-name').textContent = `第 ${n + 1} 关 · ${LEVELS[n].name}`;
   document.querySelectorAll('#levels button').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
   // 地图分两页，每页 5 关；换页时角色直接过去，不走动画

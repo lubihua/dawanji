@@ -1,10 +1,10 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js';
-import { whenFontReady } from './pixel-canvas.js';
-import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=1f35e0bba3';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=1f35e0bba3';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=1f35e0bba3';
-import { paint, spots, seatPoint, createFx, preload } from './kitchen.js?v=1f35e0bba3';
+import { PIXEL, ART, readArt } from './art-mode.js?v=4feeed991d';
+import { whenFontReady } from './pixel-canvas.js?v=4feeed991d';
+import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=4feeed991d';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=4feeed991d';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=4feeed991d';
+import { paint, spots, seatPoint, createFx, preload } from './kitchen.js?v=4feeed991d';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -98,6 +98,7 @@ function element(tag, className, text) {
 }
 
 function showLevels() {
+  preload(city); // 看选关页的这几秒先把这家店的图下载好
   $('#levels-title').textContent = cityOf(city).name;
   const grid = $('#level-grid');
   grid.textContent = '';

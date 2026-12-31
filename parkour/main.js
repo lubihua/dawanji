@@ -1,15 +1,15 @@
 // 页面部分：首页、操作、伪 3D 画面、声音。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js';
-import { blocky } from './pixel-canvas.js';
-import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=1f35e0bba3';
-import { icon, sprite } from './art.js?v=1f35e0bba3';
-import { SPRITES } from './sprites.js?v=1f35e0bba3';
+import { PIXEL, ART, readArt } from './art-mode.js?v=4feeed991d';
+import { blocky } from './pixel-canvas.js?v=4feeed991d';
+import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=4feeed991d';
+import { icon, sprite } from './art.js?v=4feeed991d';
+import { SPRITES } from './sprites.js?v=4feeed991d';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1f35e0bba3`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=4feeed991d`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-parkour.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -65,7 +65,7 @@ function picture(name) {
     entry.ready = true;
   };
   image.onerror = () => { art.delete(name); };
-  image.src = `art/${name}.webp?v=1f35e0bba3`;
+  image.src = `art/${name}.webp?v=4feeed991d`;
   return entry;
 }
 const cityArt = (city) => [...Object.keys(SPRITES).filter((n) => n.startsWith(`${THEMES[city].key}-`)), `${THEMES[city].key}-sky`, 'barrier', 'gate'];
@@ -80,11 +80,9 @@ const runners = Array.from({ length: 22 }, (_, i) => {
 
 const canvas = $('#board');
 const ctx = canvas.getContext('2d');
-// 加了新城市之后，之前通关过最后一关的人直接解锁下一座
-const cleared = Object.keys(load('stars', {})).map(Number).filter((n) => load('stars', {})[n] > 0);
-let unlocked = Math.max(1, Math.min(LEVELS.length, Math.max(load('unlocked', 1), ...cleared.map((n) => n + 1))));
+// 所有城市都直接开放，记住上次选的那座
 let level = load('level', 1);
-if (!(level >= 1 && level <= unlocked)) level = unlocked;
+if (!(level >= 1 && level <= LEVELS.length)) level = 1;
 let runner = load('runner', 1);
 if (!(runner >= 1 && runner <= 22)) runner = 1;
 let sound = load('sound', true);
@@ -458,11 +456,7 @@ function finish() {
   all[level] = Math.max(all[level] || 0, got);
   save('stars', all);
   const win = game.over === 'win';
-  if (win && level < LEVELS.length) {
-    unlocked = Math.max(unlocked, level + 1);
-    save('unlocked', unlocked);
-  }
-  $('#result-title').textContent = !win ? '撞晕啦' : level === LEVELS.length ? '大湾区跑完啦！' : `${game.cfg.city}过关！`;
+  $('#result-title').textContent = !win ? '撞晕啦' : LEVELS.every((_, i) => all[i + 1] > 0) ? '大湾区跑完啦！' : `${game.cfg.city}过关！`;
   $('#stars').textContent = '★'.repeat(got) + '☆'.repeat(3 - got);
   const meters = Math.min(game.cfg.length, Math.floor(game.d));
   $('#result-text').textContent = `跑了 ${meters}/${game.cfg.length} 米 · 撞了 ${game.hits} 次\n蛋挞 ${game.eaten}（拿星要 ${needed(game)}）· ${game.score} 分`;
@@ -515,10 +509,8 @@ function choose() {
   document.querySelectorAll('#roster button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === runner));
   const all = record();
   $('#levels').querySelectorAll('button').forEach((b, i) => {
-    const open = i + 1 <= unlocked;
-    b.disabled = !open;
     b.setAttribute('aria-pressed', i + 1 === level);
-    b.querySelector('small').textContent = open ? '★'.repeat(all[i + 1] || 0) + '☆'.repeat(3 - (all[i + 1] || 0)) : '未解锁';
+    b.querySelector('small').textContent = '★'.repeat(all[i + 1] || 0) + '☆'.repeat(3 - (all[i + 1] || 0));
   });
   const cfg = LEVELS[level - 1];
   $('#about').textContent = `${cfg.length} 米 · ${cfg.hint}`;
