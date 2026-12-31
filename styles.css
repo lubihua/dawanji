@@ -110,6 +110,7 @@ h1 img {
 .card.purple { background: #8b6cf0; box-shadow: 0 6px 0 #6248bd; }
 .card.blue { background: #2f9be8; box-shadow: 0 6px 0 #1f6fae; }
 .card.teal { background: #14a89a; box-shadow: 0 6px 0 #0c746a; }
+.card.plum { background: #c455ad; box-shadow: 0 6px 0 #8f357d; }
 .card img { width: 56px; height: 56px; }
 .card strong { display: block; white-space: nowrap; font-size: 24px; letter-spacing: 3px; text-shadow: 0 2px 0 #0003; }
 .card small { font-size: 13px; }
@@ -333,7 +334,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 @media (max-height: 500px) {
   #home { gap: 8px; }
   h1 { width: min(100%, 64vh); width: min(100%, 64dvh); }
-  /* 七个玩法并排，不用往下滚：头像在上、名字在下 */
+  /* 八个玩法并排，不用往下滚：头像在上、名字在下 */
   .modes { width: min(100%, 760px); flex-wrap: nowrap; gap: 10px; }
   .card { flex: 1 1 0; flex-direction: column; min-width: 0; padding: 2px 2px 4px; gap: 0; justify-content: center; text-align: center; }
   .card img { width: 34px; height: 34px; }
@@ -366,7 +367,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   .card strong { font-size: 17px; }
 }
 
-/* 高一些的竖屏手机：七张卡单列放不下，也排成两列 */
+/* 高一些的竖屏手机：八张卡单列放不下，也排成两列 */
 @media (orientation: portrait) and (min-height: 701px) and (max-height: 940px) {
   #home { gap: 12px; }
   h1 { width: min(100%, 48vh); width: min(100%, 48dvh); }
@@ -377,11 +378,11 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   .card small { display: none; }
 }
 
-/* 窄的横屏手机：七张卡并排，名字再小一号 */
+/* 窄的横屏手机：八张卡并排，名字和边框再小一号 */
 @media (max-height: 500px) and (max-width: 720px) {
   .modes { gap: 4px; }
-  .card { border-width: 3px; border-radius: 18px; }
-  .card strong { font-size: 12px; }
+  .card { border-width: 2px; border-radius: 14px; padding-left: 0; padding-right: 0; }
+  .card strong { font-size: 11px; }
 }
 
 /* 很窄的屏幕：五个字的名字也要放得下 */
