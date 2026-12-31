@@ -11,14 +11,15 @@
 - **大冒险**：横版跑跳顶砖，大湾区 10 关（[直接进入](https://lubihua.github.io/dawanji/run/)）
 - **贪吃鸡**：贪食蛇玩法，带队吃蛋挞，集齐 22 只大湾鸡（[直接进入](https://lubihua.github.io/dawanji/snake/)）
 - **老鹰抓小鸡**：拖动鸡妈妈护住小鸡，5 座城市 5 关（[直接进入](https://lubihua.github.io/dawanji/chase/)）
+- **城市跑酷**：三车道换道、跳、蹲，从广州跑到香港 5 关（[直接进入](https://lubihua.github.io/dawanji/parkour/)）
 
 ## 本地运行
 
     npm start      # 打开 http://localhost:8000
     npm test
 
-纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录。
+纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录，城市跑酷在 `parkour/` 目录。
 
 ## 素材来源
 
-角色图与标题图由豆包 AI 生成。大冒险的地形、敌人和远景来自 [Kenney New Platformer Pack](https://kenney.nl/assets/new-platformer-pack)（CC0），部分道具图标来自 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)（MIT），许可证在 `run/img/`、`snake/img/` 和 `chase/img/`。
+角色图与标题图由豆包 AI 生成。大冒险的地形、敌人和远景来自 [Kenney New Platformer Pack](https://kenney.nl/assets/new-platformer-pack)（CC0），部分道具图标来自 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)（MIT），许可证在 `run/img/`、`snake/img/`、`chase/img/` 和 `parkour/img/`。

@@ -1,19 +1,15 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { createGame, tick, push, flap, roar, stars, reach, needed, LEVELS, W, H, RAGE_FULL } from './game.js?v=c21385f901';
-import { icon, eagle as drawEagle, sprite } from './art.js?v=c21385f901';
-import { scenery, placeName } from './scenery.js?v=c21385f901';
+import { PIXEL, ART, readArt } from './art-mode.js';
+import { whenFontReady } from './pixel-canvas.js';
+import { createGame, tick, push, flap, roar, stars, reach, needed, LEVELS, W, H, RAGE_FULL } from './game.js?v=18bd909dce';
+import { icon, eagle as drawEagle, sprite } from './art.js?v=18bd909dce';
+import { scenery, placeName } from './scenery.js?v=18bd909dce';
 
 const $ = (s) => document.querySelector(s);
-// 主页选的画风，所有游戏共用；像素版换一套图
-const readArt = () => {
-  try { return JSON.parse(localStorage.getItem('dawanji.art')) === 'pixel'; } catch { return false; }
-};
-const PIXEL = readArt();
-const ART = PIXEL ? 'pixel/' : '';
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=c21385f901`;
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=18bd909dce`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-chase.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -523,5 +519,7 @@ drawEagle(sample, 0.3, 'angry');
 window.dawanjiChase = { get game() { return game; } };
 
 home();
+if (PIXEL) document.querySelectorAll('img[src^="img/"]').forEach((img) => { img.src = `${ART}${img.getAttribute('src')}`; });
+whenFontReady(() => { backdrop = null; });
 if (!load('seen', false)) help(true);
 requestAnimationFrame(frame);

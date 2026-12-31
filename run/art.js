@@ -1,6 +1,8 @@
 // 地形、砖块、敌人、远景用 Kenney 的 CC0 素材，道具图标用 Fluent Emoji（MIT），见 img/ 里的许可证。
 // 补肾丸、蛋挞、乌云、台风和城市地标是画布现画的。不用 roundRect（iOS 16 才有）。
-import { TILES, ENEMIES } from './atlas.js?v=c21385f901';
+import { TILES, ENEMIES } from './atlas.js?v=18bd909dce';
+import { ART, PIXEL } from './art-mode.js';
+import { blocky } from './pixel-canvas.js';
 
 const INK = '#35303f';
 
@@ -138,7 +140,7 @@ export let ready = false;
 Promise.all(IMAGES.map((name) => new Promise((done) => {
   const image = new Image();
   image.onload = image.onerror = done;
-  image.src = `img/${name}.png?v=c21385f901`;
+  image.src = `${ART}img/${name}.png?v=18bd909dce`;
   images[name] = image;
 }))).then(() => { ready = true; });
 
@@ -150,6 +152,8 @@ function make(key, width, height, draw) {
     canvas.width = width;
     canvas.height = height;
     draw(canvas.getContext('2d'));
+    // 现画的道具和砖块字压成像素块（图集和背景图本身已经是像素版）
+    if (PIXEL && /^(sticker|lucky)/.test(key)) canvas = blocky(canvas, 4);
     cache.set(key, canvas);
   }
   return canvas;
@@ -375,7 +379,7 @@ function landmarks(theme, scale) {
     c.translate(0, -20);
     c.fillStyle = SCENES[theme].mark;
     LANDMARKS[theme](c);
-    baked = { theme, scale, canvas };
+    baked = { theme, scale, canvas: PIXEL ? blocky(canvas, 4) : canvas };
   }
   return baked.canvas;
 }
@@ -397,4 +401,10 @@ export function background(c, theme, camera, width, scale) {
   repeat(tinted('bg_clouds', scene.cloud), 0.08, 320, -40, 320);
   repeat(landmarks(theme, scale), 0.2, 640, 20, 300);
   repeat(tinted(scene.hills, scene.tint), 0.45, 256, 138, 256);
+}
+
+/** 丢掉缓存的画面（像素字体下载完后重画）。 */
+export function forget() {
+  cache.clear();
+  baked = {};
 }
