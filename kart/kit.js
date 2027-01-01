@@ -1,6 +1,6 @@
 // 搭场景用的小工具：材质、画布贴图、批量摆放。
-import * as T from './three.js?v=b75ce65423';
-import { PIXEL } from './art-mode.js?v=b75ce65423';
+import * as T from './three.js?v=02f517f78c';
+import { PIXEL } from './art-mode.js?v=02f517f78c';
 
 let seedState = 1;
 export const seed = (n) => { seedState = n % 2147483647 || 1; };

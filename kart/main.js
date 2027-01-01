@@ -1,11 +1,11 @@
-import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=b75ce65423';
-import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=b75ce65423';
-import { createPad } from './pad.js?v=b75ce65423';
-import { nameOf } from './names.js?v=b75ce65423';
-import { TRACKS, trackOf } from './tracks.js?v=b75ce65423';
-import { buildTrack, place } from './track.js?v=b75ce65423';
-import { PIXEL, ART } from './art-mode.js?v=b75ce65423';
-import * as sound from './sound.js?v=b75ce65423';
+import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=02f517f78c';
+import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=02f517f78c';
+import { createPad } from './pad.js?v=02f517f78c';
+import { nameOf } from './names.js?v=02f517f78c';
+import { TRACKS, trackOf } from './tracks.js?v=02f517f78c';
+import { buildTrack, place } from './track.js?v=02f517f78c';
+import { PIXEL, ART } from './art-mode.js?v=02f517f78c';
+import * as sound from './sound.js?v=02f517f78c';
 
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => {
@@ -15,7 +15,7 @@ const save = (key, value) => { try { localStorage.setItem(`dawanji-kart.${key}`,
 
 document.body.classList.toggle('pixel', PIXEL);
 const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
-const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b75ce65423` : `${ART}art/king.webp?v=b75ce65423`);
+const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=02f517f78c` : `${ART}art/king.webp?v=02f517f78c`);
 
 let chef = load('face', 1);
 if (!(chef >= 1 && chef <= 22)) chef = 1;
@@ -218,7 +218,6 @@ const ICONS = {
 };
 
 let scene3d = null;
-let createScene = null;
 let race = null;
 let mode = 'home'; // home / loading / race / paused / result
 let raceId = 0;
@@ -270,6 +269,20 @@ function leave() {
   refreshHome();
 }
 
+// 3D 引擎有七百多 KB：进首页就在后台下载，点赛道时多半已经下好了
+let engine = null;
+function loadEngine() {
+  engine ||= import('./scene.js?v=02f517f78c').then((module) => module.createScene);
+  engine.catch(() => {});
+  return engine;
+}
+
+/** 铺设中那块提示换文字；带 action 的可以点。 */
+function notice(text, action) {
+  $('loading').textContent = text;
+  $('loading').onclick = action ? () => { $('loading').onclick = null; action(); } : null;
+}
+
 async function start(trackId) {
   sound.unlock();
   leave();
@@ -278,13 +291,23 @@ async function start(trackId) {
   $('home').hidden = true;
   $('race').hidden = false;
   $('loading').hidden = false;
-  $('loading').textContent = '赛道铺设中…';
+  notice('赛道铺设中…');
   $('toast').hidden = true;
   $('count').textContent = '';
   release();
   layout();
+  // 网慢时说清楚在等什么，别让人干看着
+  const slow = [
+    setTimeout(() => { if (mine === raceId && mode === 'loading') notice('网络有点慢，还在下载赛车引擎…（点这里返回）', leave); }, 5000),
+    setTimeout(() => { if (mine === raceId && mode === 'loading') notice('下载太久了，点这里刷新重试', () => location.reload()); }, 25000),
+  ];
+  let step = '下载';
   try {
-    createScene ||= (await import('./scene.js?v=b75ce65423')).createScene;
+    const createScene = await loadEngine();
+    slow.forEach(clearTimeout);
+    if (mine !== raceId) return;
+    step = '画面';
+    notice('赛道铺设中…');
     // 让“铺设中”先画出来再开始搭场景
     await new Promise((resolve) => setTimeout(resolve, 30));
     if (mine !== raceId) return;
@@ -293,16 +316,19 @@ async function start(trackId) {
     $('view').append(canvas);
     scene3d = createScene(canvas, race, skin);
     scene3d.render(0);
+    for (const key of Object.keys(shown)) delete shown[key];
+    minimap = makeMap(race);
+    $('goal').hidden = !level;
+    $('place').hidden = race.karts.length < 2;
   } catch (error) {
+    slow.forEach(clearTimeout);
     console.error(error);
-    $('loading').textContent = '这台设备打不开 3D 画面，点这里返回';
-    $('loading').onclick = () => { $('loading').onclick = null; leave(); };
+    if (mine !== raceId) return;
+    // 下载失败的模块浏览器会记住，要刷新页面才能重新下
+    if (step === '下载') notice('赛车引擎没下载成功，点这里刷新重试', () => location.reload());
+    else notice(`这台设备打不开 3D 画面（${String(error?.message || error).slice(0, 60)}），点这里返回`, leave);
     return;
   }
-  for (const key of Object.keys(shown)) delete shown[key];
-  minimap = makeMap(race);
-  $('goal').hidden = !level;
-  $('place').hidden = race.karts.length < 2;
   mode = 'race';
   $('loading').hidden = true;
   toast(turned ? '请把手机横过来拿' : level ? `目标：${goalText(level)}` : `${trackOf(trackId).name} · 共 ${race.laps} 圈`, 2200);
@@ -560,4 +586,5 @@ function frame(now) {
 }
 
 refreshHome();
+loadEngine();
 requestAnimationFrame(frame);

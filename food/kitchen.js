@@ -1,14 +1,14 @@
 // 茶楼画面：客人、灶台、动画。画面高 900，宽 W 随屏幕变。
-import { PIXEL, ART } from './art-mode.js?v=b75ce65423';
-import { progress, stars, SEATS } from './game.js?v=b75ce65423';
-import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=b75ce65423';
-import { nameOf } from './names.js?v=b75ce65423';
+import { PIXEL, ART } from './art-mode.js?v=02f517f78c';
+import { progress, stars, SEATS, PRINCE } from './game.js?v=02f517f78c';
+import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=02f517f78c';
+import { nameOf } from './names.js?v=02f517f78c';
 
 const images = new Map();
 export function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = `${ART}${path}.webp?v=b75ce65423`;
+    img.src = `${ART}${path}.webp?v=02f517f78c`;
     images.set(path, img);
   }
   return images.get(path);
@@ -115,19 +115,36 @@ function guest(c, g, x, time) {
     const w = n * 104 + 24;
     const y = 128;
     const k = g.left / g.patience;
-    pill(c, x - w / 2, y, w, 124, '#fffdf6', '#35303f');
+    const paper = g.vip ? '#ffe58a' : '#fffdf6';
+    pill(c, x - w / 2, y, w, 124, paper, g.vip ? '#d98a00' : '#35303f');
     c.beginPath();
     c.moveTo(x - 16, y + 122);
     c.lineTo(x, y + 146);
     c.lineTo(x + 16, y + 122);
-    c.fillStyle = '#fffdf6';
+    c.fillStyle = paper;
     c.fill();
     g.need.forEach((dish, i) => picture(c, icon(dish), x - w / 2 + 64 + i * 104, y + 50, 100, 100));
     pill(c, x - w / 2 + 20, y + 98, w - 40, 14, '#e6e0ea');
     pill(c, x - w / 2 + 20, y + 98, Math.max(14, (w - 40) * k), 14, k > 0.5 ? '#2eb85c' : k > 0.25 ? '#ffa51f' : '#f0465a');
   }
-  if (!g.leaving) write(c, nameOf(g.face), x, 104, 32, '#fff', '#35303f');
+  const title = g.vip === 3 ? `${g.face === PRINCE ? '王子' : '大贵客'} ×3` : g.vip ? `贵客 ×2` : nameOf(g.face);
+  if (!g.leaving) {
+    write(c, title, x + (g.vip ? 20 : 0), 104, 32, g.vip ? '#ffe34d' : '#fff', '#35303f');
+    if (g.vip) crown(c, x - c.measureText(title).width / 2 - 14, 104);
+  }
   c.globalAlpha = 1;
+}
+
+/** 贵客头上的小皇冠。 */
+function crown(c, x, y) {
+  c.beginPath();
+  [[-20, 11], [-23, -11], [-10, -1], [0, -16], [10, -1], [23, -11], [20, 11]].forEach(([dx, dy], i) => (i ? c.lineTo(x + dx, y + dy) : c.moveTo(x + dx, y + dy)));
+  c.closePath();
+  c.fillStyle = '#ffd23a';
+  c.strokeStyle = '#35303f';
+  c.lineWidth = 5;
+  c.fill();
+  c.stroke();
 }
 
 /** 厨师站在案板前，戴一顶高帽；刚端出一份时蹦一下。 */

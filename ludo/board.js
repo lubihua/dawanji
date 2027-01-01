@@ -1,5 +1,5 @@
 // 棋盘几何：15×15 的格子。第 0 家在左上，其余三家是顺时针转 90° 得到的。
-import { HANGAR, READY, DONE, LAST_OUTER, cellOf } from './game.js?v=b75ce65423';
+import { HANGAR, READY, DONE, LAST_OUTER, cellOf } from './game.js?v=02f517f78c';
 
 export const SIZE = 15;
 const rotate = ([x, y], times) => {

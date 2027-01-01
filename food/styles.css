@@ -46,6 +46,14 @@ header h1 { margin-right: auto; font-size: 44px; color: #fff; -webkit-text-strok
 .chip { background: #35303f; color: #ffe34d; }
 header button { font-size: 26px; padding: 8px 22px; }
 #menu { position: absolute; top: 16px; right: 20px; font-size: 28px; padding: 8px 26px; }
+#task { position: absolute; left: 50%; top: 522px; transform: translateX(-50%); margin: 0; padding: 8px 24px; border-radius: 99px; background: #35303fe6; color: #fff; font-size: 30px; white-space: nowrap; pointer-events: none; }
+#skill { position: absolute; right: 20px; bottom: 14px; width: 170px; height: 170px; border-radius: 50%; background: #cfc8d8; font-size: 34px; line-height: 1.3; }
+#skill b, #skill span { display: block; white-space: nowrap; }
+#skill span { font-size: 30px; }
+#skill.full { background: #ff7a2f; color: #fff; animation: ready .7s ease-in-out infinite; }
+@keyframes ready { 50% { transform: scale(1.1); } }
+#result-task { font-size: 30px; color: #8a8398; }
+#result-task.done { color: #1f9e55; font-weight: 800; }
 
 #shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #0008; }
 .sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) !important; width: 1120px; max-height: 860px; padding: 30px 36px; border: 7px solid #35303f; border-radius: 40px; background: #fff8ea; }

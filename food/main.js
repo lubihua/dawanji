@@ -1,11 +1,11 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=b75ce65423';
-import { whenFontReady } from './pixel-canvas.js?v=b75ce65423';
-import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=b75ce65423';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf, costOf, starsOf, MAX_OWNED } from './levels.js?v=b75ce65423';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=b75ce65423';
-import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=b75ce65423';
-import { nameOf } from './names.js?v=b75ce65423';
+import { PIXEL, ART, readArt } from './art-mode.js?v=02f517f78c';
+import { whenFontReady } from './pixel-canvas.js?v=02f517f78c';
+import { createShift, start, tap, tapTray, update, progress, stars, FACES, useSkill, taskOf, taskReward, SKILL_NEED } from './game.js?v=02f517f78c';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf, costOf, starsOf, MAX_OWNED } from './levels.js?v=02f517f78c';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=02f517f78c';
+import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=02f517f78c';
+import { nameOf } from './names.js?v=02f517f78c';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -37,7 +37,7 @@ let city = 'gz'; // 选关页正在看哪一家
 let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
 let cook = load('chef', 1); // 选中的厨师
 if (!(cook >= 1 && cook <= FACES)) cook = 1;
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b75ce65423`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=02f517f78c`;
 
 if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -91,7 +91,7 @@ function showPage() {
     const img = shop.querySelector('img');
     if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
   });
-  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=b75ce65423`;
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=02f517f78c`;
   if ($('#town').getAttribute('src') !== town) $('#town').src = town;
   $('#boss').hidden = page !== 1;
   $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';
@@ -194,13 +194,16 @@ function begin(n) {
   panel(null);
   $('#map').hidden = true;
   $('#kitchen').hidden = false;
+  hud();
   say('open');
 }
 
 function finish() {
   const got = stars(shift);
   const n = shift.level;
-  save.wallet += shift.coins;
+  const task = taskOf(shift);
+  const bonus = got && task.ok(shift) ? taskReward(shift) : 0;
+  save.wallet += shift.coins + bonus;
   save.stars[shift.city][n] = Math.max(save.stars[shift.city][n], got);
   persist();
   say(got ? 'win' : 'lose');
@@ -208,8 +211,29 @@ function finish() {
   $('#result-title').textContent = got ? '打烊啦！' : '差一点点';
   $('#result-stars').textContent = '★'.repeat(got) + '☆'.repeat(3 - got);
   $('#result-text').textContent = `赚了 ¥${shift.coins}${shift.lost ? `，走了 ${shift.lost} 位客人` : '，客人全招呼到了'}${got ? '' : `。一星要 ¥${shift.goals[0]}，升级一下再来`}`;
+  $('#result-task').textContent = bonus ? `✓ 任务“${task.text}”完成，奖金 ¥${bonus}` : `✗ 任务“${task.text}”${got && !task.ok(shift) ? '没完成' : '要过关才算'}`;
+  $('#result-task').classList.toggle('done', bonus > 0);
   $('#next').hidden = !got || n + 1 >= LEVELS.length;
   panel('result');
+}
+
+// 任务条和绝招按钮：内容变了才改页面
+let shown = '';
+function hud() {
+  const task = taskOf(shift);
+  // 连击、招呼贵客是做到了才打勾；不气走、不烧糊是一直保持着才打勾
+  const state = task.ok(shift) ? '✓' : shift.lost && shift.task === 'keep' ? '✗' : shift.burnt && shift.task === 'clean' ? '✗' : '○';
+  // 开头几秒那个位置是关卡提示
+  $('#task').hidden = shift.time < 6;
+  const key = `${state}${shift.task}${shift.charge}${shift.goals[0]}`;
+  if (key === shown) return;
+  shown = key;
+  $('#task').textContent = `${state} 任务：${task.text}　奖 ¥${taskReward(shift)}`;
+  const skill = $('#skill');
+  const full = shift.charge >= SKILL_NEED;
+  skill.disabled = !full;
+  skill.classList.toggle('full', full);
+  skill.lastElementChild.textContent = full ? '点我！' : `${shift.charge}/${SKILL_NEED}`;
 }
 
 /** 第一关手把手：先点虾饺，蒸好了点蒸笼。 */
@@ -226,7 +250,14 @@ function hintSpot() {
 
 function react(events) {
   for (const e of events) {
-    if (e.type === 'arrive') { if (Math.random() < 0.35) say('welcome'); }
+    if (e.type === 'arrive') {
+      if (e.vip) { play('star'); toast(e.vip === 3 ? '王子驾到！付三倍' : '贵客上门，付双倍'); }
+      else if (Math.random() < 0.35) say('welcome');
+    } else if (e.type === 'skill') {
+      play('star');
+      fx.float('满堂彩！', 0, 420, '#ffe34d', 96);
+      shift.seats.forEach((g, i) => { if (g && !g.leaving) fx.float('耐心回满', seatPoint(i).x, 330, '#8dff9e', 34); });
+    }
     else if (e.type === 'ready') play('ready');
     else if (e.type === 'burnt') { play('burnt'); say('burnt'); }
     else if (e.type === 'fly' || e.type === 'store') {
@@ -244,6 +275,7 @@ function react(events) {
       play('coin');
       say('yummy');
       if (e.tip) fx.float(`小费 +${e.tip}`, at.x + 40, 390, '#8dff9e', 36);
+      if (e.vip) fx.float(e.vip === 3 ? '王子打赏！' : '贵客满意！', at.x, 240, '#ffe34d', 56);
       if (e.combo) fx.float(`${e.combo + 1} 连击！`, at.x, 290, '#ff8a3d', 52);
     } else if (e.type === 'angry') { play('angry'); say('slow'); }
     else if (e.type === 'trash') { play('no'); fx.float('-3', spots(shift).find((s) => s.kind === e.station && s.i === e.i).x, 600, '#ff6b6b'); }
@@ -296,6 +328,7 @@ function frame(now) {
       }
     }
   }
+  hud();
   context.clearRect(0, 0, W, 900);
   paint(context, W, shift, fx, clock, hintSpot());
 }
@@ -309,6 +342,7 @@ $('#chefs-close').onclick = () => panel(null);
 $('#levels-close').onclick = () => panel(null);
 $('#levels-shop').onclick = () => showShop(showLevels);
 $('#shop-close').onclick = () => after();
+$('#skill').onclick = () => { if (!shift || paused) return; unlock(); react(useSkill(shift)); };
 $('#menu').onclick = () => { paused = true; panel('pause'); };
 $('#resume').onclick = () => { paused = false; panel(null); };
 $('#retry').onclick = () => begin(shift.level);
@@ -331,3 +365,5 @@ showChef();
 showMap();
 if (!load('helped', false)) panel('help');
 requestAnimationFrame(frame);
+// 给自动化测试看状态用
+window.dawanjiFood = { get shift() { return shift; } };

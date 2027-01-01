@@ -1,10 +1,12 @@
 // 一关里的经营逻辑，不碰页面。
-import { DISHES, LEVELS, UPGRADES, CITIES, cityOf, starsOf } from './levels.js?v=b75ce65423';
+import { DISHES, LEVELS, UPGRADES, CITIES, cityOf, starsOf } from './levels.js?v=02f517f78c';
 
 export const SEATS = 4;
 export const PAN_COUNT = 2;
 export const COMBO_TIME = 5;
 export const FACES = 22;
+export const SKILL_NEED = 4; // 招呼好几位客人，绝招充满一次
+export const PRINCE = 22;
 
 export function values(owned = {}) {
   const up = Object.fromEntries(UPGRADES.map((u) => [u.id, u.values[Math.min(owned[u.id] || 0, u.values.length - 1)]]));
@@ -31,12 +33,41 @@ export function guestList(n, city = 'gz') {
   const dishes = shop.dishes.slice(0, level.count);
   const random = seeded(n + 1 + 100 * CITIES.indexOf(shop));
   const newest = dishes.at(-1);
-  return Array.from({ length: level.guests }, (_, i) => {
+  const list = Array.from({ length: level.guests }, (_, i) => {
     const size = i < 2 ? 1 : 1 + Math.floor(random() * level.most);
     const order = Array.from({ length: size }, () => dishes[Math.floor(random() * dishes.length)]);
     if (i === 0) order[0] = newest; // 第一位就点新菜
-    return { order, face: 1 + Math.floor(random() * FACES), at: 0.8 + i * level.gap * shop.rush };
+    return { order, face: 1 + Math.floor(random() * FACES), at: 0.8 + i * level.gap * shop.rush, vip: 0 };
   });
+  // 贵客：第 3 关起一位付双倍；第 7 关起再来一位王子付三倍。vip 就是付几倍
+  if (n >= 2) list[Math.floor(list.length * 0.55)].vip = 2;
+  if (n >= 6) Object.assign(list[Math.floor(list.length * 0.8)], { vip: 3, face: PRINCE });
+  return list;
+}
+
+// 贵客的耐心打几折
+const HURRY = { 2: 0.8, 3: 0.75 };
+
+// ---- 每关小任务 ----
+const TASKS = {
+  keep: { text: '不让任何客人气走', ok: (s) => s.lost === 0 },
+  combo: { text: '打出 3 连击', ok: (s) => s.best >= 2 },
+  clean: { text: '一锅都不烧糊', ok: (s) => s.burnt === 0 },
+  vip: { text: '招呼好每一位贵客', ok: (s) => s.vipServed === s.vips },
+};
+export const taskOf = (shift) => TASKS[shift.task];
+/** 任务奖金：大约是一星线的四分之一，只进钱包，不算星级。 */
+export const taskReward = (shift) => Math.round((shift.goals[0] * 0.25) / 5) * 5;
+
+/** 绝招“满堂彩”：锅里的全部刚好熟，在座客人的耐心回满。 */
+export function useSkill(shift) {
+  if (shift.done || shift.charge < SKILL_NEED) return [];
+  shift.charge = 0;
+  for (const station of ['steam', 'roll', 'tea']) {
+    for (const food of shift[station]) if (food) food.t = DISHES[food.dish].cook * shift.up.fire + 0.001;
+  }
+  for (const guest of shift.seats) if (guest && !guest.leaving) guest.left = guest.patience;
+  return [{ type: 'skill' }];
 }
 
 /** 星级线：按菜钱算，三星要靠小费和连击。 */
@@ -54,7 +85,15 @@ function freeFace(shift, face) {
 
 export function createShift(n, owned = {}, city = 'gz', chef = 1) {
   const up = values(owned);
+  const queue = guestList(n, city);
+  const tasks = ['keep', 'combo', 'clean', ...(queue.some((c) => c.vip) ? ['vip'] : [])];
   return {
+    task: tasks[(n + CITIES.indexOf(cityOf(city))) % tasks.length],
+    charge: 0,
+    best: 0,
+    burnt: 0,
+    vips: queue.filter((c) => c.vip).length,
+    vipServed: 0,
     city: cityOf(city).id,
     level: n,
     chef,
@@ -63,7 +102,7 @@ export function createShift(n, owned = {}, city = 'gz', chef = 1) {
     coins: 0,
     combo: 0,
     lastDone: -99,
-    queue: guestList(n, city),
+    queue,
     seats: Array(SEATS).fill(null),
     steam: Array(up.steamers).fill(null),
     roll: Array(PAN_COUNT).fill(null),
@@ -107,7 +146,7 @@ function wants(shift, dish) {
 
 function serve(shift, seat, dish, events) {
   const guest = shift.seats[seat];
-  const price = Math.round(DISHES[dish].price * shift.up.food);
+  const price = Math.round(DISHES[dish].price * shift.up.food * (guest.vip || 1));
   guest.need.splice(guest.need.indexOf(dish), 1);
   guest.paid += price;
   guest.left = Math.min(guest.patience, guest.left + guest.patience * 0.12);
@@ -119,8 +158,11 @@ function serve(shift, seat, dish, events) {
   const tip = Math.round(guest.paid * 0.3 * shift.up.tip * (guest.left / guest.patience)) + Math.min(shift.combo, 5) * 3;
   shift.coins += tip;
   guest.leaving = 'happy';
+  shift.best = Math.max(shift.best, shift.combo);
+  shift.charge = Math.min(SKILL_NEED, shift.charge + 1);
+  if (guest.vip) shift.vipServed++;
   guest.gone = 1;
-  events.push({ type: 'happy', seat, tip, combo: shift.combo });
+  events.push({ type: 'happy', seat, tip, combo: shift.combo, vip: guest.vip });
 }
 
 /** 点锅里（或蒸笼、茶位）的东西。 */
@@ -174,6 +216,7 @@ export function update(shift, dt) {
       food.t += dt;
       const after = progress(shift, food).state;
       if (before !== after) events.push({ type: after, station, i });
+      if (before !== after && after === 'burnt') shift.burnt++;
     });
   }
   shift.seats.forEach((guest, i) => {
@@ -193,9 +236,9 @@ export function update(shift, dt) {
   const free = shift.seats.indexOf(null);
   if (free >= 0 && shift.queue.length && shift.time >= shift.queue[0].at) {
     const next = shift.queue.shift();
-    const patience = LEVELS[shift.level].patience * cityOf(shift.city).rush * shift.up.decor;
-    shift.seats[free] = { need: [...next.order], face: freeFace(shift, next.face), patience, left: patience, paid: 0, leaving: null, gone: 0, age: shift.time };
-    events.push({ type: 'arrive', seat: free });
+    const patience = LEVELS[shift.level].patience * cityOf(shift.city).rush * shift.up.decor * (HURRY[next.vip] || 1);
+    shift.seats[free] = { need: [...next.order], face: freeFace(shift, next.face), patience, left: patience, paid: 0, leaving: null, gone: 0, age: shift.time, vip: next.vip };
+    events.push({ type: 'arrive', seat: free, vip: next.vip });
   }
   if (!shift.queue.length && shift.seats.every((s) => !s)) {
     shift.done = true;

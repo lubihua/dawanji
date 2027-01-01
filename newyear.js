@@ -9,7 +9,7 @@ const star = (x, y, r) => `<path d="M${x} ${y - r}L${x + r * 0.28} ${y - r * 0.2
 /** 横幅位置上的主视觉；画风切换时重画，大湾鸡和字体跟着换。 */
 function hero(pixel) {
   const font = `${pixel ? 'DWPixel, ' : ''}ui-rounded, 'PingFang SC', 'Microsoft YaHei', sans-serif`;
-  const head = (n) => `${pixel ? 'pixel/' : ''}heads/${String(n).padStart(2, '0')}.webp?v=b75ce65423`;
+  const head = (n) => `${pixel ? 'pixel/' : ''}heads/${String(n).padStart(2, '0')}.webp?v=02f517f78c`;
   const words = (x, y, size, value, cls, extra) => text(x, y, size, value, cls, font, extra);
   // 戴派对帽的大湾鸡
   const chick = (n, x, y, size, hat, tilt) => `<g transform="rotate(${tilt} ${x + size / 2} ${y + size / 2})"><image href="${head(n)}" x="${x}" y="${y}" width="${size}" height="${size}"/>

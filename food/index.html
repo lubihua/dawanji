@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>大湾鸡美食街</title>
-  <link rel="icon" href="chars/01.webp?v=b75ce65423">
-  <link rel="stylesheet" href="styles.css?v=b75ce65423">
-  <link rel="stylesheet" href="pixel/theme.css?v=b75ce65423">
+  <link rel="icon" href="chars/01.webp?v=02f517f78c">
+  <link rel="stylesheet" href="styles.css?v=02f517f78c">
+  <link rel="stylesheet" href="pixel/theme.css?v=02f517f78c">
 </head>
 <body>
   <div id="stage">
     <section id="map">
       <img id="town" alt="">
-      <button class="shop" id="gz" data-page="1"><img src="art/house-gz.webp?v=b75ce65423" alt=""><span class="sign"><b>广州早茶</b><small id="gz-note"></small></span></button>
-      <button class="shop" id="hk" data-page="1"><img src="art/house-hk.webp?v=b75ce65423" alt=""><span class="sign"><b>香港茶餐厅</b><small id="hk-note"></small></span></button>
-      <button class="shop" id="fs" data-page="1"><img src="art/house-fs.webp?v=b75ce65423" alt=""><span class="sign"><b>佛山甜品</b><small id="fs-note"></small></span></button>
-      <button class="shop" id="mo" data-page="1"><img src="art/house-mo.webp?v=b75ce65423" alt=""><span class="sign"><b>澳门饼家</b><small id="mo-note"></small></span></button>
-      <button class="shop" id="sz" data-page="1"><img src="art/house-sz.webp?v=b75ce65423" alt=""><span class="sign"><b>深圳大排档</b><small id="sz-note"></small></span></button>
-      <button class="shop" id="zh" data-page="2" hidden><img data-src="art/house-zh.webp?v=b75ce65423" alt=""><span class="sign"><b>珠海海鲜档</b><small id="zh-note"></small></span></button>
-      <button class="shop" id="dg" data-page="2" hidden><img data-src="art/house-dg.webp?v=b75ce65423" alt=""><span class="sign"><b>东莞腊味铺</b><small id="dg-note"></small></span></button>
-      <button class="shop" id="hz" data-page="2" hidden><img data-src="art/house-hz.webp?v=b75ce65423" alt=""><span class="sign"><b>惠州客家菜</b><small id="hz-note"></small></span></button>
-      <button class="shop" id="zs" data-page="2" hidden><img data-src="art/house-zs.webp?v=b75ce65423" alt=""><span class="sign"><b>中山茶果铺</b><small id="zs-note"></small></span></button>
-      <button class="shop" id="jm" data-page="2" hidden><img data-src="art/house-jm.webp?v=b75ce65423" alt=""><span class="sign"><b>江门烧鹅档</b><small id="jm-note"></small></span></button>
-      <button class="shop" id="zq" data-page="2" hidden><img data-src="art/house-zq.webp?v=b75ce65423" alt=""><span class="sign"><b>肇庆裹蒸铺</b><small id="zq-note"></small></span></button>
+      <button class="shop" id="gz" data-page="1"><img src="art/house-gz.webp?v=02f517f78c" alt=""><span class="sign"><b>广州早茶</b><small id="gz-note"></small></span></button>
+      <button class="shop" id="hk" data-page="1"><img src="art/house-hk.webp?v=02f517f78c" alt=""><span class="sign"><b>香港茶餐厅</b><small id="hk-note"></small></span></button>
+      <button class="shop" id="fs" data-page="1"><img src="art/house-fs.webp?v=02f517f78c" alt=""><span class="sign"><b>佛山甜品</b><small id="fs-note"></small></span></button>
+      <button class="shop" id="mo" data-page="1"><img src="art/house-mo.webp?v=02f517f78c" alt=""><span class="sign"><b>澳门饼家</b><small id="mo-note"></small></span></button>
+      <button class="shop" id="sz" data-page="1"><img src="art/house-sz.webp?v=02f517f78c" alt=""><span class="sign"><b>深圳大排档</b><small id="sz-note"></small></span></button>
+      <button class="shop" id="zh" data-page="2" hidden><img data-src="art/house-zh.webp?v=02f517f78c" alt=""><span class="sign"><b>珠海海鲜档</b><small id="zh-note"></small></span></button>
+      <button class="shop" id="dg" data-page="2" hidden><img data-src="art/house-dg.webp?v=02f517f78c" alt=""><span class="sign"><b>东莞腊味铺</b><small id="dg-note"></small></span></button>
+      <button class="shop" id="hz" data-page="2" hidden><img data-src="art/house-hz.webp?v=02f517f78c" alt=""><span class="sign"><b>惠州客家菜</b><small id="hz-note"></small></span></button>
+      <button class="shop" id="zs" data-page="2" hidden><img data-src="art/house-zs.webp?v=02f517f78c" alt=""><span class="sign"><b>中山茶果铺</b><small id="zs-note"></small></span></button>
+      <button class="shop" id="jm" data-page="2" hidden><img data-src="art/house-jm.webp?v=02f517f78c" alt=""><span class="sign"><b>江门烧鹅档</b><small id="jm-note"></small></span></button>
+      <button class="shop" id="zq" data-page="2" hidden><img data-src="art/house-zq.webp?v=02f517f78c" alt=""><span class="sign"><b>肇庆裹蒸铺</b><small id="zq-note"></small></span></button>
       <img class="mascot" id="boss" alt="厨师">
       <button id="turn"></button>
       <button id="chef-open"><img alt="">换厨师</button>
@@ -39,6 +39,8 @@
     <section id="kitchen" hidden>
       <canvas id="canvas" aria-label="店里"></canvas>
       <button id="menu">暂停</button>
+      <p id="task"></p>
+      <button id="skill"><b>满堂彩</b><span></span></button>
     </section>
 
     <div id="shade" hidden></div>
@@ -69,6 +71,7 @@
       <h2 id="result-title"></h2>
       <p id="result-stars"></p>
       <p id="result-text"></p>
+      <p id="result-task"></p>
       <div class="row">
         <button id="to-map">回地图</button>
         <button id="result-shop">去升级</button>
@@ -94,12 +97,15 @@
         <li><b>3</b><span>圈变红说明快糊了；糊了点一下倒掉，扣 3 块钱。</span></li>
         <li><b>4</b><span>上得快有小费，连着招呼好客人有连击。赚到星线就过关。</span></li>
         <li><b>5</b><span>赚的钱拿去升级，升级五家店通用。广州、香港、佛山、澳门、深圳各有 10 关。</span></li>
+        <li><b>★</b><span>金色气泡是贵客，付两三倍钱，但等不久。</span></li>
+        <li><b>★</b><span>招呼好 4 位客人，按“满堂彩”：锅里全熟，客人耐心回满。</span></li>
+        <li><b>★</b><span>每关有个小任务，过关并完成就多拿一笔奖金。</span></li>
       </ul>
       <button id="help-close" class="primary">开张啦</button>
     </div>
 
     <p id="toast" role="status" hidden></p>
   </div>
-  <script type="module" src="main.js?v=b75ce65423"></script>
+  <script type="module" src="main.js?v=02f517f78c"></script>
 </body>
 </html>

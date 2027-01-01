@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createShift, start, tap, tapTray, update, progress, stars } from '../game.js';
+import { createShift, start, tap, tapTray, update, progress, stars, useSkill, taskOf, taskReward, guestList, SKILL_NEED } from '../game.js';
 import { LEVELS, DISHES, UPGRADES, CITIES, tipOf, costOf } from '../levels.js';
 
 /** 一个手不算快的玩家：每 0.6 秒点一下。 */
@@ -94,4 +94,39 @@ test('满级后还能接着升：价钱越来越贵，效果越来越好，满�
   assert.equal(more.steam.length, top.steam.length);
   assert.equal(more.tray.length, top.tray.length);
   assert.ok(createShift(0, { fire: 999 }).up.fire > 0.3);
+});
+
+test('贵客从第 3 关起上门，第 7 关起还有王子，付得多等得短', () => {
+  assert.deepEqual(guestList(1).filter((g) => g.vip), []);
+  assert.deepEqual(guestList(2).filter((g) => g.vip).map((g) => g.vip), [2]);
+  const late = guestList(9).filter((g) => g.vip);
+  assert.deepEqual(late.map((g) => g.vip), [2, 3]);
+  assert.equal(late[1].face, 22);
+});
+
+test('绝招充满才能用：锅里全熟、客人耐心回满', () => {
+  const s = createShift(0);
+  update(s, 1);
+  start(s, 'hargow');
+  assert.deepEqual(useSkill(s), []);
+  s.charge = SKILL_NEED;
+  s.seats[0].left = 2;
+  assert.equal(useSkill(s)[0].type, 'skill');
+  assert.equal(progress(s, s.steam[0]).state, 'ready');
+  assert.equal(s.seats[0].left, s.seats[0].patience);
+  assert.equal(s.charge, 0);
+});
+
+test('每关都有任务和奖金；手脚快的玩家多数任务做得到', () => {
+  let done = 0;
+  let all = 0;
+  for (const city of CITIES) {
+    LEVELS.forEach((_, n) => {
+      const s = play(createShift(n, max, city.id));
+      assert.ok(taskOf(s).text && taskReward(s) > 0);
+      done += taskOf(s).ok(s);
+      all++;
+    });
+  }
+  assert.ok(done / all > 0.6, `只完成了 ${done}/${all}`);
 });

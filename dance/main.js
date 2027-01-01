@@ -1,17 +1,17 @@
 // 页面部分：选歌、导入、播放、画面和按键。节拍分析在 chart.js，判定在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=b75ce65423';
-import { blocky } from './pixel-canvas.js?v=b75ce65423';
-import { makeChart, DIFFICULTY } from './chart.js?v=b75ce65423';
-import { createGame, hit, update, grade } from './game.js?v=b75ce65423';
-import { practice, RATE } from './practice.js?v=b75ce65423';
-import { jasmine } from './jasmine.js?v=b75ce65423';
-import { saveSong, loadSong, removeSong } from './store.js?v=b75ce65423';
-import { nameOf } from './names.js?v=b75ce65423';
+import { PIXEL, ART, readArt } from './art-mode.js?v=02f517f78c';
+import { blocky } from './pixel-canvas.js?v=02f517f78c';
+import { makeChart, DIFFICULTY } from './chart.js?v=02f517f78c';
+import { createGame, hit, update, grade } from './game.js?v=02f517f78c';
+import { practice, RATE } from './practice.js?v=02f517f78c';
+import { jasmine } from './jasmine.js?v=02f517f78c';
+import { saveSong, loadSong, removeSong } from './store.js?v=02f517f78c';
+import { nameOf } from './names.js?v=02f517f78c';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b75ce65423`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=02f517f78c`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-dance.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -60,7 +60,7 @@ function sky(name) {
       canvas.getContext('2d').drawImage(image, 0, 0);
       entry.image = blocky(canvas, 4);
     };
-    image.src = `art/${name}.webp?v=b75ce65423`;
+    image.src = `art/${name}.webp?v=02f517f78c`;
     skies.set(name, entry);
   }
   return skies.get(name).image;
@@ -99,7 +99,7 @@ function mono(buffer) {
 
 async function download(name) {
   if (!fetched.has(name)) {
-    const response = await fetch(`music/${name}.mp3?v=b75ce65423`);
+    const response = await fetch(`music/${name}.mp3?v=02f517f78c`);
     if (!response.ok) throw new Error(response.status);
     fetched.set(name, await response.arrayBuffer());
   }
