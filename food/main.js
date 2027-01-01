@@ -1,11 +1,11 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=9a1fdd6188';
-import { whenFontReady } from './pixel-canvas.js?v=9a1fdd6188';
-import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=9a1fdd6188';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=9a1fdd6188';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=9a1fdd6188';
-import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=9a1fdd6188';
-import { nameOf } from './names.js?v=9a1fdd6188';
+import { PIXEL, ART, readArt } from './art-mode.js?v=b75ce65423';
+import { whenFontReady } from './pixel-canvas.js?v=b75ce65423';
+import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=b75ce65423';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf, costOf, starsOf, MAX_OWNED } from './levels.js?v=b75ce65423';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=b75ce65423';
+import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=b75ce65423';
+import { nameOf } from './names.js?v=b75ce65423';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -25,7 +25,7 @@ const save = {
     const had = Array.isArray(old.stars) ? (c.id === 'gz' ? old.stars : []) : old.stars?.[c.id];
     return [c.id, LEVELS.map((_, i) => Math.min(3, Number(had?.[i]) || 0))];
   })),
-  up: Object.fromEntries(UPGRADES.map((u) => [u.id, Math.min(u.cost.length, Number(old.up?.[u.id]) || 0)])),
+  up: Object.fromEntries(UPGRADES.map((u) => [u.id, Math.min(MAX_OWNED, Math.max(0, Math.floor(Number(old.up?.[u.id]) || 0)))])),
 };
 const persist = () => store('save', save);
 setMuted(load('muted', false) === true);
@@ -37,7 +37,7 @@ let city = 'gz'; // 选关页正在看哪一家
 let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
 let cook = load('chef', 1); // 选中的厨师
 if (!(cook >= 1 && cook <= FACES)) cook = 1;
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=9a1fdd6188`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b75ce65423`;
 
 if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -91,7 +91,7 @@ function showPage() {
     const img = shop.querySelector('img');
     if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
   });
-  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=9a1fdd6188`;
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=b75ce65423`;
   if ($('#town').getAttribute('src') !== town) $('#town').src = town;
   $('#boss').hidden = page !== 1;
   $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';
@@ -140,19 +140,21 @@ function showShop(back) {
   list.textContent = '';
   for (const u of UPGRADES) {
     const have = save.up[u.id];
+    const full = have >= u.cost.length;
+    const price = costOf(u, have);
     const card = element('div', 'upgrade');
-    const dots = element('span', 'dots', '●'.repeat(have) + '○'.repeat(u.cost.length - have));
-    const button = element('button', 'primary', have >= u.cost.length ? '已满级' : `¥ ${u.cost[have]}`);
-    button.disabled = have >= u.cost.length || save.wallet < u.cost[have];
+    const dots = element('span', 'dots', starsOf(u, have) ? `★ ${starsOf(u, have)} 级` : '●'.repeat(Math.min(have, u.cost.length)) + '○'.repeat(Math.max(0, u.cost.length - have)));
+    const button = element('button', 'primary', have >= MAX_OWNED ? '到顶了' : `¥ ${price}`);
+    button.disabled = have >= MAX_OWNED || save.wallet < price;
     button.onclick = () => {
-      save.wallet -= u.cost[have];
+      save.wallet -= price;
       save.up[u.id] = have + 1;
       persist();
       play('coin');
       say('upgrade');
       showShop(back);
     };
-    card.append(element('b', '', u.name), element('p', '', u.text), dots, button);
+    card.append(element('b', '', u.name), element('p', '', full ? u.star : u.text), dots, button);
     list.append(card);
   }
   panel('shopping');

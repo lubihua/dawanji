@@ -1,5 +1,5 @@
 // 一关里的经营逻辑，不碰页面。
-import { DISHES, LEVELS, UPGRADES, CITIES, cityOf } from './levels.js?v=9a1fdd6188';
+import { DISHES, LEVELS, UPGRADES, CITIES, cityOf, starsOf } from './levels.js?v=b75ce65423';
 
 export const SEATS = 4;
 export const PAN_COUNT = 2;
@@ -7,7 +7,16 @@ export const COMBO_TIME = 5;
 export const FACES = 22;
 
 export function values(owned = {}) {
-  return Object.fromEntries(UPGRADES.map((u) => [u.id, u.values[Math.min(owned[u.id] || 0, u.values.length - 1)]]));
+  const up = Object.fromEntries(UPGRADES.map((u) => [u.id, u.values[Math.min(owned[u.id] || 0, u.values.length - 1)]]));
+  const extra = Object.fromEntries(UPGRADES.map((u) => [u.id, starsOf(u, owned[u.id] || 0)]));
+  // 灶位和保温台的格子摆不下更多了，满级后改成加别的
+  up.burn = 1 + 0.1 * extra.steamers;
+  up.tip = 1 + 0.08 * extra.tray;
+  up.food += 0.05 * extra.food;
+  up.decor += 0.05 * extra.decor;
+  // 越升越快，但做菜时间最多减到满级时的一半
+  up.fire *= 0.5 + 0.5 * 0.94 ** extra.fire;
+  return up;
 }
 
 function seeded(seed) {
@@ -71,8 +80,9 @@ export const stars = (shift) => shift.goals.filter((g) => shift.coins >= g).leng
 export function progress(shift, food) {
   const dish = DISHES[food.dish];
   const cook = dish.cook * shift.up.fire;
+  const burn = dish.burn * shift.up.burn;
   if (food.t < cook) return { state: 'cooking', k: food.t / cook };
-  if (food.t < cook + dish.burn) return { state: 'ready', k: (food.t - cook) / dish.burn };
+  if (food.t < cook + burn) return { state: 'ready', k: (food.t - cook) / burn };
   return { state: 'burnt', k: 1 };
 }
 
@@ -106,7 +116,7 @@ function serve(shift, seat, dish, events) {
   if (guest.need.length) return;
   shift.combo = shift.time - shift.lastDone <= COMBO_TIME ? shift.combo + 1 : 0;
   shift.lastDone = shift.time;
-  const tip = Math.round(guest.paid * 0.3 * (guest.left / guest.patience)) + Math.min(shift.combo, 5) * 3;
+  const tip = Math.round(guest.paid * 0.3 * shift.up.tip * (guest.left / guest.patience)) + Math.min(shift.combo, 5) * 3;
   shift.coins += tip;
   guest.leaving = 'happy';
   guest.gone = 1;

@@ -67,10 +67,20 @@ export function tipOf(city, n) {
   return LEVELS[n].tip.replace(/\{(\w)\}/g, (_, key) => words[key]);
 }
 
+// values / cost 是原来的几级；满级后还能一直升（“星级”），每级的好处见 star，数值见 starValues
 export const UPGRADES = [
-  { id: 'steamers', name: '灶位', text: '多一个蒸笼/烤盘', values: [2, 3, 4], cost: [200, 500] },
-  { id: 'fire', name: '猛火灶', text: '做得更快', values: [1, 0.85, 0.72], cost: [250, 600] },
-  { id: 'tray', name: '保温台', text: '多放一份', values: [1, 2, 3], cost: [120, 300] },
-  { id: 'food', name: '好食材', text: '菜价更高', values: [1, 1.15, 1.3], cost: [300, 700] },
-  { id: 'decor', name: '靓装修', text: '客人肯多等', values: [1, 1.15, 1.3], cost: [200, 500] },
+  { id: 'steamers', name: '灶位', text: '多一个蒸笼/烤盘', star: '更不容易糊', values: [2, 3, 4], cost: [200, 500] },
+  { id: 'fire', name: '猛火灶', text: '做得更快', star: '再快一点', values: [1, 0.85, 0.72], cost: [250, 600] },
+  { id: 'tray', name: '保温台', text: '多放一份', star: '小费更多', values: [1, 2, 3], cost: [120, 300] },
+  { id: 'food', name: '好食材', text: '菜价更高', star: '菜价再涨', values: [1, 1.15, 1.3], cost: [300, 700] },
+  { id: 'decor', name: '靓装修', text: '客人肯多等', star: '再多等会', values: [1, 1.15, 1.3], cost: [200, 500] },
 ];
+
+export const MAX_OWNED = 999;
+/** 超过原来的满级几级。 */
+export const starsOf = (u, have) => Math.max(0, have - u.cost.length);
+/** 下一级要多少钱：满级后从最后一级的价钱起，每级贵两成五，凑成 50 的整数。 */
+export function costOf(u, have) {
+  if (have < u.cost.length) return u.cost[have];
+  return Math.round((u.cost.at(-1) * 1.25 ** (starsOf(u, have) + 1)) / 50) * 50;
+}

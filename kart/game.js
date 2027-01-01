@@ -1,6 +1,6 @@
 // 一场比赛的逻辑，不碰页面。每辆车用“沿赛道走了多远 s”和“偏离中线 d（右为正）”来记。
-import { HALF, EDGE, LAPS, trackOf } from './tracks.js?v=9a1fdd6188';
-import { buildTrack, sample } from './track.js?v=9a1fdd6188';
+import { HALF, EDGE, LAPS, trackOf } from './tracks.js?v=b75ce65423';
+import { buildTrack, sample } from './track.js?v=b75ce65423';
 
 export const RACERS = 6;
 export const SPEEDS = { slow: { name: '慢', max: 27 }, mid: { name: '中', max: 35 }, fast: { name: '快', max: 43 } };

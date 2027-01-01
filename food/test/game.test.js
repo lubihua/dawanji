@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createShift, start, tap, tapTray, update, progress, stars } from '../game.js';
-import { LEVELS, DISHES, UPGRADES, CITIES, tipOf } from '../levels.js';
+import { LEVELS, DISHES, UPGRADES, CITIES, tipOf, costOf } from '../levels.js';
 
 /** 一个手不算快的玩家：每 0.6 秒点一下。 */
 function play(shift, every = 0.6) {
@@ -80,4 +80,18 @@ test('同时在店里的客人不重样，也不和厨师撞脸', () => {
       }
     }
   }
+});
+
+test('满级后还能接着升：价钱越来越贵，效果越来越好，满级以内和原来一样', () => {
+  for (const u of UPGRADES) {
+    u.cost.forEach((c, i) => assert.equal(costOf(u, i), c));
+    for (let have = u.cost.length; have < 20; have++) assert.ok(costOf(u, have) > costOf(u, have - 1), `${u.name} 第 ${have} 级`);
+  }
+  const top = createShift(0, max);
+  const more = createShift(0, Object.fromEntries(UPGRADES.map((u) => [u.id, u.cost.length + 5])));
+  assert.deepEqual([top.up.fire, top.up.food, top.up.decor, top.up.burn, top.up.tip], [0.72, 1.3, 1.3, 1, 1]);
+  assert.ok(more.up.fire < top.up.fire && more.up.food > top.up.food && more.up.decor > top.up.decor && more.up.burn > 1 && more.up.tip > 1);
+  assert.equal(more.steam.length, top.steam.length);
+  assert.equal(more.tray.length, top.tray.length);
+  assert.ok(createShift(0, { fire: 999 }).up.fire > 0.3);
 });
