@@ -1,15 +1,16 @@
 // 页面部分：首页、操作、伪 3D 画面、声音。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=a816909092';
-import { blocky } from './pixel-canvas.js?v=a816909092';
-import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=a816909092';
-import { icon, sprite } from './art.js?v=a816909092';
-import { SPRITES } from './sprites.js?v=a816909092';
+import { PIXEL, ART, readArt } from './art-mode.js?v=1e7cdd392d';
+import { blocky } from './pixel-canvas.js?v=1e7cdd392d';
+import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=1e7cdd392d';
+import { icon, sprite } from './art.js?v=1e7cdd392d';
+import { SPRITES } from './sprites.js?v=1e7cdd392d';
+import { createPad } from './pad.js?v=1e7cdd392d';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a816909092`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-parkour.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -65,7 +66,7 @@ function picture(name) {
     entry.ready = true;
   };
   image.onerror = () => { art.delete(name); };
-  image.src = `art/${name}.webp?v=a816909092`;
+  image.src = `art/${name}.webp?v=1e7cdd392d`;
   return entry;
 }
 const cityArt = (city) => [...Object.keys(SPRITES).filter((n) => n.startsWith(`${THEMES[city].key}-`)), `${THEMES[city].key}-sky`, 'barrier', 'gate'];
@@ -553,6 +554,23 @@ const help = (open) => {
 $('#help-open').onclick = () => help(true);
 $('#help-pause').onclick = () => help(true);
 $('#help-close').onclick = () => help(false);
+// 手柄，以及用键盘操作菜单（游戏中的键盘按键在 KEYS）
+const PAD = { left: KEYS.ArrowLeft, right: KEYS.ArrowRight, up: jump, a: jump, down: slide, b: slide };
+createPad({
+  playing: () => Boolean(game) && !paused && !game.over && $('#help').hidden,
+  layer: () => {
+    if (!$('#help').hidden) return $('#help');
+    if (game) return paused ? $('#pause') : null;
+    return $('#result').hidden ? $('#title') : $('#result');
+  },
+  back: () => {
+    if (!$('#help').hidden) help(false);
+    else if (game) setPause(false);
+    else if (!$('#result').hidden) home();
+  },
+  pause: () => setPause(true),
+  press: (name) => { if (playing()) PAD[name]?.(game); },
+});
 // 给自动化测试看状态用
 window.dawanjiParkour = { get game() { return game; } };
 

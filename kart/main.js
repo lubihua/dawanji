@@ -1,9 +1,10 @@
-import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=a816909092';
-import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=a816909092';
-import { TRACKS, trackOf } from './tracks.js?v=a816909092';
-import { buildTrack, place } from './track.js?v=a816909092';
-import { PIXEL, ART } from './art-mode.js?v=a816909092';
-import * as sound from './sound.js?v=a816909092';
+import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=1e7cdd392d';
+import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=1e7cdd392d';
+import { createPad } from './pad.js?v=1e7cdd392d';
+import { TRACKS, trackOf } from './tracks.js?v=1e7cdd392d';
+import { buildTrack, place } from './track.js?v=1e7cdd392d';
+import { PIXEL, ART } from './art-mode.js?v=1e7cdd392d';
+import * as sound from './sound.js?v=1e7cdd392d';
 
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => {
@@ -13,7 +14,7 @@ const save = (key, value) => { try { localStorage.setItem(`dawanji-kart.${key}`,
 
 document.body.classList.toggle('pixel', PIXEL);
 const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
-const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a816909092` : `${ART}art/king.webp?v=a816909092`);
+const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d` : `${ART}art/king.webp?v=1e7cdd392d`);
 
 let chef = load('face', 1);
 if (!(chef >= 1 && chef <= 22)) chef = 1;
@@ -278,7 +279,7 @@ async function start(trackId) {
   release();
   layout();
   try {
-    createScene ||= (await import('./scene.js?v=a816909092')).createScene;
+    createScene ||= (await import('./scene.js?v=1e7cdd392d')).createScene;
     // 让“铺设中”先画出来再开始搭场景
     await new Promise((resolve) => setTimeout(resolve, 30));
     if (mine !== raceId) return;
@@ -494,16 +495,35 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     if (KEYS[e.key]) keys[KEYS[e.key]] = true;
     else if (!e.repeat) useItem();
-  } else if (e.key === 'Escape') {
-    if (mode === 'race') pause();
-    else if (mode === 'paused') { close(); mode = 'race'; }
-    else close();
   }
 });
 addEventListener('keyup', (e) => { if (KEYS[e.key]) keys[KEYS[e.key]] = false; });
 addEventListener('blur', () => { keys.left = keys.right = keys.drift = keys.nitro = false; release(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 addEventListener('resize', layout);
+
+// 手柄，以及用键盘操作菜单（游戏中的键盘按键在上面）
+const pad = createPad({
+  playing: () => mode === 'race',
+  layer: () => {
+    const sheet = sheets.find((id) => !$(id).hidden);
+    return sheet ? $(sheet) : mode === 'home' ? $('home') : null;
+  },
+  back: () => {
+    if (mode === 'paused') $('resume').click();
+    else if (mode === 'result') { if (!$('result').hidden) leave(); }
+    else if (mode === 'loading') leave();
+    else close();
+  },
+  pause,
+  press: (name) => { if (name === 'x' || name === 'y' || name === 'lb') useItem(); },
+  preferred: (layer) => {
+    if (layer === $('chefs')) return $('chef-grid').children[chef - 1];
+    if (layer !== $('home')) return null;
+    return tab === 'cup' ? [...$('cup').children].filter((c) => !c.disabled).pop() : $('tracks').firstElementChild;
+  },
+  turned: () => turned,
+});
 
 // ---------- 主循环 ----------
 
@@ -513,10 +533,12 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000 || 0);
   last = now;
   if (!scene3d || (mode !== 'race' && mode !== 'result')) return;
+  const stick = pad.held;
+  const digital = ((held.right || keys.right || stick.dx > 0) ? 1 : 0) - ((held.left || keys.left || stick.dx < 0) ? 1 : 0);
   const input = {
-    steer: ((held.right || keys.right) ? 1 : 0) - ((held.left || keys.left) ? 1 : 0),
-    drift: held.drift || keys.drift,
-    nitro: held.nitro || keys.nitro,
+    steer: digital || stick.axis,
+    drift: held.drift || keys.drift || stick.b || stick.rb || stick.lt,
+    nitro: held.nitro || keys.nitro || stick.a || stick.rt,
   };
   // 掉帧时分几小步算，手感一样
   const steps = Math.max(1, Math.ceil(dt / (1 / 60)));

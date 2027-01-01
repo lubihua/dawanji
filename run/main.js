@@ -1,10 +1,11 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=a816909092';
-import { whenFontReady } from './pixel-canvas.js?v=a816909092';
-import { createWorld, step, TILE, BUFFS } from './world.js?v=a816909092';
-import { LEVELS } from './levels.js?v=a816909092';
-import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=a816909092';
-import { drawStreet, drawMap } from './menu.js?v=a816909092';
+import { PIXEL, ART, readArt } from './art-mode.js?v=1e7cdd392d';
+import { whenFontReady } from './pixel-canvas.js?v=1e7cdd392d';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=1e7cdd392d';
+import { LEVELS } from './levels.js?v=1e7cdd392d';
+import { createPad } from './pad.js?v=1e7cdd392d';
+import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=1e7cdd392d';
+import { drawStreet, drawMap } from './menu.js?v=1e7cdd392d';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -20,7 +21,7 @@ const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a816909092`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }
@@ -685,6 +686,7 @@ function setStage(n) {
   stage = n;
   save('stage', n);
   preloadScene(LEVELS[n].theme);
+  if (LEVELS[n + 1]) preloadScene(LEVELS[n + 1].theme); // 下一关的远景趁空先下好
   $('#stage-name').textContent = `第 ${n + 1} 关 · ${LEVELS[n].name}`;
   document.querySelectorAll('#levels button').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
   // 地图分两页，每页 5 关；换页时角色直接过去，不走动画
@@ -732,6 +734,30 @@ $('#menu').onclick = () => setPause(true);
 $('#resume').onclick = () => setPause(false);
 $('#quit').onclick = () => { world = null; openMap(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && world) setPause(true); });
+// 手柄，以及用键盘操作菜单（游戏中的键盘按键在 KEYMAP）
+createPad({
+  playing: () => Boolean(world) && !paused,
+  layer: () => (world ? (paused ? $('#pause') : null) : $(`#${screen}`)),
+  back: () => {
+    if (world) setPause(false);
+    else $({ select: '#back', map: '#map-back', result: '#to-map' }[screen] || '#none')?.click();
+  },
+  pause: () => setPause(true),
+  press: (name) => { if (name === 'a' && introLeft > 0) endIntro(); },
+  preferred: (layer) => (layer === $('#select') ? $('#roster [aria-pressed="true"]') : null),
+  // 手柄的按住状态并进触屏和键盘共用的那张表
+  frame: (held) => {
+    const now = { left: held.left, right: held.right, jump: held.a || held.b || held.dy < 0, fire: held.x || held.y || held.rt };
+    let changed = false;
+    for (const [name, on] of Object.entries(now)) {
+      const id = `pad-${name}`;
+      if (on === touches.has(id)) continue;
+      if (on) touches.set(id, name); else touches.delete(id);
+      changed = true;
+    }
+    if (changed) refresh();
+  },
+});
 // 给自动化测试看状态用
 window.dawanjiRun = { get world() { return world; }, get lives() { return lives; }, get parade() { return parade.map((i) => i.getAttribute('src')); } };
 

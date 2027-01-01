@@ -92,3 +92,7 @@ header { flex: none; display: flex; align-items: center; gap: 6px; white-space: 
   #roster img { width: 34px; height: 34px; }
   #start { padding: 3px 48px; font-size: 18px; }
 }
+
+/* 键盘和手柄操作（pad.js） */
+body.nav button:focus, body.nav a:focus { outline: 4px solid #00b7ff; outline-offset: 3px; }
+#pad-note { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20; padding: 6px 18px; border-radius: 99px; background: #35303fe6; color: #fff; font-size: 14px; pointer-events: none; }

@@ -142,3 +142,8 @@ body.turned #reward { margin-top: 4px; font-size: 14px; }
 #ranking i { width: 12px; height: 12px; border-radius: 50%; }
 #ranking span { margin-left: auto; font-variant-numeric: tabular-nums; }
 @media (max-height: 500px) { #result-stars { font-size: 34px; } #ranking { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; max-width: none; } .sheet h2 { margin-bottom: 4px; font-size: 22px; } }
+
+/* 键盘和手柄操作（pad.js） */
+body.nav button:focus, body.nav a:focus { outline: 4px solid #00b7ff; outline-offset: 3px; }
+#pad-note { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20; padding: 6px 18px; border-radius: 99px; background: #35303fe6; color: #fff; font-size: 14px; pointer-events: none; }
+body.pad-on #controls { opacity: .3; }
