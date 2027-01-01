@@ -14,7 +14,7 @@
 - **城市跑酷**：三车道换道、跳、蹲，跑遍大湾区 11 座城市（[直接进入](https://lubihua.github.io/dawanji/parkour/)）
 - **跳舞机**：跟着节拍踩四个方向的箭头，也能导入自己的歌（[直接进入](https://lubihua.github.io/dawanji/dance/)）
 - **飞行棋**：1–4 人飞行棋，可以和电脑下，带中文配音（[直接进入](https://lubihua.github.io/dawanji/ludo/)）
-- **美食街**：大湾区 11 城各开一家店，做招牌点心、赚钱升级，每家 10 关（[直接进入](https://lubihua.github.io/dawanji/food/)）
+- **美食街**：挑一只大湾鸡当厨师，大湾区 11 城各开一家店，做招牌点心、赚钱升级，每家 10 关（[直接进入](https://lubihua.github.io/dawanji/food/)）
 
 ## 本地运行
 

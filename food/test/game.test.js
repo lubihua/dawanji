@@ -66,3 +66,18 @@ test('手慢一倍的玩家，前几关也能过', () => {
     for (let n = 0; n < 5; n++) assert.ok(stars(play(createShift(n, {}, id), 1.3)) >= 1, `${name}第 ${n + 1} 关`);
   }
 });
+
+test('同时在店里的客人不重样，也不和厨师撞脸', () => {
+  for (const { id } of CITIES) {
+    for (let chef = 1; chef <= 22; chef += 7) {
+      const s = createShift(9, {}, id, chef);
+      for (let n = 0; n < 40000 && !s.done; n++) {
+        update(s, 0.1);
+        const faces = s.seats.filter(Boolean).map((g) => g.face);
+        assert.equal(new Set(faces).size, faces.length);
+        assert.ok(!faces.includes(chef));
+        assert.ok(faces.every((f) => f >= 1 && f <= 22));
+      }
+    }
+  }
+});

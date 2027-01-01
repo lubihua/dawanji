@@ -1,13 +1,13 @@
 // 茶楼画面：客人、灶台、动画。画面高 900，宽 W 随屏幕变。
-import { PIXEL, ART } from './art-mode.js?v=2718c7f293';
-import { progress, stars, SEATS } from './game.js?v=2718c7f293';
-import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=2718c7f293';
+import { PIXEL, ART } from './art-mode.js?v=6c5e14a4d1';
+import { progress, stars, SEATS } from './game.js?v=6c5e14a4d1';
+import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=6c5e14a4d1';
 
 const images = new Map();
 export function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = `${ART}${path}.webp?v=2718c7f293`;
+    img.src = `${ART}${path}.webp?v=6c5e14a4d1`;
     images.set(path, img);
   }
   return images.get(path);
@@ -128,6 +128,27 @@ function guest(c, g, x, time) {
   c.globalAlpha = 1;
 }
 
+/** 厨师站在案板前，戴一顶高帽；刚端出一份时蹦一下。 */
+function cook(c, shift, x, time, hop) {
+  const img = chef(shift.chef);
+  if (!img.complete || !img.naturalWidth) return;
+  const h = 150;
+  const w = (h * img.naturalWidth) / img.naturalHeight;
+  const y = 898 - h - Math.max(Math.sin(time * 3) * 4, hop * 26);
+  c.drawImage(img, x - w / 2, y, w, h);
+  // 帽子
+  c.fillStyle = '#fff';
+  c.strokeStyle = '#35303f';
+  c.lineWidth = 5;
+  for (const [dx, dy, r] of [[-22, -10, 17], [22, -10, 17], [0, -19, 21]]) {
+    c.beginPath();
+    c.ellipse(x + dx, y + dy, r, r, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+  pill(c, x - 27, y - 12, 54, 25, '#fff', '#35303f');
+}
+
 /** 锅里的一份：容器、食物、火候圈。 */
 function food(c, shift, item, x, y, time) {
   if (!item) return;
@@ -158,6 +179,7 @@ export function paint(c, W, shift, fx, time, hint) {
   picture(c, art(shop.wall), cx, 450, 2000, 900);
   for (let i = 0; i < SEATS; i++) if (shift.seats[i]) guest(c, shift.seats[i], cx + SEAT_X[i], shift.time);
   picture(c, art('counter'), cx, 680, 2000, 440);
+  cook(c, shift, cx - 30, time, fx.hop());
 
   for (const s of spots(shift)) {
     const x = cx + s.x;
@@ -222,6 +244,8 @@ export function createFx() {
   let puffs = [];
   return {
     fly(dish, from, to) { flights.push({ dish, from, to, age: 0 }); },
+    // 有点心正在飞出去时，厨师跟着蹦
+    hop() { return flights.length ? Math.sin((flights.at(-1).age / 0.35) * Math.PI) : 0; },
     float(text, x, y, color, size = 40) { texts.push({ text, x, y, color, size, age: 0 }); },
     steam(x, y, dark) { puffs.push({ x: x + (Math.random() - 0.5) * 80, y: y - 20, vx: (Math.random() - 0.5) * 20, age: 0, dark }); },
     step(dt) {

@@ -1,10 +1,10 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=2718c7f293';
-import { whenFontReady } from './pixel-canvas.js?v=2718c7f293';
-import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=2718c7f293';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=2718c7f293';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=2718c7f293';
-import { paint, spots, seatPoint, createFx, preload } from './kitchen.js?v=2718c7f293';
+import { PIXEL, ART, readArt } from './art-mode.js?v=6c5e14a4d1';
+import { whenFontReady } from './pixel-canvas.js?v=6c5e14a4d1';
+import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=6c5e14a4d1';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=6c5e14a4d1';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=6c5e14a4d1';
+import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=6c5e14a4d1';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -34,6 +34,9 @@ const total = () => CITIES.reduce((a, c) => a + earned(c.id), 0);
 const opened = (city, n) => n === 0 || save.stars[city][n - 1] > 0;
 let city = 'gz'; // 选关页正在看哪一家
 let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
+let cook = load('chef', 1); // 选中的厨师
+if (!(cook >= 1 && cook <= FACES)) cook = 1;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=6c5e14a4d1`;
 
 if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -65,7 +68,7 @@ let fx = createFx();
 let paused = false;
 let clock = 0;
 
-const PANELS = ['levels', 'shopping', 'result', 'pause', 'help'];
+const PANELS = ['chefs', 'levels', 'shopping', 'result', 'pause', 'help'];
 function panel(name) {
   for (const id of PANELS) $(`#${id}`).hidden = id !== name;
   $('#shade').hidden = !name;
@@ -87,7 +90,7 @@ function showPage() {
     const img = shop.querySelector('img');
     if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
   });
-  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=2718c7f293`;
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=6c5e14a4d1`;
   if ($('#town').getAttribute('src') !== town) $('#town').src = town;
   $('#boss').hidden = page !== 1;
   $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';
@@ -154,10 +157,33 @@ function showShop(back) {
   panel('shopping');
 }
 
+function showChef() {
+  for (const img of [$('#boss'), $('#chef-open img')]) img.src = face(cook);
+  image(`chars/${String(cook).padStart(2, '0')}`);
+}
+
+/** 22 只里挑一只当厨师；头像打开选单时才下载。 */
+function showChefs() {
+  const grid = $('#chef-grid');
+  grid.textContent = '';
+  for (let n = 1; n <= FACES; n++) {
+    const button = element('button', 'chef');
+    const img = element('img');
+    img.src = face(n);
+    img.alt = '';
+    button.append(img);
+    button.setAttribute('aria-label', `${n} 号大湾鸡`);
+    button.setAttribute('aria-pressed', n === cook);
+    button.onclick = () => { cook = n; store('chef', n); showChef(); panel(null); };
+    grid.append(button);
+  }
+  panel('chefs');
+}
+
 // ---- 一关 ----
 function begin(n) {
   unlock();
-  shift = createShift(n, save.up, city);
+  shift = createShift(n, save.up, city, cook);
   preload(city);
   fx = createFx();
   paused = false;
@@ -273,6 +299,9 @@ function frame(now) {
 // ---- 按钮 ----
 for (const c of CITIES) $(`#${c.id}`).onclick = () => { unlock(); city = c.id; showLevels(); };
 $('#turn').onclick = () => { page = 3 - page; store('page', page); showPage(); };
+$('#chef-open').onclick = showChefs;
+$('#boss').onclick = showChefs;
+$('#chefs-close').onclick = () => panel(null);
 $('#levels-close').onclick = () => panel(null);
 $('#levels-shop').onclick = () => showShop(showLevels);
 $('#shop-close').onclick = () => after();
@@ -294,6 +323,7 @@ whenFontReady(() => {});
 
 resize();
 sound();
+showChef();
 showMap();
 if (!load('helped', false)) panel('help');
 requestAnimationFrame(frame);

@@ -1,9 +1,10 @@
 // 一关里的经营逻辑，不碰页面。
-import { DISHES, LEVELS, UPGRADES, CITIES, cityOf } from './levels.js?v=2718c7f293';
+import { DISHES, LEVELS, UPGRADES, CITIES, cityOf } from './levels.js?v=6c5e14a4d1';
 
 export const SEATS = 4;
 export const PAN_COUNT = 2;
 export const COMBO_TIME = 5;
+export const FACES = 22;
 
 export function values(owned = {}) {
   return Object.fromEntries(UPGRADES.map((u) => [u.id, u.values[Math.min(owned[u.id] || 0, u.values.length - 1)]]));
@@ -25,7 +26,7 @@ export function guestList(n, city = 'gz') {
     const size = i < 2 ? 1 : 1 + Math.floor(random() * level.most);
     const order = Array.from({ length: size }, () => dishes[Math.floor(random() * dishes.length)]);
     if (i === 0) order[0] = newest; // 第一位就点新菜
-    return { order, face: 1 + Math.floor(random() * 22), at: 0.8 + i * level.gap * shop.rush };
+    return { order, face: 1 + Math.floor(random() * FACES), at: 0.8 + i * level.gap * shop.rush };
   });
 }
 
@@ -35,11 +36,19 @@ export function goals(n, city = 'gz') {
   return [0.75, 1.18, 1.5].map((k) => Math.round((sales * k) / 5) * 5);
 }
 
-export function createShift(n, owned = {}, city = 'gz') {
+/** 店里同时出现的客人不重样，也不和厨师撞脸：撞了就顺着往后换一只。 */
+function freeFace(shift, face) {
+  const used = new Set([shift.chef, ...shift.seats.map((g) => g?.face)]);
+  while (used.has(face)) face = (face % FACES) + 1;
+  return face;
+}
+
+export function createShift(n, owned = {}, city = 'gz', chef = 1) {
   const up = values(owned);
   return {
     city: cityOf(city).id,
     level: n,
+    chef,
     up,
     time: 0,
     coins: 0,
@@ -175,7 +184,7 @@ export function update(shift, dt) {
   if (free >= 0 && shift.queue.length && shift.time >= shift.queue[0].at) {
     const next = shift.queue.shift();
     const patience = LEVELS[shift.level].patience * cityOf(shift.city).rush * shift.up.decor;
-    shift.seats[free] = { need: [...next.order], face: next.face, patience, left: patience, paid: 0, leaving: null, gone: 0, age: shift.time };
+    shift.seats[free] = { need: [...next.order], face: freeFace(shift, next.face), patience, left: patience, paid: 0, leaving: null, gone: 0, age: shift.time };
     events.push({ type: 'arrive', seat: free });
   }
   if (!shift.queue.length && shift.seats.every((s) => !s)) {

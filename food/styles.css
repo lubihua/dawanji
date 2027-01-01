@@ -29,10 +29,16 @@ button:disabled { opacity: .5; cursor: default; }
 #jm { left: calc(50% - 162px); top: 298px; }
 #zq { left: calc(50% + 278px); top: 298px; }
 #turn { position: absolute; left: 24px; bottom: 30px; z-index: 2; background: #ffc22e; }
+#chef-open { position: absolute; left: 24px; bottom: 128px; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px 18px 4px 8px; font-size: 26px; }
+#chef-open img { width: 58px; height: 66px; object-fit: contain; }
+#chef-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; }
+.chef { padding: 6px; }
+.chef img { display: block; width: 100%; height: 130px; object-fit: contain; }
+.chef[aria-pressed="true"] { background: #ffc22e; }
 .sign { position: absolute; left: 50%; top: 476px; transform: translateX(-50%); display: block; padding: 8px 26px; border: 5px solid #35303f; border-radius: 22px; background: #ffc22e; white-space: nowrap; line-height: 1.2; box-shadow: 0 7px 0 #35303f; }
 .sign b { display: block; font-size: 44px; }
 .sign small { font-size: 34px; }
-.mascot { position: absolute; left: calc(50% - 70px); top: 625px; width: 140px; height: 180px; object-fit: contain; pointer-events: none; animation: bob 1.6s ease-in-out infinite; }
+.mascot { position: absolute; left: calc(50% - 70px); top: 625px; width: 140px; height: 180px; object-fit: contain; animation: bob 1.6s ease-in-out infinite; pointer-events: auto; cursor: pointer; }
 @keyframes bob { 50% { transform: translateY(-14px); } }
 header { position: absolute; left: 0; right: 0; top: 18px; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 0 20px; }
 header h1 { margin-right: auto; font-size: 44px; color: #fff; -webkit-text-stroke: 12px #35303f; paint-order: stroke fill; white-space: nowrap; }
