@@ -113,6 +113,9 @@ h1 img {
 .card.teal { background: #14a89a; box-shadow: 0 6px 0 #0c746a; }
 .card.plum { background: #c455ad; box-shadow: 0 6px 0 #8f357d; }
 .card.brown { background: #b9773a; box-shadow: 0 6px 0 #855222; }
+.card.gold { background: #d6951a; box-shadow: 0 6px 0 #99670a; }
+/* 第十个玩法单独占一行，九宫格不至于剩一个孤零零的 */
+.card.wide { flex-basis: 100%; flex-direction: row; gap: 12px; }
 .card img { width: 54px; height: 54px; }
 .card strong { display: block; white-space: nowrap; font-size: 21px; letter-spacing: 1px; text-shadow: 0 2px 0 #0003; }
 .card small { display: block; font-size: 12px; line-height: 1.35; }
@@ -339,12 +342,13 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 @media (max-height: 500px) {
   #home { gap: 8px; }
   h1 { width: min(100%, 64vh); width: min(100%, 64dvh); }
-  /* 九个玩法并排，不用往下滚：头像在上、名字在下 */
+  /* 十个玩法并排，不用往下滚：头像在上、名字在下 */
   .modes { width: min(100%, 760px); flex-wrap: nowrap; gap: 6px; }
   .card { flex: 1 1 0; min-width: 0; padding: 2px 2px 4px; }
   .card img { width: 34px; height: 34px; }
   .card strong { font-size: 13px; letter-spacing: 0; }
   .card small { display: none; }
+  .card.wide { flex: 1 1 0; flex-direction: column; gap: 0; }
   header { position: absolute; left: 0; right: 0; justify-content: flex-start; gap: 10px; }
   header h2 { font-size: 18px; }
   header .sound { display: none; }
@@ -357,6 +361,9 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   #home { gap: 12px; }
   h1 { width: min(100%, 560px, 60vh); width: min(100%, 560px, 60dvh); }
   .card small { display: none; }
+  /* 十张卡排成两排，一屏放得下 */
+  .modes { width: min(100%, 860px); }
+  .card, .card.wide { flex: 0 0 calc((100% - 56px) / 5); flex-direction: column; gap: 0; }
 }
 
 /* 竖屏手机：九宫格，简介省掉 */
@@ -388,7 +395,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   .card strong { font-size: 14px; }
 }
 
-/* 窄的横屏手机：九张卡并排，名字和边框再小一号 */
+/* 窄的横屏手机：十张卡并排，名字和边框再小一号 */
 @media (max-height: 500px) and (max-width: 720px) {
   .modes { gap: 4px; }
   .card { border-width: 2px; border-radius: 12px; padding-left: 0; padding-right: 0; }

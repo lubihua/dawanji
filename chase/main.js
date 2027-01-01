@@ -1,15 +1,15 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=6c5e14a4d1';
-import { whenFontReady } from './pixel-canvas.js?v=6c5e14a4d1';
-import { createGame, tick, push, flap, roar, stars, reach, needed, LEVELS, W, H, RAGE_FULL } from './game.js?v=6c5e14a4d1';
-import { icon, eagle as drawEagle, sprite } from './art.js?v=6c5e14a4d1';
-import { scenery, placeName } from './scenery.js?v=6c5e14a4d1';
+import { PIXEL, ART, readArt } from './art-mode.js?v=c6e8fba8ad';
+import { whenFontReady } from './pixel-canvas.js?v=c6e8fba8ad';
+import { createGame, tick, push, flap, roar, stars, reach, needed, LEVELS, W, H, RAGE_FULL } from './game.js?v=c6e8fba8ad';
+import { icon, eagle as drawEagle, sprite } from './art.js?v=c6e8fba8ad';
+import { scenery, placeName } from './scenery.js?v=c6e8fba8ad';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=6c5e14a4d1`;
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=c6e8fba8ad`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-chase.${name}`)) ?? fallback; } catch { return fallback; }
 };

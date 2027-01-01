@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>期待无双塔防：大湾鸡战姜丝</title>
+  <link rel="icon" href="chars/01.webp?v=c6e8fba8ad">
+  <link rel="stylesheet" href="styles.css?v=c6e8fba8ad">
+  <link rel="stylesheet" href="pixel/theme.css?v=c6e8fba8ad">
+</head>
+<body>
+  <div id="stage">
+    <section id="home">
+      <header>
+        <a id="arcade" href="../">‹ 嘉年华首页</a>
+        <h1>期待无双塔防 · 大湾鸡战姜丝</h1>
+        <button id="sound"></button>
+        <button id="help-open">玩法</button>
+      </header>
+      <div id="level-grid"></div>
+      <footer>
+        <button id="chief-open"><img alt="">换主帅</button>
+        <div id="parade" aria-hidden="true"></div>
+        <span class="chip" id="total"></span>
+      </footer>
+    </section>
+
+    <section id="battle" hidden>
+      <canvas id="canvas" aria-label="战场"></canvas>
+      <div id="hud">
+        <button id="menu">暂停</button>
+        <button id="speed"></button>
+        <span class="chip" id="lives"></span>
+        <span class="chip" id="coins"></span>
+        <span class="chip" id="wave"></span>
+        <button id="ult"><i></i><b>无双</b></button>
+        <button id="call" class="primary"></button>
+      </div>
+      <div id="skills">
+        <button class="skill" data-skill="rain"><img src="art/s-tart.webp?v=c6e8fba8ad" alt=""><i></i><b>蛋挞雨</b></button>
+        <button class="skill" data-skill="frost"><img src="art/s-tea.webp?v=c6e8fba8ad" alt=""><i></i><b>冰封</b></button>
+        <button class="skill" data-skill="frenzy"><img src="art/s-bun.webp?v=c6e8fba8ad" alt=""><i></i><b>打鸡血</b></button>
+      </div>
+      <div id="picker" hidden></div>
+      <p id="tip" hidden></p>
+    </section>
+
+    <div id="shade" hidden></div>
+
+    <div class="sheet" id="chiefs" role="dialog" aria-label="选主帅" hidden>
+      <h2>选一只当主帅</h2>
+      <div id="chief-grid"></div>
+      <div class="row"><button id="chiefs-close">返回</button></div>
+    </div>
+
+    <div class="sheet" id="result" role="dialog" aria-label="结算" hidden>
+      <h2 id="result-title"></h2>
+      <p id="result-stars"></p>
+      <p id="result-text"></p>
+      <div class="row">
+        <button id="to-home">回选关</button>
+        <button id="again">再来一次</button>
+        <button id="next" class="primary">下一关</button>
+      </div>
+    </div>
+
+    <div class="sheet" id="pause" role="dialog" aria-label="暂停" hidden>
+      <h2>暂停</h2>
+      <div class="row">
+        <button id="resume" class="primary">继续</button>
+        <button id="retry">重来</button>
+        <button id="quit">不打了</button>
+      </div>
+    </div>
+
+    <div class="sheet" id="help" role="dialog" aria-label="玩法说明" hidden>
+      <h2>玩法说明</h2>
+      <ul>
+        <li><b>1</b><span>姜丝沿着路往茶楼冲。点路边的圆台放大湾鸡，挡住它们。</span></li>
+        <li><b>2</b><span>蛋挞炮手打得快；凉茶师能减速；菠萝包砸一片；竹签神射射得远、破硬壳。</span></li>
+        <li><b>3</b><span>打倒姜丝赚金币，点放好的鸡可以升级或卖掉。</span></li>
+        <li><b>4</b><span>左上角三个技能：蛋挞雨（点一下落点）、凉茶冰封、打鸡血，用完要等一会儿。</span></li>
+        <li><b>5</b><span>能量满了点“无双”。升到 3 星解锁绝招；红包飘过记得点。</span></li>
+      </ul>
+      <button id="help-close" class="primary">知道了</button>
+    </div>
+  </div>
+  <script type="module" src="main.js?v=c6e8fba8ad"></script>
+</body>
+</html>

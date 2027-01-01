@@ -1,5 +1,5 @@
 // 一关里的经营逻辑，不碰页面。
-import { DISHES, LEVELS, UPGRADES, CITIES, cityOf } from './levels.js?v=6c5e14a4d1';
+import { DISHES, LEVELS, UPGRADES, CITIES, cityOf } from './levels.js?v=c6e8fba8ad';
 
 export const SEATS = 4;
 export const PAN_COUNT = 2;

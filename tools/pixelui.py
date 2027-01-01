@@ -12,7 +12,7 @@ import numpy as np
 from fontTools import subset
 from PIL import Image
 
-PROJECTS = ["dawanji", "dawanji-run", "dawanji-snake", "dawanji-chase", "dawanji-parkour", "dawanji-dance", "dawanji-ludo", "dawanji-food"]
+PROJECTS = ["dawanji", "dawanji-run", "dawanji-snake", "dawanji-chase", "dawanji-parkour", "dawanji-dance", "dawanji-ludo", "dawanji-food", "dawanji-td"]
 # 图集和背景按 4×4 合成一格；道具图标缩到 32 格
 BLOCK = 4
 ICONS = {"burger", "fries", "cola", "potato", "snail"}
@@ -66,7 +66,7 @@ def main():
         out.mkdir(exist_ok=True)
         subset.save_font(font, out / "font.woff2", options)
         shutil.copy(tools / "font" / "OFL.txt", out / "font-OFL.txt")
-        extra = HOME if project == "dawanji" else TREES if project not in ("dawanji-run", "dawanji-food") else ""
+        extra = HOME if project == "dawanji" else TREES if project not in ("dawanji-run", "dawanji-food", "dawanji-td") else ""
         (out / "theme.css").write_text(theme + extra, encoding="utf-8")
         source = root / project / "img"
         if not source.is_dir():
