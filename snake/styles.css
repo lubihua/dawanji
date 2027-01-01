@@ -81,3 +81,11 @@ header { position: relative; flex: none; display: flex; align-items: center; gap
   #family img { width: 30px; height: 30px; }
   #result { gap: 8px; }
 }
+
+/* 角色名字（names.js） */
+#roster button { height: auto; padding: 3px 0 1px; }
+#roster img { position: static; display: block; margin: 0 auto; }
+#roster button small { display: block; margin-top: 2px; font-size: 11px; line-height: 14px; white-space: nowrap; }
+#roster { padding-top: 3px; padding-bottom: 3px; }
+#roster button { padding: 1px 0; }
+#roster img { height: 44px; object-fit: contain; }

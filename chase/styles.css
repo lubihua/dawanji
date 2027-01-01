@@ -93,3 +93,8 @@ footer { flex: none; display: flex; justify-content: center; gap: 10px; }
   #stars { font-size: 24px; }
   #family img { width: 30px; height: 30px; }
 }
+
+/* 角色名字（names.js） */
+#roster button { height: auto; padding: 3px 0 1px; }
+#roster img { position: static; display: block; margin: 0 auto; }
+#roster button small { display: block; margin-top: 2px; font-size: 11px; line-height: 14px; white-space: nowrap; }

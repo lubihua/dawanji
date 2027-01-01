@@ -1,16 +1,17 @@
 // 页面部分：首页、操作、伪 3D 画面、声音。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=1e7cdd392d';
-import { blocky } from './pixel-canvas.js?v=1e7cdd392d';
-import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=1e7cdd392d';
-import { icon, sprite } from './art.js?v=1e7cdd392d';
-import { SPRITES } from './sprites.js?v=1e7cdd392d';
-import { createPad } from './pad.js?v=1e7cdd392d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=c582b3c3e9';
+import { blocky } from './pixel-canvas.js?v=c582b3c3e9';
+import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=c582b3c3e9';
+import { icon, sprite } from './art.js?v=c582b3c3e9';
+import { SPRITES } from './sprites.js?v=c582b3c3e9';
+import { createPad } from './pad.js?v=c582b3c3e9';
+import { nameOf } from './names.js?v=c582b3c3e9';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=c582b3c3e9`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-parkour.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -66,7 +67,7 @@ function picture(name) {
     entry.ready = true;
   };
   image.onerror = () => { art.delete(name); };
-  image.src = `art/${name}.webp?v=1e7cdd392d`;
+  image.src = `art/${name}.webp?v=c582b3c3e9`;
   return entry;
 }
 const cityArt = (city) => [...Object.keys(SPRITES).filter((n) => n.startsWith(`${THEMES[city].key}-`)), `${THEMES[city].key}-sky`, 'barrier', 'gate'];
@@ -457,7 +458,7 @@ function finish() {
   all[level] = Math.max(all[level] || 0, got);
   save('stars', all);
   const win = game.over === 'win';
-  $('#result-title').textContent = !win ? '撞晕啦' : LEVELS.every((_, i) => all[i + 1] > 0) ? '大湾区跑完啦！' : `${game.cfg.city}过关！`;
+  $('#result-title').textContent = !win ? `${nameOf(runner)}撞晕啦` : LEVELS.every((_, i) => all[i + 1] > 0) ? '大湾区跑完啦！' : `${nameOf(runner)}跑通${game.cfg.city}！`;
   $('#stars').textContent = '★'.repeat(got) + '☆'.repeat(3 - got);
   const meters = Math.min(game.cfg.length, Math.floor(game.d));
   $('#result-text').textContent = `跑了 ${meters}/${game.cfg.length} 米 · 撞了 ${game.hits} 次\n蛋挞 ${game.eaten}（拿星要 ${needed(game)}）· ${game.score} 分`;
@@ -524,8 +525,10 @@ $('#roster').append(...runners.map((_, i) => {
   const img = document.createElement('img');
   img.src = src(i + 1);
   img.alt = '';
-  button.append(img);
-  button.setAttribute('aria-label', `${i + 1} 号跑手`);
+  const label = document.createElement('small');
+  label.textContent = nameOf(i + 1);
+  button.append(img, label);
+  button.setAttribute('aria-label', nameOf(i + 1));
   button.onclick = () => { runner = i + 1; save('runner', runner); choose(); };
   return button;
 }));

@@ -1,15 +1,16 @@
 // 页面部分：选座位、掷骰子、画棋盘和动画。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=1e7cdd392d';
-import { whenFontReady } from './pixel-canvas.js?v=1e7cdd392d';
-import { createGame, roll, move, pass, movable, choose, HANGAR, DONE } from './game.js?v=1e7cdd392d';
-import { SIZE, CELLS, colorOfCell, home, readySpot, hangarSpot, corner, spot } from './board.js?v=1e7cdd392d';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=1e7cdd392d';
-import * as fx from './effects.js?v=1e7cdd392d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=c582b3c3e9';
+import { whenFontReady } from './pixel-canvas.js?v=c582b3c3e9';
+import { createGame, roll, move, pass, movable, choose, HANGAR, DONE } from './game.js?v=c582b3c3e9';
+import { SIZE, CELLS, colorOfCell, home, readySpot, hangarSpot, corner, spot } from './board.js?v=c582b3c3e9';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=c582b3c3e9';
+import * as fx from './effects.js?v=c582b3c3e9';
+import { nameOf } from './names.js?v=c582b3c3e9';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d`;
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=c582b3c3e9`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-ludo.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -56,6 +57,9 @@ function seatRows() {
     face.onclick = () => { unlock(); pick(p); };
     const name = document.createElement('b');
     name.textContent = NAMES[p];
+    const who = document.createElement('small');
+    who.textContent = nameOf(faces[p]);
+    name.append(who);
     const choice = document.createElement('span');
     choice.className = 'choice';
     for (const [key, label] of Object.entries(KINDS)) {
@@ -82,9 +86,12 @@ function pick(p) {
   for (let n = 1; n <= 22; n++) {
     const button = document.createElement('button');
     const img = document.createElement('img');
-    img.alt = `大湾鸡 ${n}`;
+    img.alt = '';
     img.src = src(n);
-    button.append(img);
+    const label = document.createElement('small');
+    label.textContent = nameOf(n);
+    button.append(img, label);
+    button.setAttribute('aria-label', nameOf(n));
     const owner = faces.indexOf(n);
     if (owner >= 0 && owner !== p) {
       button.disabled = true;
@@ -182,7 +189,7 @@ function turn(id) {
   const p = game.turn;
   $('#game').className = `p${p}`;
   $('#who-face').src = src(faces[p]);
-  $('#who-name').textContent = `${NAMES[p]}${game.seats[p] === 'cpu' ? '（电脑）' : ''}`;
+  $('#who-name').textContent = `${NAMES[p]} · ${nameOf(faces[p])}${game.seats[p] === 'cpu' ? '（电脑）' : ''}`;
   const cpu = game.seats[p] === 'cpu';
   $('#die').disabled = cpu;
   // 掷过了还没走（中途退出再继续）
@@ -332,7 +339,7 @@ function won(p) {
   persist();
   confetti();
   $('#win-face').src = src(faces[p]);
-  $('#win-title').textContent = `${NAMES[p]}赢了！`;
+  $('#win-title').textContent = `${NAMES[p]} · ${nameOf(faces[p])}赢了！`;
   $('#win').hidden = false;
 }
 

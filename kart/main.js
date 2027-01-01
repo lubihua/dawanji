@@ -1,10 +1,11 @@
-import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=1e7cdd392d';
-import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=1e7cdd392d';
-import { createPad } from './pad.js?v=1e7cdd392d';
-import { TRACKS, trackOf } from './tracks.js?v=1e7cdd392d';
-import { buildTrack, place } from './track.js?v=1e7cdd392d';
-import { PIXEL, ART } from './art-mode.js?v=1e7cdd392d';
-import * as sound from './sound.js?v=1e7cdd392d';
+import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=c582b3c3e9';
+import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=c582b3c3e9';
+import { createPad } from './pad.js?v=c582b3c3e9';
+import { nameOf } from './names.js?v=c582b3c3e9';
+import { TRACKS, trackOf } from './tracks.js?v=c582b3c3e9';
+import { buildTrack, place } from './track.js?v=c582b3c3e9';
+import { PIXEL, ART } from './art-mode.js?v=c582b3c3e9';
+import * as sound from './sound.js?v=c582b3c3e9';
 
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => {
@@ -14,7 +15,7 @@ const save = (key, value) => { try { localStorage.setItem(`dawanji-kart.${key}`,
 
 document.body.classList.toggle('pixel', PIXEL);
 const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
-const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d` : `${ART}art/king.webp?v=1e7cdd392d`);
+const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=c582b3c3e9` : `${ART}art/king.webp?v=c582b3c3e9`);
 
 let chef = load('face', 1);
 if (!(chef >= 1 && chef <= 22)) chef = 1;
@@ -82,6 +83,7 @@ function trackCard(t, onClick) {
 
 function refreshHome() {
   $('chef-open').querySelector('img').src = face(chef);
+  $('chef-open').querySelector('span').firstChild.textContent = `车手 ${nameOf(chef)}`;
   $('sound').textContent = sound.muted ? '声音：关' : '声音：开';
   for (const b of $('speed').children) b.setAttribute('aria-pressed', String(b.dataset.speed === speed));
   for (const card of $('tracks').children) {
@@ -154,9 +156,12 @@ for (let n = 1; n <= 22; n++) {
   const b = document.createElement('button');
   const img = document.createElement('img');
   img.loading = 'lazy';
-  img.alt = `大湾鸡 ${n}`;
+  img.alt = '';
   img.dataset.src = face(n);
-  b.append(img);
+  const label = document.createElement('small');
+  label.textContent = nameOf(n);
+  b.append(img, label);
+  b.setAttribute('aria-label', nameOf(n));
   b.addEventListener('click', () => { chef = n; save('face', n); close(); refreshHome(); });
   $('chef-grid').append(b);
 }
@@ -279,7 +284,7 @@ async function start(trackId) {
   release();
   layout();
   try {
-    createScene ||= (await import('./scene.js?v=1e7cdd392d')).createScene;
+    createScene ||= (await import('./scene.js?v=c582b3c3e9')).createScene;
     // 让“铺设中”先画出来再开始搭场景
     await new Promise((resolve) => setTimeout(resolve, 30));
     if (mine !== raceId) return;
@@ -429,9 +434,10 @@ function finish() {
     standings(done).forEach((k, i) => {
       const li = document.createElement('li');
       if (!k.i) li.className = 'me';
-      li.innerHTML = `<b>${i + 1}</b><i></i><img alt="" src="${face(k.face)}">${k.i ? '' : '我'}<span>${k.finished ? clockText(k.finished) : '还在跑'}</span>`;
+      li.innerHTML = `<b>${i + 1}</b><i></i><img alt="" src="${face(k.face)}"><em></em><span>${k.finished ? clockText(k.finished) : '还在跑'}</span>`;
       // 页面的安全策略不许写 style 属性，用脚本设
       li.querySelector('i').style.background = COLORS[k.i];
+      li.querySelector('em').textContent = `${k.face ? nameOf(k.face) : '姜丝大王'}${k.i ? '' : '（我）'}`;
       $('ranking').append(li);
     });
     open('result');

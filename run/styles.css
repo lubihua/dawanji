@@ -137,3 +137,9 @@ header h2 { font-size: 24px; line-height: 40px; }
 body.nav button:focus, body.nav a:focus { outline: 4px solid #00b7ff; outline-offset: 3px; }
 #pad-note { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20; padding: 6px 18px; border-radius: 99px; background: #35303fe6; color: #fff; font-size: 14px; pointer-events: none; }
 body.pad-on #controls { opacity: .3; }
+
+/* 角色名字（names.js） */
+#roster button { height: auto; padding: 3px 0 1px; }
+#roster img { position: static; display: block; margin: 0 auto; }
+#roster button small { display: block; margin-top: 2px; font-size: 11px; line-height: 14px; white-space: nowrap; }
+#current-name { font-size: 20px; padding: 2px 14px; border-radius: 99px; background: #35303f; color: #fff; white-space: nowrap; }

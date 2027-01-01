@@ -1,10 +1,11 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=1e7cdd392d';
-import { whenFontReady } from './pixel-canvas.js?v=1e7cdd392d';
-import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=1e7cdd392d';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=1e7cdd392d';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=1e7cdd392d';
-import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=1e7cdd392d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=c582b3c3e9';
+import { whenFontReady } from './pixel-canvas.js?v=c582b3c3e9';
+import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=c582b3c3e9';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=c582b3c3e9';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=c582b3c3e9';
+import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=c582b3c3e9';
+import { nameOf } from './names.js?v=c582b3c3e9';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -36,7 +37,7 @@ let city = 'gz'; // 选关页正在看哪一家
 let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
 let cook = load('chef', 1); // 选中的厨师
 if (!(cook >= 1 && cook <= FACES)) cook = 1;
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=c582b3c3e9`;
 
 if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -90,7 +91,7 @@ function showPage() {
     const img = shop.querySelector('img');
     if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
   });
-  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=1e7cdd392d`;
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=c582b3c3e9`;
   if ($('#town').getAttribute('src') !== town) $('#town').src = town;
   $('#boss').hidden = page !== 1;
   $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';
@@ -158,6 +159,7 @@ function showShop(back) {
 }
 
 function showChef() {
+  $('#chef-open').lastChild.textContent = `换厨师 · ${nameOf(cook)}`;
   for (const img of [$('#boss'), $('#chef-open img')]) img.src = face(cook);
   image(`chars/${String(cook).padStart(2, '0')}`);
 }
@@ -171,8 +173,8 @@ function showChefs() {
     const img = element('img');
     img.src = face(n);
     img.alt = '';
-    button.append(img);
-    button.setAttribute('aria-label', `${n} 号大湾鸡`);
+    button.append(img, element('small', '', nameOf(n)));
+    button.setAttribute('aria-label', nameOf(n));
     button.setAttribute('aria-pressed', n === cook);
     button.onclick = () => { cook = n; store('chef', n); showChef(); panel(null); };
     grid.append(button);

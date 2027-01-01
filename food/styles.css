@@ -71,3 +71,6 @@ header button { font-size: 26px; padding: 8px 22px; }
 #toast { position: absolute; left: 50%; top: 100px; transform: translateX(-50%); padding: 14px 34px; border-radius: 99px; background: #35303fee; color: #fff; font-size: 32px; white-space: nowrap; pointer-events: none; }
 /* 像素版给按钮加的黑框，地图上的店铺不要 */
 body.pixel .shop, body.pixel .shop:active:not(:disabled) { border: 0; box-shadow: none; background: none; }
+
+/* 角色名字（names.js） */
+.chef small { display: block; font-size: 22px; white-space: nowrap; }

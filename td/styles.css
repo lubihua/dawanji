@@ -72,3 +72,7 @@ body.pixel .level { background-repeat: no-repeat; }
 #parade img { width: 96px; height: 120px; object-fit: contain; animation: hop .52s ease-in-out infinite alternate; }
 #parade img.gap { margin-left: 70px; }
 @keyframes hop { to { transform: translateY(-18px); } }
+
+/* 角色名字（names.js） */
+.pick small { display: block; font-size: 22px; white-space: nowrap; }
+#picker .who { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin: 0 0 6px; padding: 2px 18px; border-radius: 99px; background: #35303f; color: #fff; font-size: 24px; white-space: nowrap; }

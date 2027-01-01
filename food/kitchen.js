@@ -1,13 +1,14 @@
 // 茶楼画面：客人、灶台、动画。画面高 900，宽 W 随屏幕变。
-import { PIXEL, ART } from './art-mode.js?v=1e7cdd392d';
-import { progress, stars, SEATS } from './game.js?v=1e7cdd392d';
-import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=1e7cdd392d';
+import { PIXEL, ART } from './art-mode.js?v=c582b3c3e9';
+import { progress, stars, SEATS } from './game.js?v=c582b3c3e9';
+import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=c582b3c3e9';
+import { nameOf } from './names.js?v=c582b3c3e9';
 
 const images = new Map();
 export function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = `${ART}${path}.webp?v=1e7cdd392d`;
+    img.src = `${ART}${path}.webp?v=c582b3c3e9`;
     images.set(path, img);
   }
   return images.get(path);
@@ -125,6 +126,7 @@ function guest(c, g, x, time) {
     pill(c, x - w / 2 + 20, y + 98, w - 40, 14, '#e6e0ea');
     pill(c, x - w / 2 + 20, y + 98, Math.max(14, (w - 40) * k), 14, k > 0.5 ? '#2eb85c' : k > 0.25 ? '#ffa51f' : '#f0465a');
   }
+  if (!g.leaving) write(c, nameOf(g.face), x, 104, 32, '#fff', '#35303f');
   c.globalAlpha = 1;
 }
 

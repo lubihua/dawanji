@@ -142,3 +142,8 @@ body.pixel #pads { gap: 10px; }
   #arcade::before { content: "‹ 首页"; font-size: 12px; }
   #title > h1 { margin-top: auto; }
 }
+
+/* 角色名字（names.js） */
+#roster button { height: auto; padding: 3px 0 1px; }
+#roster img { position: static; display: block; margin: 0 auto; }
+#roster button small { display: block; margin-top: 2px; font-size: 11px; line-height: 14px; white-space: nowrap; }

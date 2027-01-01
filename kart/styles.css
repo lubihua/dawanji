@@ -147,3 +147,7 @@ body.turned #reward { margin-top: 4px; font-size: 14px; }
 body.nav button:focus, body.nav a:focus { outline: 4px solid #00b7ff; outline-offset: 3px; }
 #pad-note { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20; padding: 6px 18px; border-radius: 99px; background: #35303fe6; color: #fff; font-size: 14px; pointer-events: none; }
 body.pad-on #controls { opacity: .3; }
+
+/* 角色名字（names.js） */
+#chef-grid small { display: block; font-size: 12px; white-space: nowrap; }
+#ranking em { font-style: normal; white-space: nowrap; }

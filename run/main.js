@@ -1,11 +1,12 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=1e7cdd392d';
-import { whenFontReady } from './pixel-canvas.js?v=1e7cdd392d';
-import { createWorld, step, TILE, BUFFS } from './world.js?v=1e7cdd392d';
-import { LEVELS } from './levels.js?v=1e7cdd392d';
-import { createPad } from './pad.js?v=1e7cdd392d';
-import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=1e7cdd392d';
-import { drawStreet, drawMap } from './menu.js?v=1e7cdd392d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=c582b3c3e9';
+import { whenFontReady } from './pixel-canvas.js?v=c582b3c3e9';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=c582b3c3e9';
+import { LEVELS } from './levels.js?v=c582b3c3e9';
+import { createPad } from './pad.js?v=c582b3c3e9';
+import { nameOf } from './names.js?v=c582b3c3e9';
+import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=c582b3c3e9';
+import { drawStreet, drawMap } from './menu.js?v=c582b3c3e9';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -21,7 +22,7 @@ const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e7cdd392d`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=c582b3c3e9`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }
@@ -548,7 +549,7 @@ function finish(won) {
   if (record) save(`best.${stage}`, seconds);
   if (won) save(`clear.${stage}`, true);
   const more = won && stage < LEVELS.length - 1;
-  $('#result-title').textContent = won ? (more ? '过关啦！' : '全部通关！') : '游戏结束';
+  $('#result-title').textContent = won ? `${nameOf(character)}${more ? '过关啦！' : '全部通关！'}` : '游戏结束';
   $('#result-text').textContent = won ? `第 ${stage + 1} 关用时 ${seconds} 秒${record ? '，新纪录！' : ''}\n蛋挞 ${tarts} 个 · 剩 ${lives} 条命` : `蛋挞 ${tarts} 个\n再试一次吧`;
   $('#next').hidden = !more;
   $('#again').classList.toggle('primary', !more);
@@ -666,6 +667,7 @@ function choose(n) {
   character = n;
   save('character', n);
   hero.src = src(n);
+  $('#current-name').textContent = nameOf(n);
   document.querySelectorAll('.current').forEach((img) => { img.src = src(n); });
   document.querySelectorAll('#roster button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === n));
 }
@@ -675,8 +677,10 @@ $('#roster').append(...Array.from({ length: COUNT }, (_, i) => {
   const img = document.createElement('img');
   img.src = src(i + 1);
   img.alt = '';
-  button.append(img);
-  button.setAttribute('aria-label', `${i + 1} 号角色`);
+  const label = document.createElement('small');
+  label.textContent = nameOf(i + 1);
+  button.append(img, label);
+  button.setAttribute('aria-label', nameOf(i + 1));
   button.onclick = () => choose(i + 1);
   return button;
 }));
