@@ -1,13 +1,13 @@
 // 3D 画面：赛道、风景、卡丁车和特效。只读比赛状态，不改规则。
-import * as T from './three.js?v=504527c45f';
-import { HALF, EDGE, trackOf } from './tracks.js?v=504527c45f';
-import { sample, place } from './track.js?v=504527c45f';
-import { PIXEL, ART } from './art-mode.js?v=504527c45f';
-import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=504527c45f';
-import { createBackdrop } from './backdrop.js?v=504527c45f';
-import { buildScenery, COLORS } from './scenery.js?v=504527c45f';
+import * as T from './three.js?v=1e4d837acf';
+import { HALF, EDGE, trackOf } from './tracks.js?v=1e4d837acf';
+import { sample, place } from './track.js?v=1e4d837acf';
+import { PIXEL, ART } from './art-mode.js?v=1e4d837acf';
+import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=1e4d837acf';
+import { createBackdrop } from './backdrop.js?v=1e4d837acf';
+import { buildScenery, COLORS } from './scenery.js?v=1e4d837acf';
 
-export const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=504527c45f`;
+export const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e4d837acf`;
 
 // ---------- 车和道具 ----------
 

@@ -1,10 +1,10 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=504527c45f';
-import { whenFontReady } from './pixel-canvas.js?v=504527c45f';
-import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=504527c45f';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=504527c45f';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=504527c45f';
-import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=504527c45f';
+import { PIXEL, ART, readArt } from './art-mode.js?v=1e4d837acf';
+import { whenFontReady } from './pixel-canvas.js?v=1e4d837acf';
+import { createShift, start, tap, tapTray, update, progress, stars, FACES } from './game.js?v=1e4d837acf';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=1e4d837acf';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=1e4d837acf';
+import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=1e4d837acf';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -36,7 +36,7 @@ let city = 'gz'; // 选关页正在看哪一家
 let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
 let cook = load('chef', 1); // 选中的厨师
 if (!(cook >= 1 && cook <= FACES)) cook = 1;
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=504527c45f`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e4d837acf`;
 
 if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -90,7 +90,7 @@ function showPage() {
     const img = shop.querySelector('img');
     if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
   });
-  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=504527c45f`;
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=1e4d837acf`;
   if ($('#town').getAttribute('src') !== town) $('#town').src = town;
   $('#boss').hidden = page !== 1;
   $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';

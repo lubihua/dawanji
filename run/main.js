@@ -1,10 +1,10 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=504527c45f';
-import { whenFontReady } from './pixel-canvas.js?v=504527c45f';
-import { createWorld, step, TILE, BUFFS } from './world.js?v=504527c45f';
-import { LEVELS } from './levels.js?v=504527c45f';
-import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=504527c45f';
-import { drawStreet, drawMap } from './menu.js?v=504527c45f';
+import { PIXEL, ART, readArt } from './art-mode.js?v=1e4d837acf';
+import { whenFontReady } from './pixel-canvas.js?v=1e4d837acf';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=1e4d837acf';
+import { LEVELS } from './levels.js?v=1e4d837acf';
+import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=1e4d837acf';
+import { drawStreet, drawMap } from './menu.js?v=1e4d837acf';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -20,7 +20,7 @@ const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=504527c45f`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e4d837acf`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }

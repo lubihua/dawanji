@@ -1,0 +1,27 @@
+/* 首页的 2027 元旦装扮；body.ny 只在首页显示时加上（见 newyear.js）。 */
+#home h1.ny-on { position: relative; filter: drop-shadow(0 8px 14px #00000060); }
+#home h1.ny-on img { visibility: hidden; }
+.ny-hero { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.ny-gold { fill: url(#ny-gold); stroke: #8a0a18; stroke-width: 14px; paint-order: stroke; }
+.ny-gold-flat { fill: #ffe89a; }
+.ny-cream { fill: #fff6dc; }
+
+body.ny { background: radial-gradient(circle at 10px 10px, #ffd23f22 0 3px, transparent 4px) 0 0 / 34px 34px, radial-gradient(ellipse at 50% 20%, #d9182f, #8d0b1c 70%, #5e0612); }
+body.ny #home { position: relative; z-index: 1; }
+body.ny .card { border-color: #ffd86a; }
+body.ny #home button:not([aria-pressed="true"]), body.ny #home .segment { background: #fff3cf; color: #8d0b1c; box-shadow: 0 3px 0 #c9922a; }
+body.ny #home .segment button { box-shadow: none; background: transparent; }
+body.ny #home .segment button[aria-pressed="true"] { background: #d9182f; color: #ffe89a; }
+
+.ny-decor { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+#home[hidden] ~ .ny-decor { display: none; }
+.ny-lantern { position: absolute; top: -6px; width: 66px; transform-origin: 50% 0; animation: ny-swing 3s ease-in-out infinite alternate; }
+.ny-lantern svg { display: block; width: 100%; }
+.ny-lantern.l1 { left: 6px; }
+.ny-lantern.l2 { right: 6px; animation-delay: -1.5s; }
+@keyframes ny-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@media (min-width: 700px) { .ny-lantern { width: 110px; } .ny-lantern.l1 { left: 5%; } .ny-lantern.l2 { right: 5%; } }
+.ny-fall { position: absolute; top: -20px; width: 9px; height: 9px; border-radius: 50%; opacity: .8; animation: ny-fall linear infinite; }
+@keyframes ny-fall { from { transform: translateY(0); } to { transform: translateY(110vh); } }
+
+@media (prefers-reduced-motion: reduce) { .ny-fall { display: none; } .ny-lantern { animation: none; } }

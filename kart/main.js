@@ -1,8 +1,8 @@
-import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS, RACERS } from './game.js?v=504527c45f';
-import { TRACKS, trackOf } from './tracks.js?v=504527c45f';
-import { buildTrack, place } from './track.js?v=504527c45f';
-import { PIXEL, ART } from './art-mode.js?v=504527c45f';
-import * as sound from './sound.js?v=504527c45f';
+import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS, RACERS } from './game.js?v=1e4d837acf';
+import { TRACKS, trackOf } from './tracks.js?v=1e4d837acf';
+import { buildTrack, place } from './track.js?v=1e4d837acf';
+import { PIXEL, ART } from './art-mode.js?v=1e4d837acf';
+import * as sound from './sound.js?v=1e4d837acf';
 
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => {
@@ -12,7 +12,7 @@ const save = (key, value) => { try { localStorage.setItem(`dawanji-kart.${key}`,
 
 document.body.classList.toggle('pixel', PIXEL);
 const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=504527c45f`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e4d837acf`;
 
 let chef = load('face', 1);
 if (!(chef >= 1 && chef <= 22)) chef = 1;
@@ -201,7 +201,7 @@ async function start(trackId) {
   release();
   layout();
   try {
-    createScene ||= (await import('./scene.js?v=504527c45f')).createScene;
+    createScene ||= (await import('./scene.js?v=1e4d837acf')).createScene;
     // 让“铺设中”先画出来再开始搭场景
     await new Promise((resolve) => setTimeout(resolve, 30));
     if (mine !== raceId) return;
