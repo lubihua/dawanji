@@ -1,5 +1,5 @@
 // 像素版界面：画布上的字用像素字体，圆和圆角画成一格一格的。只在像素版里改写画布方法。
-import { PIXEL } from './art-mode.js?v=c6e8fba8ad';
+import { PIXEL } from './art-mode.js?v=504527c45f';
 
 if (PIXEL) {
   const proto = CanvasRenderingContext2D.prototype;

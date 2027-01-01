@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>大湾鸡卡丁车</title>
+  <link rel="icon" href="chars/01.webp?v=504527c45f">
+  <link rel="stylesheet" href="styles.css?v=504527c45f">
+  <link rel="stylesheet" href="pixel/theme.css?v=504527c45f">
+</head>
+<body>
+  <section id="home">
+    <header>
+      <a id="arcade" class="chip-link" href="../">‹ 嘉年华首页</a>
+      <h1>大湾鸡卡丁车</h1>
+      <button id="sound"></button>
+      <button id="help-open">玩法</button>
+    </header>
+    <div id="setup">
+      <button id="chef-open"><img alt=""><span>我的车手<small>点这里换</small></span></button>
+      <div class="segment" id="speed" role="group" aria-label="车速"></div>
+    </div>
+    <div id="tracks"></div>
+  </section>
+
+  <section id="race" hidden>
+    <div id="view"></div>
+    <div id="hud">
+      <div id="place"><b></b><small>名</small></div>
+      <div id="info"><span id="lap"></span><span id="time"></span><span id="coins"></span></div>
+      <button id="pause-open" aria-label="暂停">Ⅱ</button>
+      <canvas id="map" width="200" height="200" aria-label="小地图"></canvas>
+    </div>
+    <div id="count" aria-live="assertive"></div>
+    <div id="toast" hidden></div>
+    <div id="speedlines"></div>
+    <div id="controls">
+      <div id="steer" aria-label="方向"><span data-way="-1">◀</span><span data-way="1">▶</span></div>
+      <button id="item" aria-label="使用道具"><span></span><b></b></button>
+      <button id="nitro"><i></i><b>加速</b></button>
+      <button id="drift">漂移</button>
+    </div>
+    <div id="loading">赛道铺设中…</div>
+  </section>
+
+  <div id="shade" hidden></div>
+  <div class="sheet" id="chefs" role="dialog" aria-label="选车手" hidden>
+    <h2>选一只大湾鸡当车手</h2>
+    <div id="chef-grid"></div>
+  </div>
+  <div class="sheet" id="help" role="dialog" aria-label="玩法说明" hidden>
+    <h2>怎么玩</h2>
+    <ul>
+      <li><b>1</b>车会自己往前开，左手按 ◀ ▶ 打方向，跑完 2 圈看名次。</li>
+      <li><b>★</b>按住“加速”喷氮气。氮气槽会慢慢回，漂移和吃蛋挞回得更快。</li>
+      <li><b>2</b>过弯时按住“漂移”再打方向，火花变橙、变紫后松手，就会喷射加速。</li>
+      <li><b>3</b>撞“？”箱子抽道具，点道具按钮使用：蛋挞冲刺、姜丝陷阱、凉茶护盾、虾饺飞弹、无双雷。</li>
+      <li><b>4</b>路上的蛋挞越吃越快，橙色箭头是加速带，冲出路面会变慢。</li>
+      <li><b>5</b>第一名 3 星，第二名 2 星，第三名 1 星。</li>
+    </ul>
+    <p class="keys">键盘：← → 转向，↑ 加速，空格漂移，回车用道具。</p>
+    <button class="primary" data-close>知道了</button>
+  </div>
+  <div class="sheet" id="pause" role="dialog" aria-label="暂停" hidden>
+    <h2>暂停中</h2>
+    <div class="row"><button id="resume" class="primary">继续</button><button id="restart">重新开始</button><button id="quit">换赛道</button></div>
+  </div>
+  <div class="sheet" id="result" role="dialog" aria-label="比赛结果" hidden>
+    <h2></h2>
+    <div id="result-stars"></div>
+    <ol id="ranking"></ol>
+    <div class="row"><button id="again">再跑一次</button><button id="next" class="primary">下一条赛道</button><button id="back">换赛道</button></div>
+  </div>
+
+  <script type="module" src="main.js?v=504527c45f"></script>
+</body>
+</html>

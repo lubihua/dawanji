@@ -16,13 +16,14 @@
 - **飞行棋**：1–4 人飞行棋，可以和电脑下，带中文配音（[直接进入](https://lubihua.github.io/dawanji/ludo/)）
 - **美食街**：挑一只大湾鸡当厨师，大湾区 11 城各开一家店，做招牌点心、赚钱升级，每家 10 关（[直接进入](https://lubihua.github.io/dawanji/food/)）
 - **期待无双塔防**：大湾鸡战姜丝，放炮塔、放技能守住茶楼，10 关（[直接进入](https://lubihua.github.io/dawanji/td/)）
+- **大湾鸡卡丁车**：3D 赛车，六条大湾区赛道，漂移、氮气加速、抽道具（[直接进入](https://lubihua.github.io/dawanji/kart/)）
 
 ## 本地运行
 
     npm start      # 打开 http://localhost:8000
     npm test
 
-纯静态页面，无依赖、无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录，城市跑酷在 `parkour/` 目录，跳舞机在 `dance/` 目录，飞行棋在 `ludo/` 目录，美食街在 `food/` 目录，塔防在 `td/` 目录。
+纯静态页面，无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录，城市跑酷在 `parkour/` 目录，跳舞机在 `dance/` 目录，飞行棋在 `ludo/` 目录，美食街在 `food/` 目录，塔防在 `td/` 目录，卡丁车在 `kart/` 目录（3D 部分使用 three.js，MIT 许可，见 `kart/three-LICENSE.txt`）。
 
 ## 素材来源
 

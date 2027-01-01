@@ -25,6 +25,7 @@ SOURCES = {
     "dawanji-ludo/pixel/heads": ("dawanji-snake/heads", 72, 22),
     "dawanji-food/pixel/chars": ("dawanji-run/chars", 112, 22),
     "dawanji-td/pixel/chars": ("dawanji-run/chars", 112, 22),
+    "dawanji-kart/pixel/chars": ("dawanji-run/chars", 112, 22),
 }
 
 
