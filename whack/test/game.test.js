@@ -4,7 +4,7 @@ import { createGame, update, whack, checks, stars, multiplier, HEARTS, FREEZE } 
 import { LEVELS, unlocked } from '../levels.js';
 
 const put = (g, i, kind, hp = 1, face = 0) => { g.holes[i] = { kind, hp, face, age: 0, stay: 2, gone: 0 }; };
-const idle = (g) => { g.spawnIn = 1e9; g.bossIn = 1e9; return g; };
+const idle = (g) => { g.spawnIn = 1e9; g.bossIn = 1e9; g.princes = []; return g; };
 
 /** 反应时间半秒左右的玩家，鞭炮从不敲错。 */
 function play(n, seed) {
@@ -105,14 +105,37 @@ test('打到王子扣 100 分、断连击，不扣心；放他走不算漏', () 
   assert.equal(g.combo, 4);
 });
 
-test('王子只在计分关出现，普通的鸡里没有王子和鸡王', () => {
-  for (const l of LEVELS) assert.equal(Boolean(l.mix.prince), !l.boss && l.id > 1);
+test('每一关王子都按排好的次数出场', () => {
+  for (const l of LEVELS) {
+    for (const seed of [1, 99, 5000]) {
+      const g = createGame(l.id, seed);
+      let seen = 0;
+      // 什么都不拍，撑到时间结束
+      while (!g.over) {
+        update(g, 1 / 60);
+        for (const e of g.events.splice(0)) if (e.type === 'up' && e.kind === 'prince') seen++;
+      }
+      assert.equal(seen, l.princes, `第 ${l.id} 关种子 ${seed}`);
+    }
+    assert.ok(l.princes >= 2 && !l.mix.prince);
+  }
+});
+
+test('普通的鸡里没有王子和鸡王', () => {
   const g = createGame(5);
   for (let i = 0; i < 2000; i++) {
     update(g, 0.05);
     g.left = 30;
     for (const h of g.holes) if (h && ['chick', 'helmet', 'runner'].includes(h.kind)) assert.ok(h.face >= 1 && h.face <= 22 && h.face !== 20 && h.face !== 22);
   }
+});
+
+test('决战关拍到王子还扣时间', () => {
+  const g = idle(createGame(6));
+  const before = g.left;
+  put(g, 0, 'prince', 1, 22);
+  whack(g, 0);
+  assert.equal(g.left, before - 5);
 });
 
 test('过一关开下一关', () => {

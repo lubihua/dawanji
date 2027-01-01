@@ -1,13 +1,13 @@
 // 场地画面：背景、大湾鸡、姜丝、炮弹和特效。画面高 900，宽 W 随屏幕变；场地居中。
-import { PIXEL, ART } from './art-mode.js?v=9c270eaadd';
-import { rangeOf } from './game.js?v=9c270eaadd';
-import { MAPS, ENEMIES, TOWERS, SKILLS, MAX_LEVEL } from './levels.js?v=9c270eaadd';
+import { PIXEL, ART } from './art-mode.js?v=9a1fdd6188';
+import { rangeOf } from './game.js?v=9a1fdd6188';
+import { MAPS, ENEMIES, TOWERS, SKILLS, MAX_LEVEL } from './levels.js?v=9a1fdd6188';
 
 const images = new Map();
 export function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = `${ART}${path}.webp?v=9c270eaadd`;
+    img.src = `${ART}${path}.webp?v=9a1fdd6188`;
     images.set(path, img);
   }
   return images.get(path);

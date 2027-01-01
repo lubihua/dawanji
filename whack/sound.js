@@ -1,4 +1,4 @@
-// 音效现场合成：打击声用噪声加低频，鸡叫用带颤音的滑音，铃声用几个泛音叠起来。
+// 音效现场合成：击掌声用过滤的噪声，鸡叫用带颤音的滑音，铃声用几个泛音叠起来。
 let audio = null;
 let bus = null;
 let noise = null;
@@ -105,34 +105,33 @@ function bell(s, at, freq, length, volume) {
   tone(s, at, { from: freq * 3.98, length: length * 0.3, volume: volume * 0.18 });
 }
 
-// 木槌落在竹蒸笼上
-function thump(s, volume = 1) {
-  hiss(s, 0, { type: 'bandpass', from: 1900, to: 900, q: 1.4, length: 0.05, volume: 0.5 * volume });
-  tone(s, 0, { from: 210, to: 70, length: 0.13, volume: 0.6 * volume });
-  tone(s, 0, { from: 620, to: 430, length: 0.06, volume: 0.18 * volume, type: 'triangle' });
+// 两只手掌拍在一起：很短很脆的一下，带一点点回响
+function clap(s, volume = 1) {
+  hiss(s, 0, { type: 'bandpass', from: 1500, to: 1200, q: 0.9, length: 0.06, volume: 0.9 * volume, attack: 0.001 });
+  hiss(s, 0.012, { type: 'highpass', from: 2600, length: 0.035, volume: 0.45 * volume, attack: 0.001 });
+  hiss(s, 0.03, { type: 'bandpass', from: 1000, to: 800, q: 1.5, length: 0.1, volume: 0.22 * volume });
+  tone(s, 0, { from: 320, to: 160, length: 0.06, volume: 0.25 * volume });
 }
 
 export const SOUNDS = {
   // 冒头：气泡“啵”
   up: (s) => tone(s, 0, { from: 300, to: 760, length: 0.07, volume: 0.09 }),
-  // 拍中：一声闷响，接一声小鸡叫
+  // 击掌：“啪”，接两声上扬的开心鸡叫
   hit: (s) => {
-    thump(s);
-    tone(s, 0.035, { from: 1250, to: 2100, length: 0.07, volume: 0.16, type: 'triangle' });
-    tone(s, 0.1, { from: 2050, to: 1500, length: 0.09, volume: 0.13, type: 'triangle', vibrato: [38, 90] });
+    clap(s);
+    tone(s, 0.07, { from: 1300, to: 2000, length: 0.07, volume: 0.17, type: 'triangle' });
+    tone(s, 0.15, { from: 1650, to: 2600, length: 0.11, volume: 0.17, type: 'triangle', vibrato: [30, 60] });
   },
-  // 敲在安全帽上：铁皮“当”
+  // 害羞的鸡：轻轻一拍，小声“嗯？”
   crack: (s) => {
-    hiss(s, 0, { type: 'highpass', from: 3000, length: 0.04, volume: 0.35 });
-    for (const [freq, volume] of [[523, 0.3], [1187, 0.2], [1975, 0.14], [2890, 0.08]]) tone(s, 0, { from: freq, to: freq * 0.99, length: 0.32, volume });
+    clap(s, 0.6);
+    tone(s, 0.08, { from: 1500, to: 1100, length: 0.09, volume: 0.15, type: 'triangle' });
+    tone(s, 0.18, { from: 1150, to: 1750, length: 0.14, volume: 0.15, type: 'triangle', vibrato: [20, 70] });
   },
-  // 敲空：只有蒸笼的轻响
-  empty: (s) => {
-    hiss(s, 0, { type: 'bandpass', from: 800, to: 500, q: 2, length: 0.06, volume: 0.18 });
-    tone(s, 0, { from: 160, to: 90, length: 0.08, volume: 0.14 });
-  },
+  // 拍空：手挥过去的风声
+  empty: (s) => hiss(s, 0, { type: 'bandpass', from: 500, to: 1800, q: 1.6, length: 0.13, volume: 0.22, attack: 0.05 }),
   // 蛋挞：金币一样的两声
-  tart: (s) => { thump(s, 0.5); bell(s, 0.02, 988, 0.2, 0.22); bell(s, 0.1, 1319, 0.4, 0.25); },
+  tart: (s) => { clap(s, 0.6); bell(s, 0.02, 988, 0.2, 0.22); bell(s, 0.1, 1319, 0.4, 0.25); },
   // 凉茶：一串清凉的铃声
   tea: (s) => {
     hiss(s, 0, { type: 'highpass', from: 2500, to: 9000, length: 0.5, volume: 0.07, attack: 0.25 });
@@ -146,7 +145,7 @@ export const SOUNDS = {
   },
   // 打到王子：大锣一声，王子惨叫，再来一段“哇——哇——哇——”的丧气喇叭
   prince: (s) => {
-    thump(s, 1.2);
+    clap(s, 1.2);
     hiss(s, 0, { type: 'highpass', from: 4000, to: 1500, length: 0.6, volume: 0.35 });
     for (const [freq, volume] of [[98, 0.5], [147, 0.3], [233, 0.22], [311, 0.14]]) tone(s, 0, { from: freq, to: freq * 0.96, length: 0.9, volume });
     tone(s, 0.06, { from: 900, to: 1900, length: 0.16, volume: 0.35, type: 'sawtooth' });
@@ -168,7 +167,7 @@ export const SOUNDS = {
   },
 };
 
-/** pitch 大于 1 音调高一点：连击越多拍得越脆。 */
+/** pitch 大于 1 音调高一点：连击越多鸡叫得越欢。 */
 export function play(name, pitch = 1) {
   if (muted || !audio || audio.state !== 'running') return;
   SOUNDS[name]({ ctx: audio, out: bus, buffer: noise, t: audio.currentTime + 0.005, pitch });

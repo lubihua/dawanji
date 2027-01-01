@@ -17,14 +17,14 @@
 - **美食街**：挑一只大湾鸡当厨师，大湾区 11 城各开一家店，做招牌点心、赚钱升级，每家 10 关（[直接进入](https://lubihua.github.io/dawanji/food/)）
 - **期待无双塔防**：大湾鸡战姜丝，放炮塔、放技能守住茶楼，10 关（[直接进入](https://lubihua.github.io/dawanji/td/)）
 - **大湾鸡卡丁车**：3D 赛车，六条大湾区赛道，漂移、氮气加速、抽道具；大湾区锦标赛十二关，赢星星解锁车身（[直接进入](https://lubihua.github.io/dawanji/kart/)）
-- **打地鼠**：拍蒸笼里冒出来的大湾鸡，躲开鞭炮和王子，12 关闯关，支持键盘和手柄（[直接进入](https://lubihua.github.io/dawanji/whack/)）
+- **击掌王**：和蒸笼里探头的大湾鸡击掌，躲开鞭炮和王子，12 关闯关，支持键盘和手柄（[直接进入](https://lubihua.github.io/dawanji/whack/)）
 
 ## 本地运行
 
     npm start      # 打开 http://localhost:8000
     npm test
 
-纯静态页面，无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录，城市跑酷在 `parkour/` 目录，跳舞机在 `dance/` 目录，飞行棋在 `ludo/` 目录，美食街在 `food/` 目录，塔防在 `td/` 目录，打地鼠在 `whack/` 目录，卡丁车在 `kart/` 目录（3D 部分使用 three.js，MIT 许可，见 `kart/three-LICENSE.txt`）。
+纯静态页面，无需构建。大冒险在 `run/` 目录，贪吃鸡在 `snake/` 目录，老鹰抓小鸡在 `chase/` 目录，城市跑酷在 `parkour/` 目录，跳舞机在 `dance/` 目录，飞行棋在 `ludo/` 目录，美食街在 `food/` 目录，塔防在 `td/` 目录，击掌王在 `whack/` 目录，卡丁车在 `kart/` 目录（3D 部分使用 three.js，MIT 许可，见 `kart/three-LICENSE.txt`）。
 
 ## 素材来源
 

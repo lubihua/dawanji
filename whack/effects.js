@@ -1,10 +1,10 @@
-// 打击特效：大锤、爆炸星、大字、飞星和震屏。都画在蒸笼上面单独一层，不挡点击。
-import { ART } from './art-mode.js?v=9c270eaadd';
+// 击掌特效：手掌、爱心、爆炸星、大字、飞星和震屏。都画在蒸笼上面单独一层，不挡点击。
+import { ART } from './art-mode.js?v=9a1fdd6188';
 
-const src = (name) => `${ART}art/${name}.webp?v=9c270eaadd`;
+const src = (name) => `${ART}art/${name}.webp?v=9a1fdd6188`;
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 先下载好，第一下敲下去就有图
-export const preload = () => ['hammer', 'pow', 'star'].forEach((name) => { new Image().src = src(name); });
+export const preload = () => ['hand', 'heart', 'pow', 'star'].forEach((name) => { new Image().src = src(name); });
 
 function add(layer, tag, className, x, y) {
   const el = document.createElement(tag);
@@ -34,16 +34,42 @@ export function spot(layer, hole) {
   return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.width * 0.36, size: b.width };
 }
 
-export function hammer(layer, { x, y, size }) {
-  const h = size * 0.95;
-  // 转轴在柄的末端：砸到底时锤头正好落在角色上
-  const el = picture(layer, 'hammer', x + h * 0.62, y + h * 0.5, h * 0.74);
+/** 手掌从右下方伸上来，和鸡击掌。 */
+export function hand(layer, { x, y, size }) {
+  const el = picture(layer, 'hand', x + size * 0.3, y + size * 0.24, size * 0.6);
   run(el, [
-    { transform: 'translate(-50%, -100%) rotate(35deg) scale(1.15)', opacity: 1 },
-    { transform: 'translate(-50%, -100%) rotate(-55deg) scale(1.25)', opacity: 1, offset: 0.3 },
-    { transform: 'translate(-50%, -100%) rotate(-50deg) scale(1.2)', opacity: 1, offset: 0.65 },
-    { transform: 'translate(-50%, -100%) rotate(-5deg) scale(1)', opacity: 0 },
-  ], { duration: 300, easing: 'ease-out' });
+    { transform: `translate(-50%, -50%) translate(${size * 0.7}px, ${size * 0.8}px) rotate(20deg) scale(1.35)`, opacity: 0.6 },
+    { transform: 'translate(-50%, -50%) rotate(-14deg) scale(1.15)', opacity: 1, offset: 0.28 },
+    { transform: 'translate(-50%, -50%) rotate(-20deg) scale(.92)', opacity: 1, offset: 0.45 },
+    { transform: 'translate(-50%, -50%) rotate(-12deg) scale(1.05)', opacity: 1, offset: 0.7 },
+    { transform: `translate(-50%, -50%) translate(${size * 0.35}px, ${size * 0.4}px) rotate(8deg) scale(1)`, opacity: 0 },
+  ], { duration: 360, easing: 'ease-out' });
+}
+
+/** 一颗大爱心砰地跳出来。 */
+export function bigHeart(layer, { x, y, size }, scale = 1) {
+  const el = picture(layer, 'heart', x, y - size * 0.42, size * 0.72 * scale);
+  run(el, [
+    { transform: 'translate(-50%, -50%) scale(.2)', opacity: 0.95 },
+    { transform: 'translate(-50%, -50%) scale(1.2)', opacity: 0.95, offset: 0.3 },
+    { transform: 'translate(-50%, -50%) scale(.95)', opacity: 0.85, offset: 0.5 },
+    { transform: 'translate(-50%, -62%) scale(1.35)', opacity: 0 },
+  ], { duration: 480, easing: 'ease-out' });
+}
+
+/** 小爱心左摇右摆往上飘。 */
+export function hearts(layer, { x, y, size }, count = 7) {
+  for (let i = 0; i < count; i++) {
+    const dx = (i / Math.max(1, count - 1) - 0.5) * size * 1.5 + (Math.random() - 0.5) * size * 0.3;
+    const rise = size * (0.8 + Math.random() * 0.9);
+    const sway = (i % 2 ? 1 : -1) * size * 0.14;
+    const el = picture(layer, 'heart', x, y, size * (0.16 + Math.random() * 0.16));
+    run(el, [
+      { transform: 'translate(-50%, -50%) scale(.3)', opacity: 1 },
+      { transform: `translate(-50%, -50%) translate(${dx * 0.7 + sway}px, ${-rise * 0.45}px) rotate(${sway > 0 ? 16 : -16}deg) scale(1.15)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(-50%, -50%) translate(${dx - sway}px, ${-rise}px) rotate(${sway > 0 ? -12 : 12}deg) scale(.9)`, opacity: 0 },
+    ], { duration: 750 + Math.random() * 250, easing: 'ease-out' });
+  }
 }
 
 export function burst(layer, { x, y, size }, scale = 1) {

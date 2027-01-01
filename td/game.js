@@ -1,5 +1,5 @@
 // 一局塔防的逻辑，不碰页面。
-import { MAPS, TOWERS, ENEMIES, LEVELS, ULT, LIVES, MAX_LEVEL, DAMAGE, REACH, SKILLS } from './levels.js?v=9c270eaadd';
+import { MAPS, TOWERS, ENEMIES, LEVELS, ULT, LIVES, MAX_LEVEL, DAMAGE, REACH, SKILLS } from './levels.js?v=9a1fdd6188';
 
 export const WAVE_GAP = 9; // 上一波出完后，隔几秒自动来下一波
 export const EARLY_BONUS = 3; // 每提前一秒叫下一波给多少钱

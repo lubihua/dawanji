@@ -1,11 +1,11 @@
-import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=9c270eaadd';
-import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=9c270eaadd';
-import { createPad } from './pad.js?v=9c270eaadd';
-import { nameOf } from './names.js?v=9c270eaadd';
-import { TRACKS, trackOf } from './tracks.js?v=9c270eaadd';
-import { buildTrack, place } from './track.js?v=9c270eaadd';
-import { PIXEL, ART } from './art-mode.js?v=9c270eaadd';
-import * as sound from './sound.js?v=9c270eaadd';
+import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=9a1fdd6188';
+import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=9a1fdd6188';
+import { createPad } from './pad.js?v=9a1fdd6188';
+import { nameOf } from './names.js?v=9a1fdd6188';
+import { TRACKS, trackOf } from './tracks.js?v=9a1fdd6188';
+import { buildTrack, place } from './track.js?v=9a1fdd6188';
+import { PIXEL, ART } from './art-mode.js?v=9a1fdd6188';
+import * as sound from './sound.js?v=9a1fdd6188';
 
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => {
@@ -15,7 +15,7 @@ const save = (key, value) => { try { localStorage.setItem(`dawanji-kart.${key}`,
 
 document.body.classList.toggle('pixel', PIXEL);
 const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
-const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=9c270eaadd` : `${ART}art/king.webp?v=9c270eaadd`);
+const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=9a1fdd6188` : `${ART}art/king.webp?v=9a1fdd6188`);
 
 let chef = load('face', 1);
 if (!(chef >= 1 && chef <= 22)) chef = 1;
@@ -284,7 +284,7 @@ async function start(trackId) {
   release();
   layout();
   try {
-    createScene ||= (await import('./scene.js?v=9c270eaadd')).createScene;
+    createScene ||= (await import('./scene.js?v=9a1fdd6188')).createScene;
     // 让“铺设中”先画出来再开始搭场景
     await new Promise((resolve) => setTimeout(resolve, 30));
     if (mine !== raceId) return;

@@ -1,10 +1,10 @@
 // 页面部分：选关、蒸笼、操作和结算。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=9c270eaadd';
-import { createGame, update, whack, checks, stars, multiplier, HEARTS, BOSS, PENALTY } from './game.js?v=9c270eaadd';
-import { LEVELS, COLS, starText, unlocked } from './levels.js?v=9c270eaadd';
-import { unlock, play, setMuted, muted } from './sound.js?v=9c270eaadd';
-import { createPad } from './pad.js?v=9c270eaadd';
-import * as fx from './effects.js?v=9c270eaadd';
+import { PIXEL, ART, readArt } from './art-mode.js?v=9a1fdd6188';
+import { createGame, update, whack, checks, stars, multiplier, HEARTS, BOSS, PENALTY, PRINCE_TIME } from './game.js?v=9a1fdd6188';
+import { LEVELS, COLS, starText, unlocked } from './levels.js?v=9a1fdd6188';
+import { unlock, play, setMuted, muted } from './sound.js?v=9a1fdd6188';
+import { createPad } from './pad.js?v=9a1fdd6188';
+import * as fx from './effects.js?v=9a1fdd6188';
 
 const $ = (s) => document.querySelector(s);
 const load = (name, fallback) => {
@@ -24,8 +24,8 @@ document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
 
-const head = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=9c270eaadd`;
-const art = (name) => `${ART}art/${name}.webp?v=9c270eaadd`;
+const head = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=9a1fdd6188`;
+const art = (name) => `${ART}art/${name}.webp?v=9a1fdd6188`;
 const picture = (h) => (h.face ? head(h.face) : art(h.kind));
 // 叠在头上的配件：安全帽、闪电、高礼帽（鸡王）、皇冠（王子）
 const GEAR = { helmet: 'hat', runner: 'bolt', king: 'tophat', prince: 'crown' };
@@ -78,7 +78,7 @@ function brief(n) {
   chosen = n;
   const level = LEVELS[n - 1];
   $('#brief h2').textContent = `第 ${n} 关 · ${level.city}`;
-  $('#brief .note').textContent = level.tip;
+  $('#brief .note').textContent = `${level.tip}。本关王子出场 ${level.princes} 次${level.boss ? `，拍到他还扣 ${PRINCE_TIME} 秒` : ''}`;
   checklist($('#brief .checks'), checks(level), false);
   sheet('brief');
 }
@@ -167,7 +167,7 @@ function toast(text) {
   toastTimer = setTimeout(() => { box.hidden = true; }, 1100);
 }
 
-const WORDS = ['啪！', '邦！', '咚！', '哐！', '中！'];
+const WORDS = ['耶！', '好棒！', '啪！', '给力！', '好耶！'];
 const pickWord = () => WORDS[Math.floor(Math.random() * WORDS.length)];
 
 function hit(i) {
@@ -177,12 +177,12 @@ function hit(i) {
   void button.offsetWidth;
   button.classList.add('swing');
   const layer = $('#fx');
-  fx.hammer(layer, fx.spot(layer, button));
+  fx.hand(layer, fx.spot(layer, button));
   whack(game, i);
   handle();
 }
 
-/** 敲中之后的热闹。 */
+/** 击掌成功的热闹。 */
 function impact(e) {
   const layer = $('#fx');
   const at = fx.spot(layer, holes[e.i].button);
@@ -203,17 +203,17 @@ function impact(e) {
     fx.flash(layer, '#7b2cff');
     fx.burst(layer, at, 1.8);
     fx.stars(layer, at, 12);
-    fx.shout(layer, above, '打到王子啦！', { size: at.size * 0.3, className: 'bad', duration: 1100 });
-    fx.shout(layer, { x: at.x, y: at.y + at.size * 0.25 }, `-${PENALTY}`, { size: at.size * 0.55, className: 'bad', delay: 120, duration: 1100 });
+    fx.shout(layer, above, '王子不能随便拍！', { size: at.size * 0.3, className: 'bad', duration: 1100 });
+    fx.shout(layer, { x: at.x, y: at.y + at.size * 0.25 }, game.level.boss ? `-${PRINCE_TIME} 秒` : `-${PENALTY}`, { size: at.size * 0.55, className: 'bad', delay: 120, duration: 1100 });
     fx.shake(board, 18);
     fx.buzz([60, 40, 60, 40, 160]);
     return;
   }
   if (e.type === 'crack') {
     play('crack');
-    fx.burst(layer, at, 0.75);
-    fx.shout(layer, above, '当！再一下', { size: at.size * 0.24 });
-    fx.shake(board, 6);
+    fx.hearts(layer, at, 3);
+    fx.shout(layer, above, '害羞啦，再来一次', { size: at.size * 0.2 });
+    fx.shake(board, 4);
     fx.buzz(20);
     return;
   }
@@ -221,9 +221,9 @@ function impact(e) {
   const level = multiplier(game.combo);
   // 连击越多音调越高，再带一点随机，听起来不死板
   play(bonus ? e.kind : 'hit', 1 + Math.min(game.combo, 15) * 0.02 + Math.random() * 0.05);
-  fx.burst(layer, at, e.kind === 'king' ? 1.5 : 1);
-  fx.stars(layer, at, e.kind === 'king' ? 14 : 6 + level * 2);
-  fx.shout(layer, above, e.kind === 'tart' ? '+3 秒！' : e.kind === 'tea' ? '时间停！' : pickWord(), { size: at.size * 0.38 });
+  fx.bigHeart(layer, at, e.kind === 'king' ? 1.5 : 1);
+  fx.hearts(layer, at, e.kind === 'king' ? 14 : 4 + level * 3);
+  fx.shout(layer, { x: at.x, y: at.y - at.size * 0.68 }, e.kind === 'tart' ? '+3 秒！' : e.kind === 'tea' ? '时间停！' : pickWord(), { size: at.size * 0.38 });
   if (e.points) fx.shout(layer, { x: at.x, y: at.y + at.size * 0.22 }, `+${e.points}`, { size: at.size * 0.22 + level * 3, className: 'points', delay: 60 });
   fx.shake(board, e.kind === 'king' ? 14 : 5 + level * 2);
   fx.buzz(e.kind === 'king' ? 60 : 25);
@@ -297,10 +297,10 @@ function finish() {
   const got = stars(game);
   if (got > (earned[level.id] || 0)) { earned[level.id] = got; save('stars', earned); }
   play(won ? 'win' : 'lose');
-  $('#result h2').textContent = won ? (level.id === LEVELS.length ? '鸡王认输啦！' : `第 ${level.id} 关过关！`) : game.hearts <= 0 ? '鞭炮敲太多啦' : '时间到，再来一次';
+  $('#result h2').textContent = won ? (level.id === LEVELS.length ? '鸡王和你击掌啦！' : `第 ${level.id} 关过关！`) : game.hearts <= 0 ? '鞭炮拍太多啦' : '时间到，再来一次';
   $('#result-stars').textContent = starText(got);
   checklist($('#result .checks'), checks(level, game), true);
-  $('#result .note').textContent = `${game.score} 分 · 敲中 ${game.stats.hits} 个 · 最高 ${game.best} 连击`;
+  $('#result .note').textContent = `${game.score} 分 · 击掌 ${game.stats.hits} 次 · 最高 ${game.best} 连击`;
   $('#next').hidden = !won || level.id === LEVELS.length;
   const mine = game;
   setTimeout(() => { if (game === mine && mode === 'result') sheet('result'); }, 700);
@@ -390,7 +390,7 @@ function frame(now) {
   if (mode === 'ready') {
     countdown -= dt;
     $('#ready').hidden = countdown <= 0;
-    $('#ready').textContent = countdown > 0.6 ? String(Math.ceil(countdown - 0.6)) : '打！';
+    $('#ready').textContent = countdown > 0.6 ? String(Math.ceil(countdown - 0.6)) : '击掌！';
     if (countdown <= 0) mode = 'play';
   } else if (mode === 'play') {
     update(game, dt);
