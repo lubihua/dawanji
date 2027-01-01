@@ -16,9 +16,9 @@ test('方向键走向正前方的按钮，那个方向没有就不动', () => {
   assert.equal(pick(grid[0], others(grid[0]), 'left'), -1);
 });
 
-test('三款游戏里的 pad.js 内容一致', (t) => {
+test('各游戏里的 pad.js 内容一致', (t) => {
   const mine = readFileSync(new URL('../pad.js', import.meta.url), 'utf8');
-  for (const name of ['dawanji-run', 'dawanji-parkour']) {
+  for (const name of ['dawanji-run', 'dawanji-parkour', 'dawanji-whack']) {
     const other = new URL(`../../${name}/pad.js`, import.meta.url);
     if (!existsSync(other)) t.diagnostic(`没有 ${name}，跳过`);
     else assert.equal(readFileSync(other, 'utf8'), mine, name);

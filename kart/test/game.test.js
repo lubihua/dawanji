@@ -95,3 +95,20 @@ for (const t of TRACKS) {
     }
   });
 }
+
+test('点一下方向只挪一点，松手很快回正，按住能打满', () => {
+  const r = createRace({ rivals: 0 });
+  r.countdown = 0;
+  r.shape.curv = r.shape.curv.map(() => 0);
+  const me = r.karts[0];
+  me.v = 35;
+  me.d = 0;
+  const steer = (value, seconds) => { for (let i = 0; i < seconds * 60; i++) update(r, 1 / 60, { steer: value }); };
+  steer(1, 0.1);
+  steer(0, 0.5);
+  assert.ok(Math.abs(me.d) < 0.8, `点一下挪了 ${me.d.toFixed(2)} 米`);
+  steer(1, 0.4);
+  assert.equal(me.steer, 1);
+  steer(0, 0.25);
+  assert.equal(me.steer, 0);
+});

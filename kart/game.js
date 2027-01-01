@@ -1,6 +1,6 @@
 // 一场比赛的逻辑，不碰页面。每辆车用“沿赛道走了多远 s”和“偏离中线 d（右为正）”来记。
-import { HALF, EDGE, LAPS, trackOf } from './tracks.js?v=c582b3c3e9';
-import { buildTrack, sample } from './track.js?v=c582b3c3e9';
+import { HALF, EDGE, LAPS, trackOf } from './tracks.js?v=9c270eaadd';
+import { buildTrack, sample } from './track.js?v=9c270eaadd';
 
 export const RACERS = 6;
 export const SPEEDS = { slow: { name: '慢', max: 27 }, mid: { name: '中', max: 35 }, fast: { name: '快', max: 43 } };
@@ -14,6 +14,9 @@ export const ITEMS = {
 export const DRIFT = { mini: 0.7, big: 1.7 }; // 漂移蓄力几秒出小喷 / 大喷
 // 氮气：按住加速键烧掉；平时慢慢回，漂移和吃蛋挞回得快（都按满槽为 1）
 export const NITRO = { start: 0.4, burn: 0.4, idle: 0.05, drift: 0.22, coin: 0.08 };
+
+// 玩家的操控手感（电脑车不用）：打方向是渐渐加上去的，点一下只挪一点；松手和反打要快，车才不飘
+export const HANDLING = { build: 3.6, release: 18, side: 11.2, drift: 9.6, driftSteer: 6.9, fling: 0.3 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -146,7 +149,15 @@ function drive(r, k, input, dt) {
   k.roll = Math.max(0, k.roll - dt);
   k.walled = Math.max(0, k.walled - dt);
   const steer = k.spin > 0 ? 0 : clamp(input.steer, -1, 1);
-  k.steer += (steer - k.steer) * Math.min(1, dt * 12);
+  if (k.ai) k.steer += (steer - k.steer) * Math.min(1, dt * 12);
+  else if (steer * k.steer >= 0 && Math.abs(steer) > Math.abs(k.steer)) {
+    k.steer += Math.sign(steer - k.steer) * Math.min(Math.abs(steer - k.steer), HANDLING.build * dt);
+  } else {
+    // 反打时先快速回到中间，再从中间慢慢加
+    const to = steer * k.steer < 0 ? 0 : steer;
+    k.steer += (to - k.steer) * Math.min(1, dt * HANDLING.release);
+    if (Math.abs(k.steer - to) < 0.02) k.steer = to;
+  }
 
   // 漂移：按住漂移键再打方向，蓄力够了松手喷射
   if (k.drift) {
@@ -191,9 +202,9 @@ function drive(r, k, input, dt) {
 
   // 左右：打方向往两边走，弯道把车往外甩
   const ratio = clamp(k.v / max, 0, 1.3);
-  let side = k.steer * 13 * Math.min(1, ratio * 1.6);
-  if (k.drift) side = (k.drift * 11 + k.steer * 8) * Math.min(1, ratio);
-  const fling = 0.36 * k.v * k.v * now.curv * (k.ai ? 0.7 : 1);
+  let side = k.steer * (k.ai ? 13 : HANDLING.side) * Math.min(1, ratio * 1.6);
+  if (k.drift) side = (k.drift * (k.ai ? 11 : HANDLING.drift) + k.steer * (k.ai ? 8 : HANDLING.driftSteer)) * Math.min(1, ratio);
+  const fling = k.v * k.v * now.curv * (k.ai ? 0.36 * 0.7 : HANDLING.fling);
   k.d += (side - fling) * dt;
   if (Math.abs(k.d) > EDGE) {
     k.d = Math.sign(k.d) * EDGE;

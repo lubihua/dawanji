@@ -1,16 +1,16 @@
 // 页面部分：选座位、掷骰子、画棋盘和动画。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=c582b3c3e9';
-import { whenFontReady } from './pixel-canvas.js?v=c582b3c3e9';
-import { createGame, roll, move, pass, movable, choose, HANGAR, DONE } from './game.js?v=c582b3c3e9';
-import { SIZE, CELLS, colorOfCell, home, readySpot, hangarSpot, corner, spot } from './board.js?v=c582b3c3e9';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=c582b3c3e9';
-import * as fx from './effects.js?v=c582b3c3e9';
-import { nameOf } from './names.js?v=c582b3c3e9';
+import { PIXEL, ART, readArt } from './art-mode.js?v=9c270eaadd';
+import { whenFontReady } from './pixel-canvas.js?v=9c270eaadd';
+import { createGame, roll, move, pass, movable, choose, HANGAR, DONE } from './game.js?v=9c270eaadd';
+import { SIZE, CELLS, colorOfCell, home, readySpot, hangarSpot, corner, spot } from './board.js?v=9c270eaadd';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=9c270eaadd';
+import * as fx from './effects.js?v=9c270eaadd';
+import { nameOf } from './names.js?v=9c270eaadd';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=c582b3c3e9`;
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=9c270eaadd`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-ludo.${name}`)) ?? fallback; } catch { return fallback; }
 };

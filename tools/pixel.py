@@ -26,6 +26,7 @@ SOURCES = {
     "dawanji-food/pixel/chars": ("dawanji-run/chars", 112, 22),
     "dawanji-td/pixel/chars": ("dawanji-run/chars", 112, 22),
     "dawanji-kart/pixel/chars": ("dawanji-run/chars", 112, 22),
+    "dawanji-whack/pixel/heads": ("dawanji-snake/heads", 72, 22),
 }
 
 
@@ -75,7 +76,7 @@ def main():
             pixelate(Image.open(path), grid).save(target / path.name, lossless=True, method=6)
         print(f"{folder} <- {source}: {count}")
     # 美食街和大冒险的场景是渲染图：按 4×4 合成一格
-    for project in ("dawanji-food", "dawanji-run", "dawanji-td"):
+    for project in ("dawanji-food", "dawanji-run", "dawanji-td", "dawanji-whack"):
         scenes = root / project / "pixel/art"
         scenes.mkdir(parents=True, exist_ok=True)
         for path in sorted((root / project / "art").glob("*.webp")):

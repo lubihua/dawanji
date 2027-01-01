@@ -115,8 +115,7 @@ h1 img {
 .card.brown { background: #b9773a; box-shadow: 0 6px 0 #855222; }
 .card.gold { background: #d6951a; box-shadow: 0 6px 0 #99670a; }
 .card.navy { background: #3c4fb0; box-shadow: 0 6px 0 #26347a; }
-/* 九宫格之外的两个玩法各占半行 */
-.card.wide { flex-basis: calc(50% - 7px); flex-direction: row; gap: 12px; }
+.card.ember { background: #e8662c; box-shadow: 0 6px 0 #a8431a; }
 .card img { width: 54px; height: 54px; }
 .card strong { display: block; white-space: nowrap; font-size: 21px; letter-spacing: 1px; text-shadow: 0 2px 0 #0003; }
 .card small { display: block; font-size: 12px; line-height: 1.35; }
@@ -343,13 +342,12 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 @media (max-height: 500px) {
   #home { gap: 8px; }
   h1 { width: min(100%, 64vh); width: min(100%, 64dvh); }
-  /* 十一个玩法并排，不用往下滚：头像在上、名字在下 */
+  /* 十二个玩法并排，不用往下滚：头像在上、名字在下 */
   .modes { width: min(100%, 820px); flex-wrap: nowrap; gap: 6px; }
   .card { flex: 1 1 0; min-width: 0; padding: 2px 2px 4px; }
   .card img { width: 34px; height: 34px; }
   .card strong { font-size: 13px; letter-spacing: 0; }
   .card small { display: none; }
-  .card.wide { flex: 1 1 0; flex-direction: column; gap: 0; }
   header { position: absolute; left: 0; right: 0; justify-content: flex-start; gap: 10px; }
   header h2 { font-size: 18px; }
   header .sound { display: none; }
@@ -362,12 +360,12 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   #home { gap: 12px; }
   h1 { width: min(100%, 560px, 60vh); width: min(100%, 560px, 60dvh); }
   .card small { display: none; }
-  /* 十一张卡排成两排，一屏放得下 */
+  /* 十二张卡排成两排，一屏放得下 */
   .modes { width: min(100%, 960px); }
-  .card, .card.wide { flex: 0 0 calc((100% - 70px) / 6); flex-direction: column; gap: 0; }
+  .card { flex: 0 0 calc((100% - 70px) / 6); }
 }
 
-/* 竖屏手机：九宫格，简介省掉 */
+/* 竖屏手机：一行三张，简介省掉 */
 @media (orientation: portrait) and (max-height: 940px) {
   #home { gap: 12px; }
   h1 { width: min(100%, 48vh); width: min(100%, 48dvh); }
@@ -396,7 +394,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   .card strong { font-size: 14px; }
 }
 
-/* 窄的横屏手机：十一张卡并排，名字和边框再小一号 */
+/* 窄的横屏手机：十二张卡并排，名字和边框再小一号 */
 @media (max-height: 500px) and (max-width: 720px) {
   .modes { gap: 4px; }
   .card { border-width: 2px; border-radius: 12px; padding-left: 0; padding-right: 0; }
