@@ -9,7 +9,7 @@ const star = (x, y, r) => `<path d="M${x} ${y - r}L${x + r * 0.28} ${y - r * 0.2
 /** 横幅位置上的主视觉；画风切换时重画，大湾鸡和字体跟着换。 */
 function hero(pixel) {
   const font = `${pixel ? 'DWPixel, ' : ''}ui-rounded, 'PingFang SC', 'Microsoft YaHei', sans-serif`;
-  const head = (n) => `${pixel ? 'pixel/' : ''}heads/${String(n).padStart(2, '0')}.webp?v=1e4d837acf`;
+  const head = (n) => `${pixel ? 'pixel/' : ''}heads/${String(n).padStart(2, '0')}.webp?v=a816909092`;
   const words = (x, y, size, value, cls, extra) => text(x, y, size, value, cls, font, extra);
   // 戴派对帽的大湾鸡
   const chick = (n, x, y, size, hat, tilt) => `<g transform="rotate(${tilt} ${x + size / 2} ${y + size / 2})"><image href="${head(n)}" x="${x}" y="${y}" width="${size}" height="${size}"/>
@@ -48,30 +48,7 @@ function draw() {
 draw();
 new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-// 背景装饰放在首页外面；进游戏时装饰和红底一起撤掉
-const decor = document.createElement('div');
-decor.className = 'ny-decor';
-decor.setAttribute('aria-hidden', 'true');
-home.after(decor);
-const add = (cls, html = '') => {
-  const el = document.createElement('div');
-  el.className = cls;
-  el.innerHTML = html;
-  decor.append(el);
-  return el;
-};
-const lantern = (word) => `<svg viewBox="0 0 100 190"><path d="M50 0V30" stroke="#ffd23f" stroke-width="3"/><rect x="28" y="28" width="44" height="12" rx="3" fill="#ffd23f"/><ellipse cx="50" cy="84" rx="46" ry="46" fill="#f3262f" stroke="#ffd23f" stroke-width="3"/><ellipse cx="50" cy="84" rx="24" ry="46" fill="none" stroke="#ffd23f" stroke-width="2" opacity=".7"/><rect x="28" y="128" width="44" height="12" rx="3" fill="#ffd23f"/><path d="M38 140v40M50 140v48M62 140v40" stroke="#ffd23f" stroke-width="4"/>${text(50, 98, 40, word, 'ny-gold-flat', "'PingFang SC', 'Microsoft YaHei', sans-serif")}</svg>`;
-add('ny-lantern l1', lantern('元'));
-add('ny-lantern l2', lantern('旦'));
-const rand = (a, b) => a + Math.random() * (b - a);
-for (let i = 0; i < 22; i++) {
-  const coin = add('ny-fall');
-  coin.style.left = `${rand(0, 100)}%`;
-  coin.style.background = ['#ffd23f', '#ffe89a', '#f29b12'][i % 3];
-  coin.style.animationDuration = `${rand(6, 13)}s`;
-  coin.style.animationDelay = `${-rand(0, 13)}s`;
-}
-
+// 进游戏时背景图和按钮配色一起撤掉
 const dress = () => document.body.classList.toggle('ny', !home.hidden);
 dress();
 new MutationObserver(dress).observe(home, { attributes: true, attributeFilter: ['hidden'] });

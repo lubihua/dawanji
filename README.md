@@ -16,7 +16,7 @@
 - **飞行棋**：1–4 人飞行棋，可以和电脑下，带中文配音（[直接进入](https://lubihua.github.io/dawanji/ludo/)）
 - **美食街**：挑一只大湾鸡当厨师，大湾区 11 城各开一家店，做招牌点心、赚钱升级，每家 10 关（[直接进入](https://lubihua.github.io/dawanji/food/)）
 - **期待无双塔防**：大湾鸡战姜丝，放炮塔、放技能守住茶楼，10 关（[直接进入](https://lubihua.github.io/dawanji/td/)）
-- **大湾鸡卡丁车**：3D 赛车，六条大湾区赛道，漂移、氮气加速、抽道具（[直接进入](https://lubihua.github.io/dawanji/kart/)）
+- **大湾鸡卡丁车**：3D 赛车，六条大湾区赛道，漂移、氮气加速、抽道具；大湾区锦标赛十二关，赢星星解锁车身（[直接进入](https://lubihua.github.io/dawanji/kart/)）
 
 ## 本地运行
 

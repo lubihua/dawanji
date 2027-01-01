@@ -1,6 +1,6 @@
 // 一场比赛的逻辑，不碰页面。每辆车用“沿赛道走了多远 s”和“偏离中线 d（右为正）”来记。
-import { HALF, EDGE, LAPS, trackOf } from './tracks.js?v=1e4d837acf';
-import { buildTrack, sample } from './track.js?v=1e4d837acf';
+import { HALF, EDGE, LAPS, trackOf } from './tracks.js?v=a816909092';
+import { buildTrack, sample } from './track.js?v=a816909092';
 
 export const RACERS = 6;
 export const SPEEDS = { slow: { name: '慢', max: 27 }, mid: { name: '中', max: 35 }, fast: { name: '快', max: 43 } };
@@ -17,25 +17,29 @@ export const NITRO = { start: 0.4, burn: 0.4, idle: 0.05, drift: 0.22, coin: 0.0
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export function createRace({ track = 'gz', speed = 'mid', face = 1, seed = 7, laps = LAPS } = {}) {
+/**
+ * rivals：几个对手（限时赛 0 个，终极对决 1 个）。ai：对手实力。boss：对手是姜丝大王。
+ */
+export function createRace({ track = 'gz', speed = 'mid', face = 1, seed = 7, laps = LAPS, rivals = RACERS - 1, ai = { base: 0.86, range: 0.13, nitro: true }, boss = false } = {}) {
   const info = trackOf(track);
   const shape = buildTrack(info);
   let state = seed;
   const random = () => (state = (state * 48271) % 2147483647) / 2147483647;
   const faces = [face];
-  while (faces.length < RACERS) {
+  if (boss) faces.push(0); // 0 号是姜丝大王
+  while (faces.length < rivals + 1) {
     const next = 1 + Math.floor(random() * 22);
     if (!faces.includes(next)) faces.push(next);
   }
   const karts = faces.map((f, i) => {
     // 起跑格：玩家排在最后一排，一路超上去才过瘾
-    const slot = i === 0 ? RACERS - 1 : i - 1;
+    const slot = i === 0 ? rivals : i - 1;
     return {
       i, face: f, ai: i > 0,
       s: -6 - slot * 3, d: slot % 2 ? 3 : -3,
       v: 0, steer: 0, drift: 0, charge: 0, boost: 0, spin: 0, safe: 0, shield: 0, slow: 0, coins: 0,
-      item: null, roll: 0, think: 0, nitro: NITRO.start, burning: false, finished: 0, lap: 0,
-      line: (random() - 0.5) * 5, skill: 0.86 + (i / RACERS) * 0.13,
+      item: null, roll: 0, think: 0, nitro: NITRO.start, burning: false, walled: 0, drop: 5, finished: 0, lap: 0,
+      line: (random() - 0.5) * 5, skill: ai.base + (i / RACERS) * ai.range,
     };
   });
   const L = shape.length;
@@ -52,7 +56,8 @@ export function createRace({ track = 'gz', speed = 'mid', face = 1, seed = 7, la
     countdown: 3.6,
     boxes: [...row(0.18, 'box'), ...row(0.47, 'box'), ...row(0.76, 'box')],
     pads: [{ s: 0.33 * L, d: -2 }, { s: 0.62 * L, d: 2.5 }, { s: 0.9 * L, d: 0 }],
-    tarts, traps: [], shots: [], events: [], over: false,
+    tarts, traps: [], shots: [], events: [], over: false, boss, aiNitro: ai.nitro,
+    stats: { coins: 0, turbos: 0, walls: 0, hits: 0 },
   };
 }
 
@@ -73,6 +78,7 @@ const ahead = (r, a, b) => {
 function hit(r, k, why) {
   if (k.safe > 0 || k.finished) return;
   if (k.shield > 0) { k.shield = 0; k.safe = 1; r.events.push({ type: 'block', kart: k.i }); return; }
+  if (!k.i) r.stats.hits++;
   k.spin = 1.1;
   k.safe = 2.2;
   k.v *= 0.35;
@@ -127,7 +133,7 @@ function think(r, k, dt) {
   }
   if (k.nitro > 0.9 && bend < 0.008) k.burning = true;
   if (k.nitro < 0.4 || bend > 0.02) k.burning = false;
-  return { steer, drift, nitro: k.burning };
+  return { steer, drift, nitro: r.aiNitro && k.burning };
 }
 
 function drive(r, k, input, dt) {
@@ -138,6 +144,7 @@ function drive(r, k, input, dt) {
   k.shield = Math.max(0, k.shield - dt);
   k.slow = Math.max(0, k.slow - dt);
   k.roll = Math.max(0, k.roll - dt);
+  k.walled = Math.max(0, k.walled - dt);
   const steer = k.spin > 0 ? 0 : clamp(input.steer, -1, 1);
   k.steer += (steer - k.steer) * Math.min(1, dt * 12);
 
@@ -146,6 +153,7 @@ function drive(r, k, input, dt) {
     if (!input.drift || k.spin > 0 || k.v < max * 0.4) {
       if (input.drift === false && k.spin <= 0 && k.charge >= DRIFT.mini) {
         k.boost = Math.max(k.boost, k.charge >= DRIFT.big ? 1.5 : 0.8);
+        if (!k.i) r.stats.turbos++;
         r.events.push({ type: 'turbo', kart: k.i, big: k.charge >= DRIFT.big });
       }
       k.drift = 0;
@@ -189,7 +197,13 @@ function drive(r, k, input, dt) {
   k.d += (side - fling) * dt;
   if (Math.abs(k.d) > EDGE) {
     k.d = Math.sign(k.d) * EDGE;
-    if (k.v > max * 0.45) { k.v = max * 0.45; r.events.push({ type: 'wall', kart: k.i }); }
+    if (k.v > max * 0.45) {
+      k.v = max * 0.45;
+      r.events.push({ type: 'wall', kart: k.i });
+      // 贴着墙蹭算一次
+      if (!k.i && k.walled <= 0) r.stats.walls++;
+      k.walled = 1.5;
+    }
   }
   // 走内线路程短
   k.s += (k.v * dt) / clamp(1 - now.curv * k.d, 0.65, 1.35);
@@ -207,6 +221,7 @@ function pickups(r, k, dt) {
     if (t.wait > 0 || !close(t, 1.8, 1.7)) continue;
     t.wait = 6;
     if (k.coins < 10) k.coins++;
+    if (!k.i) r.stats.coins++;
     k.nitro = Math.min(1, k.nitro + NITRO.coin);
     r.events.push({ type: 'coin', kart: k.i, s: t.s, d: t.d });
   }
@@ -233,6 +248,12 @@ export function update(r, dt, input = { steer: 0, drift: false }) {
   for (const k of r.karts) {
     drive(r, k, k.ai || k.finished ? think(r, k, dt) : input, dt);
     pickups(r, k, dt);
+    // 姜丝大王跑在前面时，隔一会儿往后撒姜丝
+    if (r.boss && k.i === 1 && !k.finished && (k.drop -= dt) <= 0) {
+      const gap = ahead(r, r.karts[0].s, k.s);
+      if (gap > 6 && gap < 90) r.traps.push({ s: k.s - 4, d: k.d, owner: k.i, age: 0 });
+      k.drop = 4.5;
+    }
     const lap = Math.floor(k.s / L);
     if (lap > k.lap && !k.finished) {
       k.lap = lap;

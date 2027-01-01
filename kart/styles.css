@@ -36,6 +36,30 @@ header h1 { order: -1; width: 100%; font-size: clamp(30px, 8vw, 52px); font-styl
   .track canvas { max-width: 150px; }
 }
 
+/* 锦标赛 */
+#modes { width: max-content; max-width: 100%; margin: 0 auto 10px; }
+#modes button { padding: 8px 16px; }
+#modes button[aria-pressed="true"] { background: #7a3ae0; color: #fff; }
+#garage-open { min-height: 66px; }
+#garage-open small { display: block; font-size: 12px; opacity: .6; }
+#total { padding: 8px 16px; border: 3px solid #35303f; border-radius: 99px; background: #35303f; color: #ffe34d; }
+#cup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; max-width: 980px; margin: 0 auto; }
+@media (min-width: 700px) { #cup { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.track i { font-size: 12px; font-style: normal; opacity: .65; }
+#cup .track:disabled { filter: grayscale(1); opacity: .65; }
+#cup .track:disabled small { font-size: 13px; letter-spacing: 0; color: #35303f; }
+.checks { list-style: none; max-width: 340px; margin: 10px auto 0; text-align: left; }
+.checks li { display: flex; gap: 10px; margin: 5px 0; padding: 4px 12px; border-radius: 12px; background: #fff; font-size: 16px; }
+.checks li b { color: #ffb000; }
+.checks li.ok { background: #ffe34d; }
+.checks li.ok b { color: #e8392f; }
+#reward { margin-top: 10px; color: #7a3ae0; font-size: 17px; }
+#skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#skins button { padding: 10px 6px; white-space: normal; }
+#skins b, #skins small { display: block; }
+#skins small { font-size: 13px; opacity: .65; }
+#skins button[aria-pressed="true"] { background: #ffc22e; }
+
 /* 比赛 */
 #race { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; touch-action: none; }
 #view, #view canvas { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
@@ -46,6 +70,7 @@ body.pixel #view canvas { image-rendering: pixelated; }
 #place b { font-size: 68px; color: #ffd23a; }
 #place small { font-size: 22px; }
 #info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+#goal { background: #7a3ae0 !important; }
 #info span { padding: 2px 12px; border-radius: 99px; background: #35303fcc; font-size: 16px; font-variant-numeric: tabular-nums; }
 #pause-open { margin-left: auto; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
 #map { width: 110px; height: 110px; border-radius: 16px; background: #35303f88; }
@@ -83,6 +108,10 @@ body.turned .sheet { transform: translate(-50%, -50%) rotate(90deg) !important; 
 body.turned #result h2 { margin-bottom: 4px; font-size: 22px; }
 body.turned #result-stars { font-size: 34px; }
 body.turned #ranking { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; max-width: none; }
+body.turned #result-checks { max-width: 420px; margin-top: 4px; }
+body.turned .checks li { margin: 3px 0; padding: 2px 10px; font-size: 14px; }
+body.turned #reward { margin-top: 4px; font-size: 14px; }
+@media (max-height: 500px) { #result-checks { margin-top: 4px; } #result-checks li { margin: 3px 0; padding: 2px 10px; font-size: 14px; } }
 #item.ready { background: #ffe34d; animation: ready .5s ease-in-out infinite alternate; }
 @keyframes ready { to { box-shadow: 0 4px 0 #35303f, 0 0 24px 8px #fff27a; } }
 #item.rolling span { animation: roll .16s linear infinite; }

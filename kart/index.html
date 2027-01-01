@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>大湾鸡卡丁车</title>
-  <link rel="icon" href="chars/01.webp?v=1e4d837acf">
-  <link rel="stylesheet" href="styles.css?v=1e4d837acf">
-  <link rel="stylesheet" href="pixel/theme.css?v=1e4d837acf">
+  <link rel="icon" href="chars/01.webp?v=a816909092">
+  <link rel="stylesheet" href="styles.css?v=a816909092">
+  <link rel="stylesheet" href="pixel/theme.css?v=a816909092">
 </head>
 <body>
   <section id="home">
@@ -16,10 +16,17 @@
       <button id="sound"></button>
       <button id="help-open">玩法</button>
     </header>
+    <div class="segment" id="modes" role="group" aria-label="玩法">
+      <button data-mode="cup">大湾区锦标赛</button>
+      <button data-mode="free">自由比赛</button>
+    </div>
     <div id="setup">
       <button id="chef-open"><img alt=""><span>我的车手<small>点这里换</small></span></button>
+      <button id="garage-open"><span>车库<small></small></span></button>
       <div class="segment" id="speed" role="group" aria-label="车速"></div>
+      <span id="total"></span>
     </div>
+    <div id="cup"></div>
     <div id="tracks"></div>
   </section>
 
@@ -27,7 +34,7 @@
     <div id="view"></div>
     <div id="hud">
       <div id="place"><b></b><small>名</small></div>
-      <div id="info"><span id="lap"></span><span id="time"></span><span id="coins"></span></div>
+      <div id="info"><span id="goal" hidden></span><span id="lap"></span><span id="time"></span><span id="coins"></span></div>
       <button id="pause-open" aria-label="暂停">Ⅱ</button>
       <canvas id="map" width="200" height="200" aria-label="小地图"></canvas>
     </div>
@@ -48,6 +55,17 @@
     <h2>选一只大湾鸡当车手</h2>
     <div id="chef-grid"></div>
   </div>
+  <div class="sheet" id="garage" role="dialog" aria-label="车库" hidden>
+    <h2>车库</h2>
+    <p class="keys">锦标赛累计的星星解锁新车身，只改外观。</p>
+    <div id="skins"></div>
+  </div>
+  <div class="sheet" id="brief" role="dialog" aria-label="关卡说明" hidden>
+    <h2></h2>
+    <p class="keys"></p>
+    <ul class="checks"></ul>
+    <div class="row"><button data-close>返回</button><button id="go" class="primary">开赛</button></div>
+  </div>
   <div class="sheet" id="help" role="dialog" aria-label="玩法说明" hidden>
     <h2>怎么玩</h2>
     <ul>
@@ -56,7 +74,8 @@
       <li><b>2</b>过弯时按住“漂移”再打方向，火花变橙、变紫后松手，就会喷射加速。</li>
       <li><b>3</b>撞“？”箱子抽道具，点道具按钮使用：蛋挞冲刺、姜丝陷阱、凉茶护盾、虾饺飞弹、无双雷。</li>
       <li><b>4</b>路上的蛋挞越吃越快，橙色箭头是加速带，冲出路面会变慢。</li>
-      <li><b>5</b>第一名 3 星，第二名 2 星，第三名 1 星。</li>
+      <li><b>5</b>自由比赛：第一名 3 星，第二名 2 星，第三名 1 星。</li>
+      <li><b>6</b>锦标赛：十二关，过一关开下一关。过关 1 星，两个加分条件各 1 星。</li>
     </ul>
     <p class="keys">键盘：← → 转向，↑ 加速，空格漂移，回车用道具。</p>
     <button class="primary" data-close>知道了</button>
@@ -68,10 +87,12 @@
   <div class="sheet" id="result" role="dialog" aria-label="比赛结果" hidden>
     <h2></h2>
     <div id="result-stars"></div>
+    <ul class="checks" id="result-checks"></ul>
+    <p id="reward"></p>
     <ol id="ranking"></ol>
     <div class="row"><button id="again">再跑一次</button><button id="next" class="primary">下一条赛道</button><button id="back">换赛道</button></div>
   </div>
 
-  <script type="module" src="main.js?v=1e4d837acf"></script>
+  <script type="module" src="main.js?v=a816909092"></script>
 </body>
 </html>

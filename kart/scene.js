@@ -1,13 +1,14 @@
 // 3D 画面：赛道、风景、卡丁车和特效。只读比赛状态，不改规则。
-import * as T from './three.js?v=1e4d837acf';
-import { HALF, EDGE, trackOf } from './tracks.js?v=1e4d837acf';
-import { sample, place } from './track.js?v=1e4d837acf';
-import { PIXEL, ART } from './art-mode.js?v=1e4d837acf';
-import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=1e4d837acf';
-import { createBackdrop } from './backdrop.js?v=1e4d837acf';
-import { buildScenery, COLORS } from './scenery.js?v=1e4d837acf';
+import * as T from './three.js?v=a816909092';
+import { HALF, EDGE, trackOf } from './tracks.js?v=a816909092';
+import { sample, place } from './track.js?v=a816909092';
+import { PIXEL, ART } from './art-mode.js?v=a816909092';
+import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=a816909092';
+import { createBackdrop } from './backdrop.js?v=a816909092';
+import { buildScenery, COLORS } from './scenery.js?v=a816909092';
 
-export const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e4d837acf`;
+// 0 号是姜丝大王
+export const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a816909092` : `${ART}art/king.webp?v=a816909092`);
 
 // ---------- 车和道具 ----------
 
@@ -23,12 +24,71 @@ const shadow = () => {
   return new T.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false });
 };
 
-function buildKart(color, texture) {
+/** 解锁的车身：在普通卡丁车上加装饰，只改外观。 */
+function dressKart(body, skin, trim) {
+  const add = (material, x, y, z, sx, sy, sz) => box(body, material, x, y, z, sx, sy, sz);
+  const part = (geo, material, x, y, z, sx, sy = sx, sz = sx) => { const m = mesh(geo, material, x, y, z, body); m.scale.set(sx, sy, sz); return m; };
+  // 镜头在车尾后面，认车靠的是车尾、两侧和头顶
+  if (skin === 'gold') {
+    const gold = mat('#ffd54a', { emissive: '#7a5200' });
+    for (const x of [-1.16, 1.16]) add(gold, x, 0.92, -0.1, 0.18, 0.16, 2.5);
+    for (const x of [-1.15, 1.15]) add(gold, x, 1.75, -1.6, 0.16, 0.9, 0.8);
+    part(new T.TorusGeometry(0.5, 0.1, 6, 20), gold, 0, 3.35, -0.25, 1).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 6; i++) part(GEO.cone, gold, Math.cos((i / 6) * Math.PI * 2) * 0.5, 3.62, -0.25 + Math.sin((i / 6) * Math.PI * 2) * 0.5, 0.14, 0.45);
+  } else if (skin === 'lion') {
+    const red = mat('#e8262f', { emissive: '#500808' });
+    const gold = mat('#ffc22e', { emissive: '#5a3a00' });
+    const white = mat('#ffffff', { emissive: '#505050' });
+    const black = mat('#1a1a22');
+    // 车尾挂一个醒狮头，冲着后面的人眨眼
+    part(GEO.ball, red, 0, 1.15, -1.85, 0.72, 0.6, 0.35);
+    for (const x of [-0.3, 0.3]) { part(GEO.ball, white, x, 1.32, -2.14, 0.23); part(GEO.ball, black, x, 1.3, -2.34, 0.11); part(GEO.cone, gold, x * 2.3, 1.82, -1.85, 0.2, 0.55).rotation.z = -x; }
+    part(GEO.cone, gold, 0, 1.86, -1.95, 0.13, 0.5);
+    add(white, 0, 0.8, -2.15, 0.8, 0.16, 0.14);
+    add(gold, 0, 0.98, -2.2, 0.34, 0.16, 0.16);
+    for (let i = 0; i <= 10; i++) part(GEO.bush, i % 2 ? white : gold, Math.cos((i / 10) * Math.PI) * 0.92, 1.08 + Math.sin((i / 10) * Math.PI) * 0.72, -1.72, 0.22);
+    for (const x of [-1.18, 1.18]) for (let i = 0; i < 6; i++) part(GEO.bush, i % 2 ? white : red, x, 0.85, 0.7 - i * 0.36, 0.22);
+  } else if (skin === 'neon') {
+    const cyan = glow('#4af0ff');
+    const pink = glow('#ff4fc0');
+    for (const x of [-1.17, 1.17]) { add(cyan, x, 0.86, -0.1, 0.14, 0.14, 2.4); add(pink, x, 1.75, -1.6, 0.12, 1.4, 0.12); part(GEO.ball, cyan, x, 2.5, -1.6, 0.18); }
+    add(pink, 0, 0.95, -1.86, 2.2, 0.12, 0.08);
+    add(pink, 0, 1.64, -1.55, 2.2, 0.1, 0.7);
+    add(cyan, 0, 0.66, -1.86, 1.6, 0.1, 0.08);
+    add(cyan, 0, 0.3, -0.1, 2.3, 0.05, 3.2);
+  } else if (skin === 'dragon') {
+    const green = mat('#1fae6a', { emissive: '#06351f' });
+    const gold = mat('#ffc22e', { emissive: '#5a3a00' });
+    const red = mat('#e8262f', { emissive: '#500808' });
+    part(GEO.ball, green, 0, 1.15, 2, 0.48, 0.42, 0.62);
+    for (const x of [-0.24, 0.24]) part(GEO.ball, mat('#ffffff'), x, 1.42, 2.3, 0.14);
+    // 车尾翘起龙尾，两舷是鳞片，尾旗迎风
+    [[0, 1, -1.8, 0.38], [0.28, 1.2, -2.15, 0.33], [0.5, 1.52, -2.38, 0.28], [0.5, 1.92, -2.46, 0.23], [0.3, 2.28, -2.44, 0.18]].forEach(([x, y, z, r]) => { part(GEO.ball, green, x, y, z, r); part(GEO.cone, gold, x, y + r + 0.08, z, r * 0.45, r * 1.2); });
+    part(GEO.cone, red, 0.05, 2.62, -2.44, 0.3, 0.55).rotation.z = 0.7;
+    for (let i = 0; i < 6; i++) for (const x of [-1.2, 1.2]) part(GEO.cone, i % 2 ? gold : green, x, 1.05, 0.7 - i * 0.38, 0.2, 0.55);
+    for (const x of [-1.2, 1.2]) { add(gold, x, 1.9, -1.55, 0.08, 1.8, 0.08); add(red, x * 1.22, 2.55, -1.55, 0.5, 0.42, 0.05); add(gold, x * 1.22, 2.55, -1.59, 0.16, 0.16, 0.05); }
+  } else if (skin === 'peerless') {
+    const wing = ['#ff5a7a', '#ffb020', '#ffe34d', '#4ae08a', '#4ac8ff', '#a87aff'];
+    for (const side of [-1, 1]) {
+      wing.forEach((color, i) => {
+        const feather = add(glow(color), side * (1.35 + i * 0.1), 1.05 + i * 0.16, -0.85 - i * 0.14, 0.95 - i * 0.06, 0.1, 0.34);
+        feather.rotation.z = side * (0.25 + i * 0.07);
+      });
+    }
+    part(new T.TorusGeometry(0.75, 0.08, 6, 24), glow('#ffe34d'), 0, 3.55, -0.25, 1).rotation.x = Math.PI / 2.4;
+    add(trim, 0, 0.9, 1.2, 0.5, 0.06, 0.9);
+  }
+}
+
+const PAINT = { gold: '#e8a81a', lion: '#d81f2a', neon: '#242048', dragon: '#14804c', peerless: '#7a3ae0' };
+
+function buildKart(color, texture, skin = 'classic', scale = 1) {
   const root = new T.Group();
   const ground = mesh(new T.PlaneGeometry(3.6, 4.4).rotateX(-Math.PI / 2), shadow(), 0, 0.15, 0, root);
   ground.renderOrder = 1;
   const body = new T.Group();
   root.add(body);
+  color = PAINT[skin] || color;
   const paint = mat(color, { emissive: new T.Color(color).multiplyScalar(0.18).getStyle() });
   const dark = mat('#2a2a34');
   const trim = mat('#ffffff');
@@ -65,9 +125,10 @@ function buildKart(color, texture) {
   driver.scale.set(2.8, 2.8, 1);
   driver.position.set(0, 0.45, -0.25);
   body.add(driver);
+  dressKart(body, skin, trim);
   const bubble = mesh(new T.SphereGeometry(2.1, 16, 12), glow('#7ae8ff', { transparent: true, opacity: 0.28, depthWrite: false }), 0, 1.3, 0, root);
   bubble.visible = false;
-  return { root, body, wheels, front, driver, bubble, ground };
+  return { root, body, wheels, front, driver, bubble, ground, scale };
 }
 
 function tartMesh() {
@@ -83,7 +144,7 @@ function tartMesh() {
 
 // ---------- 总装 ----------
 
-export function createScene(canvas, race) {
+export function createScene(canvas, race, skin = 'classic') {
   const info = trackOf(race.track);
   const shape = race.shape;
   const renderer = new T.WebGLRenderer({ canvas, antialias: !PIXEL, powerPreference: 'high-performance' });
@@ -114,7 +175,9 @@ export function createScene(canvas, race) {
     }
     return textures.get(n);
   };
-  const world = buildScenery(scene, shape, info, race.karts.map((k) => faceTexture(k.face)));
+  // 看台观众固定用几只大湾鸡，限时赛没有对手也照样坐满
+  const crowd = [race.karts[0].face, 5, 10, 14, 19, 22].map(faceTexture);
+  const world = buildScenery(scene, shape, info, crowd);
   const backdrop = createBackdrop(scene, info);
 
   // 影子只烘一次：太阳和风景都不动
@@ -142,7 +205,9 @@ export function createScene(canvas, race) {
   let skid = 0;
 
   const karts = race.karts.map((k, i) => {
-    const kart = buildKart(COLORS[i], faceTexture(k.face));
+    // 车身外观只换玩家自己的；姜丝大王个头大一圈
+    const kingly = race.boss && i === 1;
+    const kart = buildKart(kingly ? '#c9a21a' : COLORS[i], faceTexture(k.face), i ? 'classic' : skin, kingly ? 1.3 : 1);
     scene.add(kart.root);
     return kart;
   });
@@ -298,7 +363,7 @@ export function createScene(canvas, race) {
       for (const w of m.front) w.rotation.y = -k.steer * 0.4;
       m.driver.material.rotation = k.steer * 0.12;
       const squash = k.slow > 0 ? 0.6 : 1;
-      m.root.scale.setScalar(squash);
+      m.root.scale.setScalar(squash * m.scale);
       m.bubble.visible = k.shield > 0;
       if (k.drift && k.charge > 0.15) {
         const color = k.charge >= 1.7 ? '#ff5ad8' : k.charge >= 0.7 ? '#ffb020' : '#7ad8ff';

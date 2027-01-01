@@ -6,22 +6,23 @@
 .ny-gold-flat { fill: #ffe89a; }
 .ny-cream { fill: #fff6dc; }
 
-body.ny { background: radial-gradient(circle at 10px 10px, #ffd23f22 0 3px, transparent 4px) 0 0 / 34px 34px, radial-gradient(ellipse at 50% 20%, #d9182f, #8d0b1c 70%, #5e0612); }
+/* 背景：跨年烟火（tools/bgart.py 渲染），横屏用宽版 */
+body.ny { background: #101a4a url(art/ny-night.webp) center bottom / cover no-repeat; }
+@media (orientation: landscape) { body.ny { background-image: url(art/ny-night-wide.webp); } }
 body.ny #home { position: relative; z-index: 1; }
 body.ny .card { border-color: #ffd86a; }
 body.ny #home button:not([aria-pressed="true"]), body.ny #home .segment { background: #fff3cf; color: #8d0b1c; box-shadow: 0 3px 0 #c9922a; }
 body.ny #home .segment button { box-shadow: none; background: transparent; }
 body.ny #home .segment button[aria-pressed="true"] { background: #d9182f; color: #ffe89a; }
 
-.ny-decor { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-#home[hidden] ~ .ny-decor { display: none; }
-.ny-lantern { position: absolute; top: -6px; width: 66px; transform-origin: 50% 0; animation: ny-swing 3s ease-in-out infinite alternate; }
-.ny-lantern svg { display: block; width: 100%; }
-.ny-lantern.l1 { left: 6px; }
-.ny-lantern.l2 { right: 6px; animation-delay: -1.5s; }
-@keyframes ny-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
-@media (min-width: 700px) { .ny-lantern { width: 110px; } .ny-lantern.l1 { left: 5%; } .ny-lantern.l2 { right: 5%; } }
-.ny-fall { position: absolute; top: -20px; width: 9px; height: 9px; border-radius: 50%; opacity: .8; animation: ny-fall linear infinite; }
-@keyframes ny-fall { from { transform: translateY(0); } to { transform: translateY(110vh); } }
-
-@media (prefers-reduced-motion: reduce) { .ny-fall { display: none; } .ny-lantern { animation: none; } }
+/* 竖屏时按钮区收紧、靠上，把底部留给背景里的大湾鸡 */
+@media (orientation: portrait) {
+  body.ny #home { gap: 9px; padding-top: max(12px, env(safe-area-inset-top)); }
+  body.ny #home > :first-child { margin-top: 0; }
+  body.ny h1 { width: min(86%, 34vh, 520px); }
+  body.ny .modes { gap: 10px 8px; width: min(100%, 520px); }
+  body.ny .card { padding: 3px 2px 5px; border-width: 3px; border-radius: 18px; }
+  body.ny .card img { width: 36px; height: 36px; }
+  body.ny .card strong { font-size: 14px; }
+  body.ny .card small { display: none; }
+}

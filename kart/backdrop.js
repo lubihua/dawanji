@@ -1,6 +1,6 @@
 // 天边的远景：分层的山、楼群剪影和城市标志，画在一圈跟着镜头走的圆筒上。
-import * as T from './three.js?v=1e4d837acf';
-import { canvasTexture, rnd, pick, shade } from './kit.js?v=1e4d837acf';
+import * as T from './three.js?v=a816909092';
+import { canvasTexture, rnd, pick, shade } from './kit.js?v=a816909092';
 
 const W = 4096;
 const H = 256;

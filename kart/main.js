@@ -1,8 +1,9 @@
-import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS, RACERS } from './game.js?v=1e4d837acf';
-import { TRACKS, trackOf } from './tracks.js?v=1e4d837acf';
-import { buildTrack, place } from './track.js?v=1e4d837acf';
-import { PIXEL, ART } from './art-mode.js?v=1e4d837acf';
-import * as sound from './sound.js?v=1e4d837acf';
+import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=a816909092';
+import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=a816909092';
+import { TRACKS, trackOf } from './tracks.js?v=a816909092';
+import { buildTrack, place } from './track.js?v=a816909092';
+import { PIXEL, ART } from './art-mode.js?v=a816909092';
+import * as sound from './sound.js?v=a816909092';
 
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => {
@@ -12,13 +13,18 @@ const save = (key, value) => { try { localStorage.setItem(`dawanji-kart.${key}`,
 
 document.body.classList.toggle('pixel', PIXEL);
 const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=1e4d837acf`;
+const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a816909092` : `${ART}art/king.webp?v=a816909092`);
 
 let chef = load('face', 1);
 if (!(chef >= 1 && chef <= 22)) chef = 1;
 let speed = load('speed', 'slow');
 if (!SPEEDS[speed]) speed = 'slow';
 const best = load('stars', {});
+const cup = load('cup', {}); // 锦标赛每关拿到的星
+let tab = load('tab', 'cup') === 'free' ? 'free' : 'cup';
+let skin = load('skin', 'classic');
+if (!SKINS.some((s) => s.id === skin && s.need <= totalStars(cup))) skin = 'classic';
+let level = null; // 正在跑的关卡；自由比赛时为 null
 sound.setMuted(load('muted', false));
 
 // ---------- 首页 ----------
@@ -37,7 +43,7 @@ function outline(ctx, shape, w, h, pad) {
   return to;
 }
 
-function trackCard(t) {
+function trackCard(t, onClick) {
   const button = document.createElement('button');
   button.className = 'track';
   button.dataset.id = t.id;
@@ -69,7 +75,7 @@ function trackCard(t) {
   name.textContent = t.name;
   const got = document.createElement('small');
   button.append(canvas, name, got);
-  button.addEventListener('click', () => start(t.id));
+  button.addEventListener('click', onClick);
   return button;
 }
 
@@ -79,11 +85,63 @@ function refreshHome() {
   for (const b of $('speed').children) b.setAttribute('aria-pressed', String(b.dataset.speed === speed));
   for (const card of $('tracks').children) {
     const n = best[card.dataset.id] || 0;
-    card.querySelector('small').textContent = '★'.repeat(n) + '☆'.repeat(3 - n);
+    card.querySelector('small').textContent = starText(n);
   }
+  const cupTab = tab === 'cup';
+  for (const b of $('modes').children) b.setAttribute('aria-pressed', String(b.dataset.mode === tab));
+  $('cup').hidden = !cupTab;
+  $('tracks').hidden = cupTab;
+  $('speed').hidden = cupTab;
+  $('total').hidden = !cupTab;
+  $('total').textContent = `★ ${totalStars(cup)} / ${LEVELS.length * 3}`;
+  $('garage-open').querySelector('small').textContent = SKINS.find((s) => s.id === skin).name;
+  LEVELS.forEach((l, i) => {
+    const card = $('cup').children[i];
+    const open = unlocked(cup, l.id);
+    card.disabled = !open;
+    card.querySelector('small').textContent = open ? starText(cup[l.id] || 0) : '未解锁 · 先过上一关';
+  });
+}
+const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+function levelCard(l) {
+  const card = trackCard(trackOf(l.track), () => brief(l));
+  card.dataset.level = l.id;
+  delete card.dataset.id;
+  card.querySelector('b').textContent = `${l.id}. ${TYPES[l.type]}`;
+  const where = document.createElement('i');
+  where.textContent = `${trackOf(l.track).name} · ${SPEEDS[l.speed].name}速`;
+  card.insertBefore(where, card.querySelector('small'));
+  return card;
 }
 
-for (const t of TRACKS) $('tracks').append(trackCard(t));
+function checklist(ul, checks, done) {
+  ul.textContent = '';
+  checks.forEach((c, i) => {
+    const li = document.createElement('li');
+    const mark = document.createElement('b');
+    mark.textContent = done ? (c.ok ? '★' : '☆') : '★';
+    const text = document.createElement('span');
+    text.textContent = `${i ? '加分' : '过关'}：${c.text}`;
+    if (done && c.ok) li.className = 'ok';
+    li.append(mark, text);
+    ul.append(li);
+  });
+}
+
+let picked = null;
+function brief(l) {
+  picked = l;
+  $('brief').querySelector('h2').textContent = `第 ${l.id} 关 · ${TYPES[l.type]}`;
+  const note = { time: '单人计时，没有对手。', boss: '一对一！姜丝大王会往后撒姜丝。', drift: '过弯按住漂移，火花变橙后松手算一次。', tarts: '蛋挞吃掉几秒后会再长出来。', rank: '' }[l.type];
+  $('brief').querySelector('p').textContent = `${trackOf(l.track).name} · ${SPEEDS[l.speed].name}速 · 2 圈。${note}`;
+  checklist($('brief').querySelector('ul'), [goalText(l), ...l.bonus.map(bonusText)].map((text) => ({ text })), false);
+  open('brief');
+}
+
+for (const t of TRACKS) $('tracks').append(trackCard(t, () => { level = null; start(t.id); }));
+for (const l of LEVELS) $('cup').append(levelCard(l));
+for (const b of $('modes').children) b.addEventListener('click', () => { tab = b.dataset.mode; save('tab', tab); refreshHome(); });
 for (const [key, value] of Object.entries(SPEEDS)) {
   const b = document.createElement('button');
   b.dataset.speed = key;
@@ -102,7 +160,7 @@ for (let n = 1; n <= 22; n++) {
   $('chef-grid').append(b);
 }
 
-const sheets = ['chefs', 'help', 'pause', 'result'];
+const sheets = ['chefs', 'help', 'pause', 'result', 'garage', 'brief'];
 function open(id) {
   for (const s of sheets) $(s).hidden = s !== id;
   $('shade').hidden = false;
@@ -121,7 +179,26 @@ $('chef-open').addEventListener('click', () => {
 });
 $('help-open').addEventListener('click', () => open('help'));
 $('help').querySelector('[data-close]').addEventListener('click', close);
-$('shade').addEventListener('click', () => { if (!$('chefs').hidden || !$('help').hidden) close(); });
+$('brief').querySelector('[data-close]').addEventListener('click', close);
+$('go').addEventListener('click', () => { level = picked; start(level.track); });
+$('shade').addEventListener('click', () => { if (mode === 'home') close(); });
+$('garage-open').addEventListener('click', () => {
+  $('skins').textContent = '';
+  for (const s of SKINS) {
+    const b = document.createElement('button');
+    b.dataset.skin = s.id;
+    b.disabled = totalStars(cup) < s.need;
+    b.setAttribute('aria-pressed', String(s.id === skin));
+    const name = document.createElement('b');
+    name.textContent = s.name;
+    const need = document.createElement('small');
+    need.textContent = b.disabled ? `还差星星 · ${s.need} 星解锁` : s.id === skin ? '使用中' : '点击换上';
+    b.append(name, need);
+    b.addEventListener('click', () => { skin = s.id; save('skin', skin); close(); refreshHome(); });
+    $('skins').append(b);
+  }
+  open('garage');
+});
 $('sound').addEventListener('click', () => { sound.setMuted(!sound.muted); save('muted', sound.muted); sound.unlock(); refreshHome(); });
 
 // ---------- 比赛 ----------
@@ -201,14 +278,14 @@ async function start(trackId) {
   release();
   layout();
   try {
-    createScene ||= (await import('./scene.js?v=1e4d837acf')).createScene;
+    createScene ||= (await import('./scene.js?v=a816909092')).createScene;
     // 让“铺设中”先画出来再开始搭场景
     await new Promise((resolve) => setTimeout(resolve, 30));
     if (mine !== raceId) return;
-    race = createRace({ track: trackId, speed, face: chef, seed: 1 + Math.floor(Math.random() * 1e6) });
+    race = createRace({ ...(level ? raceOptions(level) : { track: trackId, speed }), face: chef, seed: 1 + Math.floor(Math.random() * 1e6) });
     const canvas = document.createElement('canvas');
     $('view').append(canvas);
-    scene3d = createScene(canvas, race);
+    scene3d = createScene(canvas, race, skin);
     scene3d.render(0);
   } catch (error) {
     console.error(error);
@@ -218,9 +295,11 @@ async function start(trackId) {
   }
   for (const key of Object.keys(shown)) delete shown[key];
   minimap = makeMap(race);
+  $('goal').hidden = !level;
+  $('place').hidden = race.karts.length < 2;
   mode = 'race';
   $('loading').hidden = true;
-  toast(turned ? '请把手机横过来拿' : `${trackOf(trackId).name} · 共 ${race.laps} 圈`, 2200);
+  toast(turned ? '请把手机横过来拿' : level ? `目标：${goalText(level)}` : `${trackOf(trackId).name} · 共 ${race.laps} 圈`, 2200);
 }
 
 /** 小地图底图只画一次。 */
@@ -257,12 +336,11 @@ function drawMap() {
   }
 }
 
-const clockText = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
-
 function refreshHud() {
   const me = race.karts[0];
   put('place', rank(race, me), (v) => { $('place').firstElementChild.textContent = v; $('place').lastElementChild.textContent = '名'; });
   put('lap', Math.max(1, Math.min(race.laps, me.lap + 1)), (v) => { $('lap').textContent = `圈 ${v}/${race.laps}`; });
+  if (level) put('goal', progressText(level, race), (v) => { $('goal').textContent = v; });
   put('time', clockText(race.time), (v) => { $('time').textContent = v; });
   put('coins', me.coins, (v) => { $('coins').textContent = `蛋挞 ${v}/10`; });
   const rolling = me.item && me.roll > 0;
@@ -317,18 +395,36 @@ function finish() {
   sound.stopEngine();
   release();
   const place1 = rank(race, race.karts[0]);
-  const won = stars(race);
-  const id = race.track;
-  if (won > (best[id] || 0)) { best[id] = won; save('stars', best); }
+  const result = level ? judge(level, race) : null;
+  const won = result ? result.stars : stars(race);
+  let reward = '';
+  if (level) {
+    const before = totalStars(cup);
+    if (won > (cup[level.id] || 0)) { cup[level.id] = won; save('cup', cup); }
+    const got = SKINS.filter((s) => s.need > before && s.need <= totalStars(cup));
+    if (got.length) reward = `解锁新车身：${got.map((s) => s.name).join('、')}！到车库换上`;
+    else if (result.passed && level.id === LEVELS.length) reward = '恭喜！你是大湾区车王！';
+  } else if (won > (best[race.track] || 0)) { best[race.track] = won; save('stars', best); }
+  const solo = race.karts.length < 2;
   sound.play(won ? 'win' : 'lose');
-  toast(`冲线！第 ${place1} 名`, 2000);
+  toast(solo ? '冲线！' : `冲线！第 ${place1} 名`, 2000);
   const mine = raceId;
   const done = race;
   setTimeout(() => {
     if (mine !== raceId || mode !== 'result') return;
-    $('result').querySelector('h2').textContent = place1 === 1 ? '冠军！' : `第 ${place1} 名`;
-    $('result-stars').textContent = '★'.repeat(won) + '☆'.repeat(3 - won);
+    $('result').querySelector('h2').textContent = result ? (result.passed ? `第 ${level.id} 关过关！` : '差一点，再试一次') : place1 === 1 ? '冠军！' : `第 ${place1} 名`;
+    $('result-stars').textContent = starText(won);
+    $('result-checks').hidden = !result;
+    if (result) checklist($('result-checks'), result.checks, true);
+    $('reward').textContent = reward;
+    $('reward').hidden = !reward;
     $('ranking').textContent = '';
+    $('ranking').hidden = !!result;
+    // 锦标赛没过关或已经是最后一关时，没有“下一关”
+    $('next').hidden = !!result && (level.id === LEVELS.length || !unlocked(cup, level.id + 1));
+    $('next').textContent = result ? '下一关' : '下一条赛道';
+    $('again').textContent = result ? '再试一次' : '再跑一次';
+    $('back').textContent = result ? '返回关卡' : '换赛道';
     standings(done).forEach((k, i) => {
       const li = document.createElement('li');
       if (!k.i) li.className = 'me';
@@ -354,7 +450,9 @@ $('restart').addEventListener('click', () => start(race.track));
 $('again').addEventListener('click', () => start(race.track));
 $('quit').addEventListener('click', leave);
 $('back').addEventListener('click', leave);
-$('next').addEventListener('click', () => start(TRACKS[(TRACKS.findIndex((t) => t.id === race.track) + 1) % TRACKS.length].id));
+$('next').addEventListener('click', () => {
+  if (level) { level = LEVELS[level.id]; start(level.track); } else start(TRACKS[(TRACKS.findIndex((t) => t.id === race.track) + 1) % TRACKS.length].id);
+});
 
 // ---------- 操作 ----------
 
