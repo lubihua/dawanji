@@ -1,15 +1,15 @@
 // 页面部分：首页、操作、伪 3D 画面、声音。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=4feeed991d';
-import { blocky } from './pixel-canvas.js?v=4feeed991d';
-import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=4feeed991d';
-import { icon, sprite } from './art.js?v=4feeed991d';
-import { SPRITES } from './sprites.js?v=4feeed991d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=2718c7f293';
+import { blocky } from './pixel-canvas.js?v=2718c7f293';
+import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=2718c7f293';
+import { icon, sprite } from './art.js?v=2718c7f293';
+import { SPRITES } from './sprites.js?v=2718c7f293';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=4feeed991d`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=2718c7f293`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-parkour.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -65,7 +65,7 @@ function picture(name) {
     entry.ready = true;
   };
   image.onerror = () => { art.delete(name); };
-  image.src = `art/${name}.webp?v=4feeed991d`;
+  image.src = `art/${name}.webp?v=2718c7f293`;
   return entry;
 }
 const cityArt = (city) => [...Object.keys(SPRITES).filter((n) => n.startsWith(`${THEMES[city].key}-`)), `${THEMES[city].key}-sky`, 'barrier', 'gate'];

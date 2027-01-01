@@ -1,10 +1,10 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=4feeed991d';
-import { whenFontReady } from './pixel-canvas.js?v=4feeed991d';
-import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=4feeed991d';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=4feeed991d';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=4feeed991d';
-import { paint, spots, seatPoint, createFx, preload } from './kitchen.js?v=4feeed991d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=2718c7f293';
+import { whenFontReady } from './pixel-canvas.js?v=2718c7f293';
+import { createShift, start, tap, tapTray, update, progress, stars } from './game.js?v=2718c7f293';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf } from './levels.js?v=2718c7f293';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=2718c7f293';
+import { paint, spots, seatPoint, createFx, preload } from './kitchen.js?v=2718c7f293';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -33,8 +33,9 @@ const earned = (city) => save.stars[city].reduce((a, b) => a + b, 0);
 const total = () => CITIES.reduce((a, c) => a + earned(c.id), 0);
 const opened = (city, n) => n === 0 || save.stars[city][n - 1] > 0;
 let city = 'gz'; // 选关页正在看哪一家
+let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
 
-if (PIXEL) document.querySelectorAll('#map img').forEach((img) => { img.src = ART + img.getAttribute('src'); });
+if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
 // ---- 画面大小：固定高 900，竖着拿手机时整个转 90° ----
 const stage = $('#stage');
@@ -79,12 +80,26 @@ function toast(text) {
   toastTimer = setTimeout(() => { box.hidden = true; }, 2200);
 }
 
+/** 第二页的图翻到了才下载。 */
+function showPage() {
+  document.querySelectorAll('.shop').forEach((shop) => {
+    shop.hidden = Number(shop.dataset.page) !== page;
+    const img = shop.querySelector('img');
+    if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
+  });
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=2718c7f293`;
+  if ($('#town').getAttribute('src') !== town) $('#town').src = town;
+  $('#boss').hidden = page !== 1;
+  $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';
+}
+
 function showMap() {
   shift = null;
   hush();
   panel(null);
   $('#map').hidden = false;
   $('#kitchen').hidden = true;
+  showPage();
   $('#wallet').textContent = `¥ ${save.wallet}`;
   $('#total').textContent = `★ ${total()}`;
   for (const c of CITIES) $(`#${c.id}-note`).textContent = `★ ${earned(c.id)}/30`;
@@ -257,6 +272,7 @@ function frame(now) {
 
 // ---- 按钮 ----
 for (const c of CITIES) $(`#${c.id}`).onclick = () => { unlock(); city = c.id; showLevels(); };
+$('#turn').onclick = () => { page = 3 - page; store('page', page); showPage(); };
 $('#levels-close').onclick = () => panel(null);
 $('#levels-shop').onclick = () => showShop(showLevels);
 $('#shop-close').onclick = () => after();

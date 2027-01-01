@@ -21,6 +21,14 @@ button:disabled { opacity: .5; cursor: default; }
 #fs { left: calc(50% + 188px); top: -24px; }
 #mo { left: calc(50% - 482px); top: 298px; }
 #sz { left: calc(50% - 22px); top: 298px; }
+/* 第二页（和 LOTS2 一致） */
+#zh { left: calc(50% - 782px); top: -24px; }
+#dg { left: calc(50% - 342px); top: -24px; }
+#hz { left: calc(50% + 98px); top: -24px; }
+#zs { left: calc(50% - 602px); top: 298px; }
+#jm { left: calc(50% - 162px); top: 298px; }
+#zq { left: calc(50% + 278px); top: 298px; }
+#turn { position: absolute; left: 24px; bottom: 30px; z-index: 2; background: #ffc22e; }
 .sign { position: absolute; left: 50%; top: 476px; transform: translateX(-50%); display: block; padding: 8px 26px; border: 5px solid #35303f; border-radius: 22px; background: #ffc22e; white-space: nowrap; line-height: 1.2; box-shadow: 0 7px 0 #35303f; }
 .sign b { display: block; font-size: 44px; }
 .sign small { font-size: 34px; }

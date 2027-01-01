@@ -278,7 +278,8 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   flex-direction: column;
   padding: max(4px, env(safe-area-inset-top)) 4px max(10px, env(safe-area-inset-bottom));
 }
-#total { min-width: 70px; font-size: 14px; color: var(--red); }
+.tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+#total { min-width: 70px; text-align: right; font-size: 14px; color: var(--red); }
 :root[data-theme="dark"] #total { color: var(--orange); }
 #levels { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; list-style: none; padding: 16px 0; }
 #levels li { display: flex; flex-direction: column; align-items: center; width: 80px; margin: 0 auto 10px; }

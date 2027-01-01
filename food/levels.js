@@ -1,7 +1,7 @@
-// 五座城市的菜、关卡和升级。
+// 大湾区 11 座城市的菜、关卡和升级。
 
 // 每家店四样东西，按出现顺序：第一样、饮品、第二样（和第一样用同一种灶）、另一种灶的一样。
-// 五家店同一个位置上的菜火候和价钱一样，换的是花样。
+// 各家店同一个位置上的菜火候一样，换的是花样；越靠后的城市价钱越高。
 const ROLES = [
   { station: 'steam', cook: 5, burn: 7, price: 12 },
   { station: 'tea', cook: 1.5, burn: Infinity, price: 6 },
@@ -21,6 +21,18 @@ const shops = [
     dishes: [['tart', '葡挞'], ['coffee', '咖啡'], ['almond', '杏仁饼'], ['porkbun', '猪扒包']] },
   { id: 'sz', name: '深圳大排档', wall: 'wall-sz', pot: 'pot-sz', a: { art: 'grill', name: '烤架', verb: '烤' }, b: { art: 'soup', name: '砂锅' },
     dishes: [['pigeon', '烤乳鸽'], ['lemontea', '柠檬茶'], ['oyster', '生蚝'], ['coconut', '椰子鸡']] },
+  { id: 'zh', name: '珠海海鲜档', wall: 'wall-zh', pot: 'pot-zh', a: { art: 'steamer', name: '蒸笼', verb: '蒸' }, b: { art: 'grill', name: '烤架' },
+    dishes: [['scallop', '蒜蓉扇贝'], ['coconutmilk', '椰汁'], ['crab', '清蒸膏蟹'], ['squid', '烤鱿鱼']] },
+  { id: 'dg', name: '东莞腊味铺', wall: 'wall-dg', pot: 'pot-dg', a: { art: 'steamer', name: '蒸笼', verb: '蒸' }, b: { art: 'soup', name: '汤锅' },
+    dishes: [['sausage', '腊肠'], ['soymilk', '豆浆'], ['fishbun', '鱼包'], ['laifen', '厚街濑粉']] },
+  { id: 'hz', name: '惠州客家菜', wall: 'wall-hz', pot: 'pot-hz', a: { art: 'steamer', name: '蒸笼', verb: '蒸' }, b: { art: 'pan', name: '煎锅' },
+    dishes: [['kourou', '梅菜扣肉'], ['chrysanthemum', '菊花茶'], ['saltchicken', '盐焗鸡'], ['tofu', '酿豆腐']] },
+  { id: 'zs', name: '中山茶果铺', wall: 'wall-zs', pot: 'pot-zs', a: { art: 'steamer', name: '蒸笼', verb: '蒸' }, b: { art: 'pan', name: '煎锅' },
+    dishes: [['chaguo', '茶果'], ['plum', '酸梅汤'], ['fish', '脆肉鲩'], ['tarocake', '芋头糕']] },
+  { id: 'jm', name: '江门烧鹅档', wall: 'wall-jm', pot: 'pot-jm', a: { art: 'steamer', name: '蒸笼', verb: '蒸' }, b: { art: 'grill', name: '烤架' },
+    dishes: [['ribs', '陈皮骨'], ['cane', '甘蔗汁'], ['eelrice', '黄鳝饭'], ['goose', '烧鹅']] },
+  { id: 'zq', name: '肇庆裹蒸铺', wall: 'wall-zq', pot: 'pot-zq', a: { art: 'steamer', name: '蒸笼', verb: '蒸' }, b: { art: 'soup', name: '砂锅' },
+    dishes: [['zongzi', '裹蒸粽'], ['osmanthus', '桂花茶'], ['qianshi', '芡实糕'], ['veggie', '鼎湖上素']] },
 ];
 
 export const DISHES = {};
@@ -31,7 +43,7 @@ export const CITIES = shops.map((shop, k) => ({
     return id;
   }),
   // 越往后的城市客人来得稍密、耐心稍差
-  rush: 1 - 0.015 * k,
+  rush: Math.max(0.92, 1 - 0.015 * k),
 }));
 export const cityOf = (id) => CITIES.find((c) => c.id === id) || CITIES[0];
 

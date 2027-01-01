@@ -1,5 +1,5 @@
 // 连连看的界面：点两张相同、且连线不超过两个弯的牌来消除。
-import { createBoard, findPath, findMove, reshuffle, nextCombo } from './logic.js?v=4feeed991d';
+import { createBoard, findPath, findMove, reshuffle, nextCombo } from './logic.js?v=2718c7f293';
 
 // size 是 [短边, 长边]，开局时按屏幕方向决定哪个是列数。
 // 对数不超过图片张数（20），所以每局里每种角色只出现一对，不会重复。
@@ -62,10 +62,11 @@ export function startGame({ stage, board: boardEl, line, level, set, ui }) {
     });
   }
 
-  // 第一次操作才开始计时；页面切到后台时不累加。
+  // 第一次操作才开始计时；页面切到后台或在看说明时不累加。
   function startClock() {
     state.timer ??= setInterval(() => {
-      if (document.hidden) return;
+      // 看玩法说明时也不计时
+      if (document.hidden || document.querySelector('#help')?.hidden === false) return;
       state.seconds++;
       stats();
     }, 1000);
