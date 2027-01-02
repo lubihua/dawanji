@@ -320,7 +320,7 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
 }
 #toast.show { opacity: 1; }
 
-#win, #help, #setup, #backup {
+#win, #help, #setup, #backup, #share {
   position: fixed;
   top: 0;
   right: 0;
@@ -331,6 +331,23 @@ main { position: relative; flex: 1; min-height: 0; margin: 2px 0 6px; }
   overflow: auto;
   background: #20101880;
   z-index: 10;
+}
+/* 海报整张看得全，长按能保存、能识别二维码 */
+#share .sheet { padding: 10px 12px; text-align: center; }
+#share .sheet img { display: block; width: auto; max-width: min(360px, 100%); height: auto; max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); margin: 0 auto; border-radius: 16px; -webkit-touch-callout: default; }
+#share p { margin: 6px 0; font-size: 13px; }
+#share a { padding: 6px 18px; border-radius: 999px; text-decoration: none; font-weight: 700; }
+/* 手机横屏：说明和按钮放到海报旁边，海报占满高度，二维码才够大 */
+@media (orientation: landscape) and (max-height: 500px) {
+  #share { padding: 8px; }
+  #share .sheet { display: flex; align-items: center; gap: 14px; padding: 6px 14px 6px 6px; }
+  #share .sheet img { max-height: calc(100vh - 38px); max-height: calc(100dvh - 38px); }
+  #share .side { max-width: 240px; }
+}
+/* 窄屏：首页底下五个小按钮挤在一行 */
+@media (max-width: 420px) {
+  #home .row { gap: 6px; }
+  #home .row button { padding-left: 10px; padding-right: 10px; }
 }
 .sheet {
   margin: auto;
