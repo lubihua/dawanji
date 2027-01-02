@@ -1,15 +1,15 @@
 // 页面部分：首页、操作、画面、声音。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=a0ddebadf8';
-import { whenFontReady } from './pixel-canvas.js?v=a0ddebadf8';
-import { createGame, tick, turn, stepTime, opposite, limitOf, COUNT, LEVELS, SPEEDS } from './game.js?v=a0ddebadf8';
-import { icon, sprite } from './art.js?v=a0ddebadf8';
-import { nameOf } from './names.js?v=a0ddebadf8';
+import { PIXEL, ART, readArt } from './art-mode.js?v=8703cce9c9';
+import { whenFontReady } from './pixel-canvas.js?v=8703cce9c9';
+import { createGame, tick, turn, stepTime, opposite, limitOf, COUNT, LEVELS, SPEEDS } from './game.js?v=8703cce9c9';
+import { icon, sprite } from './art.js?v=8703cce9c9';
+import { nameOf } from './names.js?v=8703cce9c9';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=a0ddebadf8`;
+const src = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=8703cce9c9`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-snake.${name}`)) ?? fallback; } catch { return fallback; }
 };
