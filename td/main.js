@@ -1,11 +1,11 @@
 // 页面部分：选关、战场上的按钮和弹窗。塔防逻辑在 game.js，画面在 view.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=163b589d3d';
-import { whenFontReady } from './pixel-canvas.js?v=163b589d3d';
-import { createGame, update, build, upgrade, sell, callWave, unleash, cast, grab, skillReady, upgradeCost, sellValue, stars, EARLY_BONUS } from './game.js?v=163b589d3d';
-import { MAPS, TOWERS, LEVELS, ENEMIES, ULT, SKILLS, ACES, MAX_LEVEL } from './levels.js?v=163b589d3d';
-import { unlock, play, setMuted, muted } from './sound.js?v=163b589d3d';
-import { paint, createFx, preload, faceOf } from './view.js?v=163b589d3d';
-import { nameOf } from './names.js?v=163b589d3d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=b274d8e9a4';
+import { whenFontReady } from './pixel-canvas.js?v=b274d8e9a4';
+import { createGame, update, build, upgrade, sell, callWave, unleash, cast, grab, skillReady, upgradeCost, sellValue, stars, EARLY_BONUS } from './game.js?v=b274d8e9a4';
+import { MAPS, TOWERS, LEVELS, ENEMIES, ULT, SKILLS, ACES, MAX_LEVEL } from './levels.js?v=b274d8e9a4';
+import { unlock, play, setMuted, muted } from './sound.js?v=b274d8e9a4';
+import { paint, createFx, preload, faceOf } from './view.js?v=b274d8e9a4';
+import { nameOf } from './names.js?v=b274d8e9a4';
 
 const FACES = 22;
 const $ = (s) => document.querySelector(s);
@@ -23,7 +23,7 @@ const record = LEVELS.map((_, i) => Math.min(3, Number(load('stars', [])[i]) || 
 let chief = load('chief', 1);
 if (!(chief >= 1 && chief <= FACES)) chief = 1;
 setMuted(load('muted', false) === true);
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=163b589d3d`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b274d8e9a4`;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -80,7 +80,7 @@ function showHome() {
   grid.textContent = '';
   LEVELS.forEach((level, n) => {
     const button = element('button', 'level');
-    const thumb = `${ART}art/thumb-${level.map + 1}.webp?v=163b589d3d`;
+    const thumb = `${ART}art/thumb-${level.map + 1}.webp?v=b274d8e9a4`;
     button.style.backgroundImage = `url(${thumb})`;
     button.append(element('b', '', `${n + 1}${level.boss ? ' 姜王' : ''}`), element('span', '', MAPS[level.map].name), element('small', '', '★'.repeat(record[n]) + '☆'.repeat(3 - record[n])));
     button.onclick = () => { unlock(); begin(n); };
@@ -93,7 +93,7 @@ function parade() {
   const box = $('#parade');
   box.textContent = '';
   const chickens = [chief, ...[1, 2, 3, 4, 5].map((i) => ((chief + i * 4 - 1) % FACES) + 1)].slice(0, 4);
-  [...chickens.map(face), ...['shred', 'slice', 'old'].map((n) => `${ART}art/e-${n}.webp?v=163b589d3d`)].forEach((src, i) => {
+  [...chickens.map(face), ...['shred', 'slice', 'old'].map((n) => `${ART}art/e-${n}.webp?v=b274d8e9a4`)].forEach((src, i) => {
     const img = element('img');
     img.src = src;
     img.alt = '';

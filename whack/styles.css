@@ -94,15 +94,15 @@ body.pixel .hole, body.pixel .hole:active:not(:disabled) { border: 0; border-ima
 body.nav button:not(.hole):focus, body.nav a:focus { outline: 4px solid #00b7ff; outline-offset: 3px; }
 #pad-note { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20; padding: 6px 18px; border-radius: 99px; background: #35303fe6; color: #fff; font-size: 14px; pointer-events: none; }
 /* 每关的店堂 */
-#game[data-level="1"] { background-image: url(art/wall.webp?v=163b589d3d); } body.pixel #game[data-level="1"] { background-image: url(pixel/art/wall.webp?v=163b589d3d); }
-#game[data-level="2"] { background-image: url(art/wall-hk.webp?v=163b589d3d); } body.pixel #game[data-level="2"] { background-image: url(pixel/art/wall-hk.webp?v=163b589d3d); }
-#game[data-level="3"] { background-image: url(art/wall-fs.webp?v=163b589d3d); } body.pixel #game[data-level="3"] { background-image: url(pixel/art/wall-fs.webp?v=163b589d3d); }
-#game[data-level="4"] { background-image: url(art/wall-mo.webp?v=163b589d3d); } body.pixel #game[data-level="4"] { background-image: url(pixel/art/wall-mo.webp?v=163b589d3d); }
-#game[data-level="5"] { background-image: url(art/wall-sz.webp?v=163b589d3d); } body.pixel #game[data-level="5"] { background-image: url(pixel/art/wall-sz.webp?v=163b589d3d); }
-#game[data-level="6"] { background-image: url(art/wall-zh.webp?v=163b589d3d); } body.pixel #game[data-level="6"] { background-image: url(pixel/art/wall-zh.webp?v=163b589d3d); }
-#game[data-level="7"] { background-image: url(art/wall-dg.webp?v=163b589d3d); } body.pixel #game[data-level="7"] { background-image: url(pixel/art/wall-dg.webp?v=163b589d3d); }
-#game[data-level="8"] { background-image: url(art/wall-hz.webp?v=163b589d3d); } body.pixel #game[data-level="8"] { background-image: url(pixel/art/wall-hz.webp?v=163b589d3d); }
-#game[data-level="9"] { background-image: url(art/wall-zs.webp?v=163b589d3d); } body.pixel #game[data-level="9"] { background-image: url(pixel/art/wall-zs.webp?v=163b589d3d); }
-#game[data-level="10"] { background-image: url(art/wall-jm.webp?v=163b589d3d); } body.pixel #game[data-level="10"] { background-image: url(pixel/art/wall-jm.webp?v=163b589d3d); }
-#game[data-level="11"] { background-image: url(art/wall-zq.webp?v=163b589d3d); } body.pixel #game[data-level="11"] { background-image: url(pixel/art/wall-zq.webp?v=163b589d3d); }
-#game[data-level="12"] { background-image: url(art/wall.webp?v=163b589d3d); } body.pixel #game[data-level="12"] { background-image: url(pixel/art/wall.webp?v=163b589d3d); }
+#game[data-level="1"] { background-image: url(art/wall.webp?v=b274d8e9a4); } body.pixel #game[data-level="1"] { background-image: url(pixel/art/wall.webp?v=b274d8e9a4); }
+#game[data-level="2"] { background-image: url(art/wall-hk.webp?v=b274d8e9a4); } body.pixel #game[data-level="2"] { background-image: url(pixel/art/wall-hk.webp?v=b274d8e9a4); }
+#game[data-level="3"] { background-image: url(art/wall-fs.webp?v=b274d8e9a4); } body.pixel #game[data-level="3"] { background-image: url(pixel/art/wall-fs.webp?v=b274d8e9a4); }
+#game[data-level="4"] { background-image: url(art/wall-mo.webp?v=b274d8e9a4); } body.pixel #game[data-level="4"] { background-image: url(pixel/art/wall-mo.webp?v=b274d8e9a4); }
+#game[data-level="5"] { background-image: url(art/wall-sz.webp?v=b274d8e9a4); } body.pixel #game[data-level="5"] { background-image: url(pixel/art/wall-sz.webp?v=b274d8e9a4); }
+#game[data-level="6"] { background-image: url(art/wall-zh.webp?v=b274d8e9a4); } body.pixel #game[data-level="6"] { background-image: url(pixel/art/wall-zh.webp?v=b274d8e9a4); }
+#game[data-level="7"] { background-image: url(art/wall-dg.webp?v=b274d8e9a4); } body.pixel #game[data-level="7"] { background-image: url(pixel/art/wall-dg.webp?v=b274d8e9a4); }
+#game[data-level="8"] { background-image: url(art/wall-hz.webp?v=b274d8e9a4); } body.pixel #game[data-level="8"] { background-image: url(pixel/art/wall-hz.webp?v=b274d8e9a4); }
+#game[data-level="9"] { background-image: url(art/wall-zs.webp?v=b274d8e9a4); } body.pixel #game[data-level="9"] { background-image: url(pixel/art/wall-zs.webp?v=b274d8e9a4); }
+#game[data-level="10"] { background-image: url(art/wall-jm.webp?v=b274d8e9a4); } body.pixel #game[data-level="10"] { background-image: url(pixel/art/wall-jm.webp?v=b274d8e9a4); }
+#game[data-level="11"] { background-image: url(art/wall-zq.webp?v=b274d8e9a4); } body.pixel #game[data-level="11"] { background-image: url(pixel/art/wall-zq.webp?v=b274d8e9a4); }
+#game[data-level="12"] { background-image: url(art/wall.webp?v=b274d8e9a4); } body.pixel #game[data-level="12"] { background-image: url(pixel/art/wall.webp?v=b274d8e9a4); }

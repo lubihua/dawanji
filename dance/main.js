@@ -1,17 +1,17 @@
 // 页面部分：选歌、导入、播放、画面和按键。节拍分析在 chart.js，判定在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=163b589d3d';
-import { blocky } from './pixel-canvas.js?v=163b589d3d';
-import { makeChart, DIFFICULTY } from './chart.js?v=163b589d3d';
-import { createGame, hit, update, grade } from './game.js?v=163b589d3d';
-import { practice, RATE } from './practice.js?v=163b589d3d';
-import { jasmine } from './jasmine.js?v=163b589d3d';
-import { saveSong, loadSong, removeSong } from './store.js?v=163b589d3d';
-import { nameOf } from './names.js?v=163b589d3d';
+import { PIXEL, ART, readArt } from './art-mode.js?v=b274d8e9a4';
+import { blocky } from './pixel-canvas.js?v=b274d8e9a4';
+import { makeChart, DIFFICULTY } from './chart.js?v=b274d8e9a4';
+import { createGame, hit, update, grade } from './game.js?v=b274d8e9a4';
+import { practice, RATE } from './practice.js?v=b274d8e9a4';
+import { jasmine } from './jasmine.js?v=b274d8e9a4';
+import { saveSong, loadSong, removeSong } from './store.js?v=b274d8e9a4';
+import { nameOf } from './names.js?v=b274d8e9a4';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=163b589d3d`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b274d8e9a4`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-dance.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -60,7 +60,7 @@ function sky(name) {
       canvas.getContext('2d').drawImage(image, 0, 0);
       entry.image = blocky(canvas, 4);
     };
-    image.src = `art/${name}.webp?v=163b589d3d`;
+    image.src = `art/${name}.webp?v=b274d8e9a4`;
     skies.set(name, entry);
   }
   return skies.get(name).image;
@@ -97,11 +97,15 @@ function mono(buffer) {
   return out;
 }
 
-async function download(name) {
+// 记的是下载中的任务：选歌时先下着，点开跳时接着等，不会下两遍
+function download(name) {
   if (!fetched.has(name)) {
-    const response = await fetch(`music/${name}.mp3?v=163b589d3d`);
-    if (!response.ok) throw new Error(response.status);
-    fetched.set(name, await response.arrayBuffer());
+    const task = fetch(`music/${name}.mp3?v=b274d8e9a4`).then((response) => {
+      if (!response.ok) throw new Error(response.status);
+      return response.arrayBuffer();
+    });
+    task.catch(() => fetched.delete(name)); // 没下成，下次重新下
+    fetched.set(name, task);
   }
   return fetched.get(name);
 }
@@ -424,6 +428,7 @@ function choose() {
     const best = records[`${item.id}.${level}`];
     b.querySelector('small').textContent = best ? `最高 ${best}` : item.own ? (files[item.id] ? '已导入' : '练习节拍') : item.tag;
   }
+  if (song.file) download(song.file).catch(() => {}); // 看选项的这几秒先下载，开跳少等
   const file = files[song.id];
   $('#own').hidden = !song.own;
   $('#about').textContent = !song.own ? '点“开跳”就能玩' : file ? `文件：${file.name}` : '还没导入歌曲文件，现在用合成的练习节拍';

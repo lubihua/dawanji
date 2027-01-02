@@ -1,14 +1,14 @@
 // 茶楼画面：客人、灶台、动画。画面高 900，宽 W 随屏幕变。
-import { PIXEL, ART } from './art-mode.js?v=163b589d3d';
-import { progress, stars, SEATS, PRINCE } from './game.js?v=163b589d3d';
-import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=163b589d3d';
-import { nameOf } from './names.js?v=163b589d3d';
+import { PIXEL, ART } from './art-mode.js?v=b274d8e9a4';
+import { progress, stars, SEATS, PRINCE } from './game.js?v=b274d8e9a4';
+import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=b274d8e9a4';
+import { nameOf } from './names.js?v=b274d8e9a4';
 
 const images = new Map();
 export function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = `${ART}${path}.webp?v=163b589d3d`;
+    img.src = `${ART}${path}.webp?v=b274d8e9a4`;
     images.set(path, img);
   }
   return images.get(path);
@@ -277,15 +277,48 @@ function food(c, shift, item, x, y, time) {
   } else write(c, '糊了 点掉', x, y - 70, 30, '#fff', '#35303f');
 }
 
+// 墙和柜台整关不动：连同四角的暗角按屏幕大小画好各存一张，每帧原样贴上去。
+// 全屏渐变和大图缩放每帧做一遍，手机上很吃力。
+const plates = new Map();
+function plate(c, slot, img, W, top, height) {
+  const k = c.getTransform().a;
+  const key = [c.canvas.width, c.canvas.height, img.src, img.complete && img.naturalWidth > 0].join();
+  let saved = plates.get(slot);
+  if (!saved) plates.set(slot, saved = { canvas: document.createElement('canvas'), key: '' });
+  const y = Math.floor(top * k);
+  if (saved.key !== key) {
+    saved.key = key;
+    saved.canvas.width = c.canvas.width;
+    saved.canvas.height = Math.ceil((top + height) * k) - y;
+    const p = saved.canvas.getContext('2d');
+    p.setTransform(k, 0, 0, k, 0, -y);
+    p.imageSmoothingEnabled = !PIXEL;
+    picture(p, img, W / 2, top + height / 2, 2000, height);
+    if (!PIXEL) {
+      // 四角压暗一点，视线落在中间；只染画上去的东西
+      const edge = p.createRadialGradient(W / 2, 430, 420, W / 2, 430, W * 0.68);
+      edge.addColorStop(0, 'rgba(40, 10, 30, 0)');
+      edge.addColorStop(1, 'rgba(40, 10, 30, 0.34)');
+      p.globalCompositeOperation = 'source-atop';
+      p.fillStyle = edge;
+      p.fillRect(0, top, W, height);
+    }
+  }
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(saved.canvas, 0, y);
+  c.restore();
+}
+
 /** 每帧画一次。fx 里是飞行中的点心、飘字和蒸汽。 */
 export function paint(c, W, shift, fx, time, hint) {
   const cx = W / 2;
   const shop = cityOf(shift.city);
   c.imageSmoothingEnabled = !PIXEL;
-  picture(c, art(shop.wall), cx, 450, 2000, 900);
+  plate(c, 'wall', art(shop.wall), W, 0, 900);
   if (!PIXEL) ambience(c, cx, time);
   for (let i = 0; i < SEATS; i++) if (shift.seats[i]) guest(c, shift.seats[i], cx + SEAT_X[i], shift.time);
-  picture(c, art('counter'), cx, 680, 2000, 440);
+  plate(c, 'counter', art('counter'), W, 460, 440);
   cook(c, shift, cx - 30, time, fx.hop());
 
   for (const s of spots(shift)) {
@@ -317,15 +350,6 @@ export function paint(c, W, shift, fx, time, hint) {
       pill(c, x - 70, s.y + 46, 140, 40, '#35303fdd');
       write(c, DISHES[s.dish].name, x, s.y + 67, 28, '#fff');
     }
-  }
-
-  // 四角压暗一点，视线落在中间
-  const edge = c.createRadialGradient(cx, 430, 420, cx, 430, W * 0.68);
-  edge.addColorStop(0, 'rgba(40, 10, 30, 0)');
-  edge.addColorStop(1, 'rgba(40, 10, 30, 0.34)');
-  if (!PIXEL) {
-    c.fillStyle = edge;
-    c.fillRect(0, 0, W, 900);
   }
 
   fx.draw(c, cx);
