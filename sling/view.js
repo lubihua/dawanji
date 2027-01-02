@@ -1,11 +1,44 @@
 // 把游戏状态画到画布上。逻辑画面 1600×900，地面在 y=780；屏幕比例不同时左右或上方多露一点背景。
-import { ART, PIXEL } from './art-mode.js?v=b60b1c31a0';
-import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=b60b1c31a0';
-import { CITIES } from './levels.js?v=b60b1c31a0';
+import { ART, PIXEL } from './art-mode.js?v=edd6efe284';
+import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=edd6efe284';
+import { CITIES } from './levels.js?v=edd6efe284';
 
 const GROUND = 780;
 const COLORS = { bamboo: ['#e6bd58', '#b98a2e', '#8a6420'], ice: ['#d8f4ff', '#8fd8f7', '#5fbde8'], stone: ['#b9bcc6', '#868a96', '#5d6170'], barrel: ['#d9261c', '#f5b921', '#7a1208'] };
 const cache = new Map();
+// 每座城市的环境光：角色和木块背光那面染上这个颜色，才像摆在同一个场景里（见 ART.md）
+// sink 是背景往地面以下沉多少，dim 是背景压暗多少
+const SCENE = {
+  gz: { shade: '112, 58, 132', key: '255, 196, 130', sink: 0.035, dim: 0.06 },
+  fs: { shade: '120, 84, 60', key: '255, 236, 190', sink: 0.1, dim: 0.24 },
+  hk: { shade: '48, 60, 150', key: '255, 170, 220', sink: 0.1, dim: 0.24 },
+  mo: { shade: '120, 62, 90', key: '255, 200, 130', sink: 0.1, dim: 0.24 },
+  sz: { shade: '74, 56, 140', key: '200, 220, 255', sink: 0.1, dim: 0.24 },
+};
+const groundArt = (city) => (city === 'gz' ? 'ground-gz' : 'ground');
+const tinted = new Map();
+/** 打上这座城市的光：左上暖、右下带环境色。像素版保持原色。 */
+function lit(img, city) {
+  if (PIXEL) return img;
+  const id = `${city} ${img.src}`;
+  let out = tinted.get(id);
+  if (!out) {
+    out = document.createElement('canvas');
+    out.width = img.naturalWidth;
+    out.height = img.naturalHeight;
+    const c = out.getContext('2d');
+    c.drawImage(img, 0, 0);
+    c.globalCompositeOperation = 'source-atop';
+    const g = c.createLinearGradient(0, 0, out.width, out.height);
+    g.addColorStop(0, `rgba(${SCENE[city].key}, 0.16)`);
+    g.addColorStop(0.45, `rgba(${SCENE[city].key}, 0)`);
+    g.addColorStop(1, `rgba(${SCENE[city].shade}, 0.36)`);
+    c.fillStyle = g;
+    c.fillRect(0, 0, out.width, out.height);
+    tinted.set(id, out);
+  }
+  return out;
+}
 // 每只大湾鸡两只眼睛在头像里的位置和大小（占图片的比例），表情画在这上面
 export const EYES = {
   '01': [[0.22, 0.62, 0.07], [0.77, 0.695, 0.068]],
@@ -44,17 +77,18 @@ export function image(path) {
   }
   return img;
 }
-const art = (name) => image(`art/${name}.webp?v=b60b1c31a0`);
-export const headPath = (n) => `heads/${n}.webp?v=b60b1c31a0`;
+const art = (name) => image(`art/${name}.webp?v=edd6efe284`);
+export const headPath = (n) => `heads/${n}.webp?v=edd6efe284`;
 const head = (n) => image(headPath(n));
 const ready = (img) => img.complete && img.naturalWidth > 0;
 
 /** 进关前把这一关要用的图下好。 */
 export function preload(level, lineup) {
-  const names = ['ground', 'sling-back', 'sling-front', `bg-${CITIES[level.city].id}`];
+  const names = [groundArt(CITIES[level.city].id), 'sling-back', 'sling-front', `bg-${CITIES[level.city].id}`];
   for (const [shape, mat] of level.blocks) names.push(shape === 'barrel' ? 'barrel' : `${mat}-${shape}`);
   if (level.ledges) names.push('stone-beam');
   for (const [type] of level.foes) names.push(...MOODS.map((m) => (m ? `${type}-${m}` : type)));
+  if (CITIES[level.city].id === 'gz') names.push('cloud', 'boat');
   const list = [...new Set(names)].map(art).concat([...new Set([...lineup.map((b) => b.head), BIRDS.plain.head])].map(head));
   return Promise.all(list.map((img) => img.complete ? null : new Promise((done) => {
     img.addEventListener('load', done, { once: true });
@@ -81,6 +115,7 @@ export function createView(canvas) {
   let puffs = [];
   let bubbles = [];
   let flash = 0;
+  let city = 'gz';
   let party = false;
   let laughUntil = 0;
   let moods = new Map(); // 姜丝的 id → { hp, hurt: 到什么时候, scared }
@@ -120,7 +155,7 @@ export function createView(canvas) {
 
   /** 冒一句话。同一类的话还没消失就不重复冒。 */
   function say(kind, x, y, text, life = 1.3) {
-    if (bubbles.some((b) => b.kind === kind)) return;
+    if (bubbles.length >= 2 || bubbles.some((b) => b.kind === kind)) return;
     bubbles.push({ kind, x, y, text, life, age: 0 });
   }
   function shout(text, x = 800, y = 300, size = 92) { texts.push({ x, y, text, life: 1.4, size }); }
@@ -150,7 +185,7 @@ export function createView(canvas) {
     } else if (e.type === 'die') {
       burst(x, y, ['#efc25a', '#c98f2c', '#ffe680', '#ffffff'], 22, 380, 14);
       texts.push({ x, y: y - 30, text: `+${e.points}`, life: 1.1, size: e.foe === 'king' ? 72 : 46 });
-      shake = Math.max(shake, e.foe === 'king' ? 24 : 8);
+      shake = Math.max(shake, e.foe === 'king' ? 18 : 6);
       // 炸开一把姜丝和几颗星星
       for (let i = 0; i < 16; i++) bits.push({ x, y, vx: (random() - 0.5) * 620, vy: -120 - random() * 420, spin: random() * 14 - 7, a: random() * 6, size: 26 + random() * 14, life: 0.9, color: '#ffe680', thin: true });
       for (let i = 0; i < 6; i++) bits.push({ x, y, vx: (random() - 0.5) * 420, vy: -200 - random() * 300, spin: random() * 6 - 3, a: random() * 6, size: 16 + random() * 10, life: 1.1, color: '#fff3a0', star: true });
@@ -160,8 +195,8 @@ export function createView(canvas) {
       booms.push({ x, y, r: e.r, t: 0 });
       burst(x, y, ['#ffd21f', '#ff7a1a', '#e8311f', '#ffffff'], 46, 680, 18);
       texts.push({ x, y: y - 60, text: '轰！', life: 0.9, size: 90 });
-      shake = 30;
-      flash = 0.75;
+      shake = 18;
+      flash = 0.4;
       ring(x, y, e.r * 1.35, '#ffffff', 16);
       smoke(x, y, 22, e.r, '#6a5a58');
     } else if (e.type === 'hit') {
@@ -204,19 +239,93 @@ export function createView(canvas) {
   };
 
   function backdrop(level) {
-    const img = art(`bg-${CITIES[level.city].id}`);
+    const scene = SCENE[city];
+    const img = art(`bg-${city}`);
     ctx.fillStyle = '#2a2450';
     ctx.fillRect(0, 0, w, h);
     const ground = oy + GROUND * scale;
     const bh = Math.max(ground / 0.9, w / 2);
-    if (ready(img)) ctx.drawImage(img, (w - bh * 2) / 2, ground + bh * 0.1 - bh, bh * 2, bh);
+    const top = ground + bh * scene.sink - bh;
+    const left = (w - bh * 2) / 2;
+    if (ready(img)) ctx.drawImage(img, left, top, bh * 2, bh);
+    if (city === 'gz') {
+      alive(left, top, bh);
+      // 薄雾：把远处的房子推后，前景的姜丝和木块才跳得出来
+      const haze = ctx.createLinearGradient(0, top + bh * 0.45, 0, top + bh * 0.78);
+      haze.addColorStop(0, 'rgba(206, 148, 178, 0)');
+      haze.addColorStop(1, 'rgba(206, 148, 178, 0.34)');
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, top + bh * 0.45, w, h);
+    }
     // 背景压暗一层，前面的木块和姜丝才看得清
-    ctx.fillStyle = 'rgba(24, 16, 48, 0.24)';
+    ctx.fillStyle = `rgba(24, 16, 48, ${scene.dim})`;
     ctx.fillRect(0, 0, w, h);
   }
 
+  /** 广州的活气：云慢慢飘、游船过珠江、水面闪光、远处升孔明灯。都放在背景层，不抢戏。 */
+  function alive(left, top, bh) {
+    const cloud = art('cloud');
+    if (ready(cloud)) {
+      [[0.08, 0.3, 0.14, 7], [0.52, 0.42, 0.09, 4], [0.86, 0.22, 0.11, 5.5]].forEach(([at, y, size, speed]) => {
+        const cw = bh * 2 * size;
+        const x = ((at * w + clock * speed + cw) % (w + cw)) - cw;
+        ctx.globalAlpha = 0.6;
+        ctx.drawImage(cloud, x, top + bh * y, cw, cw * (cloud.naturalHeight / cloud.naturalWidth));
+        ctx.globalAlpha = 1;
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      const k = (clock * 0.018 + i * 0.27) % 1;
+      const x = w * (0.2 + i * 0.21) + Math.sin(clock * 0.6 + i * 2) * 9;
+      const y = top + bh * (0.72 - k * 0.62);
+      const r = bh * 0.009 * (1 - k * 0.4);
+      ctx.globalAlpha = Math.min(1, k * 6, (1 - k) * 4);
+      ctx.fillStyle = 'rgba(255, 170, 80, 0.28)';
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd27a';
+      ctx.fillRect(x - r * 0.75, y - r, r * 1.5, r * 2);
+      ctx.fillStyle = '#e0533f';
+      ctx.fillRect(x - r * 0.75, y + r * 0.6, r * 1.5, r * 0.4);
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = '#fff0d6';
+    for (let i = 0; i < 26; i++) {
+      const glint = Math.sin(clock * (1.4 + (i % 5) * 0.23) + i * 2.4);
+      if (glint < 0.3) continue;
+      ctx.globalAlpha = (glint - 0.3) * 0.8;
+      ctx.fillRect((i * 0.618 % 1) * w, top + bh * (0.885 + (i * 0.377 % 1) * 0.06), bh * 0.016, 1.5);
+    }
+    ctx.globalAlpha = 1;
+    const boat = art('boat');
+    if (ready(boat)) {
+      const bw = bh * 0.15;
+      const high = bw * (boat.naturalHeight / boat.naturalWidth);
+      const x = ((clock * 11 + w * 0.55) % (w + bw * 2)) - bw;
+      ctx.drawImage(boat, x, top + bh * 0.935 - high + Math.sin(clock * 1.7) * 1.2, bw, high);
+    }
+  }
+
+  /** 脚下的接触阴影：没有它，东西看着就是贴上去的。 */
+  function shadow(x, y, rx, alpha = 0.5) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.translate(x + rx * 0.16, y + 3);
+    ctx.scale(1, 0.3);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, `rgba(32, 12, 40, ${alpha})`);
+    g.addColorStop(0.65, `rgba(32, 12, 40, ${alpha * 0.75})`);
+    g.addColorStop(1, 'rgba(32, 12, 40, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function floor() {
-    const img = art('ground');
+    const img = art(groundArt(city));
     const left = -ox / scale;
     const right = (w - ox) / scale;
     ctx.fillStyle = '#5a3a22';
@@ -284,7 +393,7 @@ export function createView(canvas) {
     ctx.translate(x, y - r * 0.08);
     ctx.rotate(angle);
     ctx.scale(1 + stretch, 1 - stretch * 0.6);
-    ctx.drawImage(img, -bw / 2, -bh / 2, bw, bh);
+    ctx.drawImage(lit(img, city), -bw / 2, -bh / 2, bw, bh);
     if (face) EYES[who.head].forEach(([ex, ey, er], i) => eye((ex - 0.5) * bw, (ey - 0.5) * bh, er * bw, face, i === 0));
     ctx.restore();
     const badge = BADGES[who.type];
@@ -352,13 +461,20 @@ export function createView(canvas) {
       ctx.fillStyle = '#6d7180c0';
       for (const dx of [-lw / 2 + 14, lw / 2 - 26]) ctx.fillRect(x + dx, y + th, 12, base);
     }
+    // 落在地上的木块，底下压一道影子
+    for (const o of g.blocks) {
+      const p = g.at(o.body);
+      const a = o.body.getAngle();
+      const low = p.h - Math.abs(Math.sin(a)) * o.w / 2 - Math.abs(Math.cos(a)) * o.h / 2;
+      if (low < 8) shadow(p.x, GROUND + 2, Math.abs(Math.cos(a)) * o.w / 2 + Math.abs(Math.sin(a)) * o.h / 2 + 24, 0.7);
+    }
     for (const o of g.blocks) {
       const p = g.at(o.body);
       ctx.save();
       ctx.translate(p.x, GROUND - p.h);
       ctx.rotate(-o.body.getAngle());
       const img = art(o.shape === 'barrel' ? 'barrel' : `${o.mat}-${o.shape}`);
-      if (ready(img)) ctx.drawImage(img, -o.w / 2 - 0.5, -o.h / 2 - 0.5, o.w + 1, o.h + 1);
+      if (ready(img)) ctx.drawImage(lit(img, city), -o.w / 2 - 0.5, -o.h / 2 - 0.5, o.w + 1, o.h + 1);
       ctx.strokeStyle = '#241418c0';
       ctx.lineWidth = 2.5;
       if (o.mat !== 'barrel') ctx.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
@@ -374,16 +490,22 @@ export function createView(canvas) {
       const breath = Math.sin(clock * 3 + f.id) * 0.025;
       const jitter = mood === 'scared' ? Math.sin(clock * 60) * 2.5 : 0;
       const hop = mood === 'laugh' ? Math.abs(Math.sin(clock * 11 + f.id)) * 7 : 0;
+      // 站稳了才有影子，飞起来就淡掉
+      const v = f.body.getLinearVelocity();
+      shadow(p.x, GROUND - p.h + f.r * 0.98, f.r * 1.7, 0.72 * Math.max(0, 1 - Math.hypot(v.x, v.y) / 3) * (1 - hop / 20));
       ctx.save();
       ctx.translate(p.x + jitter, GROUND - p.h - hop);
       ctx.rotate(-f.body.getAngle());
       ctx.scale(1 - breath, 1 + breath);
-      // 身后一圈浅光，远远也能认出目标
-      ctx.fillStyle = 'rgba(255, 250, 220, 0.4)';
+      // 身后一团柔光，远远也能认出目标
+      const glow = ctx.createRadialGradient(0, 0, f.r * 0.6, 0, 0, f.r * 1.6);
+      glow.addColorStop(0, 'rgba(255, 244, 222, 0.6)');
+      glow.addColorStop(1, 'rgba(255, 240, 214, 0)');
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(0, 0, f.r * 1.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, f.r * 1.6, 0, Math.PI * 2);
       ctx.fill();
-      if (ready(img)) ctx.drawImage(img, -f.r * 1.45, -f.r * 1.75, f.r * 2.9, f.r * 2.9);
+      if (ready(img)) ctx.drawImage(lit(img, city), -f.r * 1.45, -f.r * 1.75, f.r * 2.9, f.r * 2.9);
       if (f.hp < f.max * 0.7) { // 挨过打：贴块胶布
         ctx.rotate(-0.6);
         ctx.fillStyle = '#fff6e0';
@@ -421,8 +543,8 @@ export function createView(canvas) {
     }
     rings = rings.filter((o) => o.t < 0.4);
     if (party) { // 过关：彩带往下飘，天上放烟花
-      for (let i = 0; i < 3; i++) bits.push({ x: random() * 1600, y: -oy / scale - 20, vx: (random() - 0.5) * 120, vy: 40 + random() * 160, spin: random() * 12 - 6, a: random() * 6, size: 14 + random() * 12, life: 2.4, color: ['#ff4fa0', '#ffd23f', '#45d8e8', '#9aff6a', '#b46cff'][Math.floor(random() * 5)], float: true });
-      if (random() < dt * 2.6) {
+      for (let i = 0; i < 2; i++) bits.push({ x: random() * 1600, y: -oy / scale - 20, vx: (random() - 0.5) * 120, vy: 40 + random() * 160, spin: random() * 12 - 6, a: random() * 6, size: 14 + random() * 12, life: 2.4, color: ['#ff4fa0', '#ffd23f', '#45d8e8', '#9aff6a', '#b46cff'][Math.floor(random() * 5)], float: true });
+      if (random() < dt * 1.6) {
         const fx = 300 + random() * 1000;
         const fy = 150 + random() * 220;
         burst(fx, fy, [['#ff4fa0', '#ffd6ea'], ['#ffd23f', '#fff6c0'], ['#45d8e8', '#d8fbff']][Math.floor(random() * 3)], 40, 420, 10);
@@ -517,6 +639,7 @@ export function createView(canvas) {
   /** aim 是正在拉弹弓的向量（没在拉就是 null）。 */
   function draw(g, aim, dt) {
     clock += dt;
+    city = CITIES[g.level.city].id;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.imageSmoothingEnabled = !PIXEL;
     backdrop(g.level);
@@ -539,9 +662,11 @@ export function createView(canvas) {
     waiting.forEach((who, i) => {
       const beat = (clock * 1.3 + i * 0.37) % 3;
       const hop = won ? Math.abs(Math.sin(clock * 7 + i)) * 46 : beat < 0.45 ? Math.sin((beat / 0.45) * Math.PI) * 26 : 0;
+      shadow(150 - i * 30, GROUND + (i % 2) * 8, BIRDS[who.type].r * 1.35, 0.62 * (1 - hop / 70));
       bird(who, 150 - i * 30, GROUND - BIRDS[who.type].r + (i % 2) * 8 - hop, BIRDS[who.type].r * 0.9, 0, won ? 'happy' : '');
     });
 
+    shadow(ANCHOR.x, GROUND + 1, 70, 0.7);
     slingPart('sling-back');
     const size = next ? BIRDS[next.type].r * (g.big ? 1.45 : 1) : 16;
     if (next) band({ x: ANCHOR.x + 22, y: GROUND - 176 }, { x: pouch.x - size * 0.5, y: pouch.y + 4 });
@@ -581,6 +706,7 @@ export function createView(canvas) {
       if (dt && b.type === 'dash' && b.used && speed > 5) {
         for (let i = 0; i < 3; i++) puffs.push({ x: p.x - v.x * 2.2 + (random() - 0.5) * 20, y: y + v.y * 2.2 + (random() - 0.5) * 20, vx: (random() - 0.5) * 60, vy: (random() - 0.5) * 60, r: 8 + random() * 14, life: 0.25 + random() * 0.2, color: ['#ffd23f', '#ff7a1a', '#ff4a2a'][i] });
       } else if (dt && !b.touched && speed > 9 && random() < dt * 14) bits.push({ x: p.x, y, vx: -v.x * 6, vy: -random() * 80, spin: random() * 8 - 4, a: random() * 6, size: 12, life: 0.6, color: '#ffe3ee', float: true });
+      shadow(p.x, GROUND + 2, b.r * 1.2, 0.34 * Math.max(0, 1 - (p.h - b.r) / 420));
       const face = b.touched ? 'dizzy' : b.used ? 'strain' : '';
       bird(b, p.x, y, b.r, b.touched ? -b.body.getAngle() * 0.6 : Math.max(-0.5, Math.min(0.5, -v.y * 0.03)), face, b.touched ? 0 : Math.min(0.14, speed * 0.007));
       const top = -oy / scale + 60;

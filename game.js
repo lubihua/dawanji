@@ -1,5 +1,5 @@
 // 连连看的界面：点两张相同、且连线不超过两个弯的牌来消除。
-import { createBoard, findPath, findMove, reshuffle, nextCombo } from './logic.js?v=b60b1c31a0';
+import { createBoard, findPath, findMove, reshuffle, nextCombo } from './logic.js?v=edd6efe284';
 
 // size 是 [短边, 长边]，开局时按屏幕方向决定哪个是列数。
 // 对数不超过图片张数（20），所以每局里每种角色只出现一对，不会重复。
