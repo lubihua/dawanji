@@ -1,6 +1,6 @@
 // 蛋挞和补肾丸用画布现画（32×32）；汉堡、可乐、番薯用 Fluent Emoji（MIT）。
-import { ART, PIXEL } from './art-mode.js?v=a7d8920cb2';
-import { blocky } from './pixel-canvas.js?v=a7d8920cb2';
+import { ART, PIXEL } from './art-mode.js?v=a6fbef1cfc';
+import { blocky } from './pixel-canvas.js?v=a6fbef1cfc';
 
 const INK = '#35303f';
 
@@ -38,7 +38,7 @@ const DRAW = {
 const images = {};
 for (const name of ['burger', 'cola', 'potato']) {
   images[name] = new Image();
-  images[name].src = `${ART}img/${name}.png?v=a7d8920cb2`;
+  images[name].src = `${ART}img/${name}.png?v=a6fbef1cfc`;
 }
 
 const cache = {};

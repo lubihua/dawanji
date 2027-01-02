@@ -1,10 +1,10 @@
-import { PIXEL, ART, readArt } from './art-mode.js?v=a7d8920cb2';
-import { createGame, knownTypes, limitOf, defaultLineup, checkLineup, BIRDS, ITEMS, MAX_PULL, DT } from './game.js?v=a7d8920cb2';
-import { nameOf } from './names.js?v=a7d8920cb2';
-import { LEVELS, CITIES } from './levels.js?v=a7d8920cb2';
-import { createView, preload, headPath, BADGES } from './view.js?v=a7d8920cb2';
-import * as sound from './sound.js?v=a7d8920cb2';
-import { createPad } from './pad.js?v=a7d8920cb2';
+import { PIXEL, ART, readArt } from './art-mode.js?v=a6fbef1cfc';
+import { createGame, knownTypes, limitOf, defaultLineup, checkLineup, BIRDS, ITEMS, MAX_PULL, DT } from './game.js?v=a6fbef1cfc';
+import { nameOf } from './names.js?v=a6fbef1cfc';
+import { LEVELS, CITIES } from './levels.js?v=a6fbef1cfc';
+import { createView, preload, headPath, BADGES } from './view.js?v=a6fbef1cfc';
+import * as sound from './sound.js?v=a6fbef1cfc';
+import { createPad } from './pad.js?v=a6fbef1cfc';
 
 const $ = (s) => document.querySelector(s);
 const KEY = 'dawanji.sling';
@@ -48,7 +48,7 @@ let showing = 0; // 结算里正在一颗颗亮星星
 
 const unlocked = (i) => i === 0 || save.stars[i - 1] > 0;
 const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
-const itemImg = (name) => `${ART}art/item-${name}.webp?v=a7d8920cb2`;
+const itemImg = (name) => `${ART}art/item-${name}.webp?v=a6fbef1cfc`;
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -57,15 +57,25 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+// 城市横幅的大图滑到附近才下载，一打开不用把所有城市都下一遍
+const banners = window.IntersectionObserver && new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    target.style.backgroundImage = `url(${target.dataset.picture})`;
+    banners.unobserve(target);
+  }
+}, { root: $('#home'), rootMargin: '120px' });
+
 function renderHome() {
   $('#total').textContent = `★ ${save.stars.reduce((a, b) => a + (b || 0), 0)} / ${LEVELS.length * 3}`;
   $('#sound').textContent = save.muted ? '声音：关' : '声音：开';
   $('#music').textContent = save.music ? '音乐：开' : '音乐：关';
   $('#bag').replaceChildren(...NAMES.map((n) => el('li', {}, el('img', { src: itemImg(n), alt: '' }), `${ITEMS[n].name} ×${save.items[n]}`)));
+  banners?.disconnect();
   $('#cities').replaceChildren(...CITIES.map((city, c) => {
     const banner = el('h2', {}, city.name, el('small', { textContent: city.sight }));
-    const picture = `${ART}art/bg-${city.id}.webp?v=a7d8920cb2`;
-    banner.style.backgroundImage = `url(${picture})`;
+    const picture = `${ART}art/bg-${city.id}.webp?v=a6fbef1cfc`;
+    if (banners) { banner.dataset.picture = picture; banners.observe(banner); } else banner.style.backgroundImage = `url(${picture})`;
     const row = el('div', { className: 'row' }, ...LEVELS.map((l, i) => ({ l, i })).filter(({ l }) => l.city === c).map(({ l, i }) => {
       const button = el('button', { className: `level${l.foes.some(([t]) => t === 'king') ? ' boss' : ''}`, disabled: !unlocked(i) },
         el('b', { textContent: `${i + 1}. ${l.name}` }),

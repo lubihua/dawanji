@@ -1,11 +1,11 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=a7d8920cb2';
-import { whenFontReady } from './pixel-canvas.js?v=a7d8920cb2';
-import { createShift, start, tap, tapTray, update, progress, stars, FACES, useSkill, taskOf, taskReward, SKILL_NEED } from './game.js?v=a7d8920cb2';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf, costOf, starsOf, MAX_OWNED } from './levels.js?v=a7d8920cb2';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=a7d8920cb2';
-import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=a7d8920cb2';
-import { nameOf } from './names.js?v=a7d8920cb2';
+import { PIXEL, ART, readArt } from './art-mode.js?v=a6fbef1cfc';
+import { whenFontReady } from './pixel-canvas.js?v=a6fbef1cfc';
+import { createShift, start, tap, tapTray, update, progress, stars, FACES, useSkill, taskOf, taskReward, SKILL_NEED } from './game.js?v=a6fbef1cfc';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf, costOf, starsOf, MAX_OWNED } from './levels.js?v=a6fbef1cfc';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=a6fbef1cfc';
+import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=a6fbef1cfc';
+import { nameOf } from './names.js?v=a6fbef1cfc';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -37,7 +37,7 @@ let city = 'gz'; // 选关页正在看哪一家
 let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
 let cook = load('chef', 1); // 选中的厨师
 if (!(cook >= 1 && cook <= FACES)) cook = 1;
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a7d8920cb2`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a6fbef1cfc`;
 
 if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -91,7 +91,7 @@ function showPage() {
     const img = shop.querySelector('img');
     if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
   });
-  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=a7d8920cb2`;
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=a6fbef1cfc`;
   if ($('#town').getAttribute('src') !== town) $('#town').src = town;
   $('#boss').hidden = page !== 1;
   $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';

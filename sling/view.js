@@ -1,7 +1,7 @@
 // 把游戏状态画到画布上。逻辑画面 1600×900，地面在 y=780；屏幕比例不同时左右或上方多露一点背景。
-import { ART, PIXEL } from './art-mode.js?v=a7d8920cb2';
-import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=a7d8920cb2';
-import { CITIES } from './levels.js?v=a7d8920cb2';
+import { ART, PIXEL } from './art-mode.js?v=a6fbef1cfc';
+import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=a6fbef1cfc';
+import { CITIES } from './levels.js?v=a6fbef1cfc';
 
 const GROUND = 780;
 const COLORS = { bamboo: ['#e6bd58', '#b98a2e', '#8a6420'], ice: ['#d8f4ff', '#8fd8f7', '#5fbde8'], stone: ['#b9bcc6', '#868a96', '#5d6170'], barrel: ['#d9261c', '#f5b921', '#7a1208'] };
@@ -83,8 +83,8 @@ export function image(path) {
   }
   return img;
 }
-const art = (name) => image(`art/${name}.webp?v=a7d8920cb2`);
-export const headPath = (n) => `heads/${n}.webp?v=a7d8920cb2`;
+const art = (name) => image(`art/${name}.webp?v=a6fbef1cfc`);
+export const headPath = (n) => `heads/${n}.webp?v=a6fbef1cfc`;
 const head = (n) => image(headPath(n));
 const ready = (img) => img.complete && img.naturalWidth > 0;
 
@@ -104,6 +104,8 @@ export function preload(level, lineup) {
 
 export function createView(canvas) {
   const ctx = canvas.getContext('2d');
+  const plate = document.createElement('canvas');
+  let plateKey = '';
   let w = 0;
   let h = 0;
   let scale = 1;
@@ -247,13 +249,24 @@ export function createView(canvas) {
   function backdrop(level) {
     const scene = SCENE[city];
     const img = art(`bg-${city}`);
-    ctx.fillStyle = '#2a2450';
-    ctx.fillRect(0, 0, w, h);
     const ground = oy + GROUND * scale;
     const bh = Math.max(ground / 0.9, w / 2);
     const top = ground + bh * scene.sink - bh;
     const left = (w - bh * 2) / 2;
-    if (ready(img)) ctx.drawImage(img, left, top, bh * 2, bh);
+    // 远景不会动：缩放好存一份，每帧原样贴上去；换城市、改窗口大小才重画
+    const key = [city, canvas.width, canvas.height, left, top, ready(img)].join();
+    if (key !== plateKey) {
+      plateKey = key;
+      plate.width = canvas.width;
+      plate.height = canvas.height;
+      const c = plate.getContext('2d');
+      c.setTransform(ratio, 0, 0, ratio, 0, 0);
+      c.imageSmoothingEnabled = !PIXEL;
+      c.fillStyle = '#2a2450';
+      c.fillRect(0, 0, w, h);
+      if (ready(img)) c.drawImage(img, left, top, bh * 2, bh);
+    }
+    ctx.drawImage(plate, 0, 0, w, h);
     if (scene.clay) {
       alive(left, top, bh, scene.water);
       // 薄雾：把远处的房子推后，前景的姜丝和木块才跳得出来

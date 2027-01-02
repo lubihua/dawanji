@@ -18,7 +18,7 @@ body.nav button:focus, body.nav a:focus { outline: 4px solid #2f9be8; outline-of
 #bag img { width: 28px; height: 28px; }
 #cities { max-width: 760px; margin: 8px auto 0; }
 .city { margin-top: 12px; border: 3px solid #35303f; border-radius: 20px; overflow: hidden; background: #fff8ea; }
-.city h2 { display: flex; align-items: flex-end; height: 96px; padding: 6px 14px; font-size: 22px; color: #fff; text-align: left; text-shadow: 0 2px 4px #000, 0 0 10px #000; background: center 62% / cover no-repeat; }
+.city h2 { display: flex; align-items: flex-end; height: 96px; padding: 6px 14px; font-size: 22px; color: #fff; text-align: left; text-shadow: 0 2px 4px #000, 0 0 10px #000; background: #8a6fa0 center 62% / cover no-repeat; }
 .city h2 small { margin-left: 8px; font-size: 13px; }
 .city .row { margin: 0; padding: 10px 8px 14px; flex-wrap: nowrap; gap: 8px; }
 .level { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; }

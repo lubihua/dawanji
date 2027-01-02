@@ -1,10 +1,10 @@
 // 页面部分：选关、蒸笼、操作和结算。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=a7d8920cb2';
-import { createGame, update, whack, checks, stars, multiplier, HEARTS, BOSS, PENALTY, PRINCE_TIME } from './game.js?v=a7d8920cb2';
-import { LEVELS, COLS, starText, unlocked } from './levels.js?v=a7d8920cb2';
-import { unlock, play, setMuted, muted } from './sound.js?v=a7d8920cb2';
-import { createPad } from './pad.js?v=a7d8920cb2';
-import * as fx from './effects.js?v=a7d8920cb2';
+import { PIXEL, ART, readArt } from './art-mode.js?v=a6fbef1cfc';
+import { createGame, update, whack, checks, stars, multiplier, HEARTS, BOSS, PENALTY, PRINCE_TIME } from './game.js?v=a6fbef1cfc';
+import { LEVELS, COLS, starText, unlocked } from './levels.js?v=a6fbef1cfc';
+import { unlock, play, setMuted, muted } from './sound.js?v=a6fbef1cfc';
+import { createPad } from './pad.js?v=a6fbef1cfc';
+import * as fx from './effects.js?v=a6fbef1cfc';
 
 const $ = (s) => document.querySelector(s);
 const load = (name, fallback) => {
@@ -24,8 +24,8 @@ document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
 
-const head = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=a7d8920cb2`;
-const art = (name) => `${ART}art/${name}.webp?v=a7d8920cb2`;
+const head = (n) => `${ART}heads/${String(n).padStart(2, '0')}.webp?v=a6fbef1cfc`;
+const art = (name) => `${ART}art/${name}.webp?v=a6fbef1cfc`;
 const picture = (h) => (h.face ? head(h.face) : art(h.kind));
 // 叠在头上的配件：安全帽、闪电、高礼帽（鸡王）、皇冠（王子）
 const GEAR = { helmet: 'hat', runner: 'bolt', king: 'tophat', prince: 'crown' };

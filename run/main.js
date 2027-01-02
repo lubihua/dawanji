@@ -1,12 +1,12 @@
 // 页面部分：选角色、操作、画面、声音。规则在 world.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=a7d8920cb2';
-import { whenFontReady } from './pixel-canvas.js?v=a7d8920cb2';
-import { createWorld, step, TILE, BUFFS } from './world.js?v=a7d8920cb2';
-import { LEVELS } from './levels.js?v=a7d8920cb2';
-import { createPad } from './pad.js?v=a7d8920cb2';
-import { nameOf } from './names.js?v=a7d8920cb2';
-import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=a7d8920cb2';
-import { drawStreet, drawMap } from './menu.js?v=a7d8920cb2';
+import { PIXEL, ART, readArt } from './art-mode.js?v=a6fbef1cfc';
+import { whenFontReady } from './pixel-canvas.js?v=a6fbef1cfc';
+import { createWorld, step, TILE, BUFFS } from './world.js?v=a6fbef1cfc';
+import { LEVELS } from './levels.js?v=a6fbef1cfc';
+import { createPad } from './pad.js?v=a6fbef1cfc';
+import { nameOf } from './names.js?v=a6fbef1cfc';
+import { sticker, tile, enemy, luckyBlock, background, ready, forget, preloadScene } from './art.js?v=a6fbef1cfc';
+import { drawStreet, drawMap } from './menu.js?v=a6fbef1cfc';
 
 const $ = (s) => document.querySelector(s);
 const COUNT = 22;
@@ -22,7 +22,7 @@ const BUFF_NAMES = { cola: '可乐', potato: '番薯', snail: '螺蛳粉' };
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a7d8920cb2`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a6fbef1cfc`;
 
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-run.${name}`)) ?? fallback; } catch { return fallback; }

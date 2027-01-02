@@ -81,6 +81,8 @@ def main():
         scenes = root / project / "pixel/art"
         scenes.mkdir(parents=True, exist_ok=True)
         for path in sorted((root / project / "art").glob("*.webp")):
+            if path.name.startswith("thumb-"):
+                continue  # 缩略图由 dawanji-td/tools/thumbs.py 从两套大图各自缩出来
             image = Image.open(path).convert("RGBA")
             small = image.convert("RGBa").resize((image.width // 4, image.height // 4), Image.BOX).convert("RGBA")
             pixels = np.array(small)

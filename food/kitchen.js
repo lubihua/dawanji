@@ -1,14 +1,14 @@
 // 茶楼画面：客人、灶台、动画。画面高 900，宽 W 随屏幕变。
-import { PIXEL, ART } from './art-mode.js?v=a7d8920cb2';
-import { progress, stars, SEATS, PRINCE } from './game.js?v=a7d8920cb2';
-import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=a7d8920cb2';
-import { nameOf } from './names.js?v=a7d8920cb2';
+import { PIXEL, ART } from './art-mode.js?v=a6fbef1cfc';
+import { progress, stars, SEATS, PRINCE } from './game.js?v=a6fbef1cfc';
+import { DISHES, LEVELS, cityOf, tipOf } from './levels.js?v=a6fbef1cfc';
+import { nameOf } from './names.js?v=a6fbef1cfc';
 
 const images = new Map();
 export function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = `${ART}${path}.webp?v=a7d8920cb2`;
+    img.src = `${ART}${path}.webp?v=a6fbef1cfc`;
     images.set(path, img);
   }
   return images.get(path);

@@ -1,5 +1,5 @@
 // 大湾区锦标赛：十二关、过关条件、星级和车身外观。不碰页面。
-import { rank, RACERS } from './game.js?v=a7d8920cb2';
+import { rank, RACERS } from './game.js?v=a6fbef1cfc';
 
 export const TYPES = { rank: '名次赛', tarts: '蛋挞赛', time: '限时赛', drift: '漂移赛', boss: '终极对决' };
 

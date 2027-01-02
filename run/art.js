@@ -1,8 +1,8 @@
 // 地形、砖块、敌人用 Kenney 的 CC0 素材，道具图标用 Fluent Emoji（MIT），见 img/ 里的许可证。
 // 补肾丸、蛋挞、乌云和台风是画布现画的，远景是 art/ 里的渲染图。不用 roundRect（iOS 16 才有）。
-import { TILES, ENEMIES } from './atlas.js?v=a7d8920cb2';
-import { ART, PIXEL } from './art-mode.js?v=a7d8920cb2';
-import { blocky } from './pixel-canvas.js?v=a7d8920cb2';
+import { TILES, ENEMIES } from './atlas.js?v=a6fbef1cfc';
+import { ART, PIXEL } from './art-mode.js?v=a6fbef1cfc';
+import { blocky } from './pixel-canvas.js?v=a6fbef1cfc';
 
 const INK = '#35303f';
 
@@ -140,7 +140,7 @@ export let ready = false;
 Promise.all(IMAGES.map((name) => new Promise((done) => {
   const image = new Image();
   image.onload = image.onerror = done;
-  image.src = `${ART}img/${name}.png?v=a7d8920cb2`;
+  image.src = `${ART}img/${name}.png?v=a6fbef1cfc`;
   images[name] = image;
 }))).then(() => { ready = true; });
 
@@ -223,7 +223,7 @@ function layer(name) {
   let image = layers.get(name);
   if (!image) {
     image = new Image();
-    image.src = `${ART}art/${name}.webp?v=a7d8920cb2`;
+    image.src = `${ART}art/${name}.webp?v=a6fbef1cfc`;
     layers.set(name, image);
   }
   return image.complete && image.naturalWidth ? image : null;
