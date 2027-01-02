@@ -1,19 +1,38 @@
 // 把游戏状态画到画布上。逻辑画面 1600×900，地面在 y=780；屏幕比例不同时左右或上方多露一点背景。
-import { ART, PIXEL } from './art-mode.js?v=b6833350b5';
-import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=b6833350b5';
-import { CITIES } from './levels.js?v=b6833350b5';
+import { ART, PIXEL } from './art-mode.js?v=6abde51bf7';
+import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=6abde51bf7';
+import { CITIES } from './levels.js?v=6abde51bf7';
 
 const GROUND = 780;
 const COLORS = { bamboo: ['#e6bd58', '#b98a2e', '#8a6420'], ice: ['#d8f4ff', '#8fd8f7', '#5fbde8'], stone: ['#b9bcc6', '#868a96', '#5d6170'], barrel: ['#d9261c', '#f5b921', '#7a1208'] };
 const cache = new Map();
-// 每种鸡两只眼睛在头像里的位置和大小（占图片的比例），表情画在这上面
-const EYES = {
-  plain: [[0.16, 0.53, 0.072], [0.71, 0.67, 0.088]],
-  dash: [[0.21, 0.69, 0.082], [0.8, 0.66, 0.08]],
-  split: [[0.3, 0.67, 0.085], [0.79, 0.44, 0.078]],
-  bomb: [[0.32, 0.46, 0.09], [0.755, 0.76, 0.068]],
-  heavy: [[0.19, 0.655, 0.082], [0.74, 0.625, 0.085]],
+// 每只大湾鸡两只眼睛在头像里的位置和大小（占图片的比例），表情画在这上面
+export const EYES = {
+  '01': [[0.22, 0.62, 0.07], [0.77, 0.695, 0.068]],
+  '02': [[0.3, 0.67, 0.085], [0.79, 0.44, 0.078]],
+  '03': [[0.29, 0.57, 0.055], [0.7, 0.59, 0.052]],
+  '04': [[0.19, 0.57, 0.07], [0.75, 0.7, 0.078]],
+  '05': [[0.24, 0.475, 0.075], [0.795, 0.64, 0.07]],
+  '06': [[0.255, 0.7, 0.068], [0.79, 0.54, 0.072]],
+  '07': [[0.32, 0.46, 0.09], [0.755, 0.76, 0.068]],
+  '08': [[0.21, 0.69, 0.082], [0.8, 0.66, 0.08]],
+  '09': [[0.22, 0.645, 0.075], [0.81, 0.67, 0.072]],
+  '10': [[0.17, 0.54, 0.078], [0.855, 0.57, 0.072]],
+  '11': [[0.2, 0.54, 0.068], [0.76, 0.615, 0.07]],
+  '12': [[0.28, 0.635, 0.068], [0.76, 0.745, 0.065]],
+  '13': [[0.31, 0.69, 0.072], [0.83, 0.64, 0.062]],
+  '14': [[0.19, 0.62, 0.065], [0.74, 0.62, 0.068]],
+  '15': [[0.255, 0.65, 0.07], [0.81, 0.615, 0.066]],
+  '16': [[0.25, 0.64, 0.065], [0.79, 0.48, 0.072]],
+  '17': [[0.16, 0.53, 0.072], [0.71, 0.67, 0.088]],
+  '18': [[0.175, 0.69, 0.055], [0.69, 0.525, 0.075]],
+  '19': [[0.19, 0.655, 0.082], [0.74, 0.625, 0.085]],
+  '20': [[0.18, 0.66, 0.068], [0.73, 0.52, 0.072]],
+  '21': [[0.25, 0.47, 0.07], [0.74, 0.72, 0.072]],
+  '22': [[0.23, 0.6, 0.07], [0.77, 0.69, 0.068]],
 };
+// 有本领的鸡挂个小牌，换了样子也认得出
+export const BADGES = { dash: ['冲', '#ff6a2a'], split: ['分', '#2f9be8'], bomb: ['爆', '#d9182f'], heavy: ['胖', '#7a4fd0'] };
 export const MOODS = ['', 'scared', 'hurt', 'laugh'];
 
 export function image(path) {
@@ -25,18 +44,18 @@ export function image(path) {
   }
   return img;
 }
-const art = (name) => image(`art/${name}.webp?v=b6833350b5`);
-export const headPath = (type) => `heads/${BIRDS[type].head}.webp?v=b6833350b5`;
-const head = (type) => image(headPath(type));
+const art = (name) => image(`art/${name}.webp?v=6abde51bf7`);
+export const headPath = (n) => `heads/${n}.webp?v=6abde51bf7`;
+const head = (n) => image(headPath(n));
 const ready = (img) => img.complete && img.naturalWidth > 0;
 
 /** 进关前把这一关要用的图下好。 */
-export function preload(level) {
+export function preload(level, lineup) {
   const names = ['ground', 'sling-back', 'sling-front', `bg-${CITIES[level.city].id}`];
   for (const [shape, mat] of level.blocks) names.push(shape === 'barrel' ? 'barrel' : `${mat}-${shape}`);
   if (level.ledges) names.push('stone-beam');
   for (const [type] of level.foes) names.push(...MOODS.map((m) => (m ? `${type}-${m}` : type)));
-  const list = [...new Set(names)].map(art).concat([...new Set([...level.birds, 'plain'])].map(head));
+  const list = [...new Set(names)].map(art).concat([...new Set([...lineup.map((b) => b.head), BIRDS.plain.head])].map(head));
   return Promise.all(list.map((img) => img.complete ? null : new Promise((done) => {
     img.addEventListener('load', done, { once: true });
     img.addEventListener('error', done, { once: true });
@@ -255,8 +274,8 @@ export function createView(canvas) {
   }
 
   /** face：'' 平常、'strain' 使劲、'dizzy' 撞晕、'happy' 开心。 */
-  function bird(type, x, y, r, angle = 0, face = '', stretch = 0) {
-    const img = head(type);
+  function bird(who, x, y, r, angle = 0, face = '', stretch = 0) {
+    const img = head(who.head);
     if (!ready(img)) return;
     const k = (r * 2.5) / Math.max(img.naturalWidth, img.naturalHeight);
     const bw = img.naturalWidth * k;
@@ -266,8 +285,26 @@ export function createView(canvas) {
     ctx.rotate(angle);
     ctx.scale(1 + stretch, 1 - stretch * 0.6);
     ctx.drawImage(img, -bw / 2, -bh / 2, bw, bh);
-    if (face) EYES[type].forEach(([ex, ey, er], i) => eye((ex - 0.5) * bw, (ey - 0.5) * bh, er * bw, face, i === 0));
+    if (face) EYES[who.head].forEach(([ex, ey, er], i) => eye((ex - 0.5) * bw, (ey - 0.5) * bh, er * bw, face, i === 0));
     ctx.restore();
+    const badge = BADGES[who.type];
+    if (badge && r > 18) {
+      const bx = x + r * 0.72;
+      const by = y + r * 0.6;
+      ctx.fillStyle = badge[1];
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(r * 0.5)}px "PingFang SC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badge[0], bx, by + 1);
+      ctx.textBaseline = 'alphabetic';
+    }
   }
 
   /** 这只姜丝现在该是什么表情。 */
@@ -499,14 +536,14 @@ export function createView(canvas) {
     const waiting = g.queue.slice(next ? 1 : 0);
     // 排队的鸡轮流蹦一下；过关了一起欢呼
     const won = g.state === 'won';
-    waiting.forEach((type, i) => {
+    waiting.forEach((who, i) => {
       const beat = (clock * 1.3 + i * 0.37) % 3;
       const hop = won ? Math.abs(Math.sin(clock * 7 + i)) * 46 : beat < 0.45 ? Math.sin((beat / 0.45) * Math.PI) * 26 : 0;
-      bird(type, 150 - i * 30, GROUND - BIRDS[type].r + (i % 2) * 8 - hop, BIRDS[type].r * 0.9, 0, won ? 'happy' : '');
+      bird(who, 150 - i * 30, GROUND - BIRDS[who.type].r + (i % 2) * 8 - hop, BIRDS[who.type].r * 0.9, 0, won ? 'happy' : '');
     });
 
     slingPart('sling-back');
-    const size = next ? BIRDS[next].r * (g.big ? 1.45 : 1) : 16;
+    const size = next ? BIRDS[next.type].r * (g.big ? 1.45 : 1) : 16;
     if (next) band({ x: ANCHOR.x + 22, y: GROUND - 176 }, { x: pouch.x - size * 0.5, y: pouch.y + 4 });
     slingPart('sling-front');
     const power = aim ? Math.min(1, Math.hypot(aim.x, aim.y) / MAX_PULL) : 0;
@@ -545,7 +582,7 @@ export function createView(canvas) {
         for (let i = 0; i < 3; i++) puffs.push({ x: p.x - v.x * 2.2 + (random() - 0.5) * 20, y: y + v.y * 2.2 + (random() - 0.5) * 20, vx: (random() - 0.5) * 60, vy: (random() - 0.5) * 60, r: 8 + random() * 14, life: 0.25 + random() * 0.2, color: ['#ffd23f', '#ff7a1a', '#ff4a2a'][i] });
       } else if (dt && !b.touched && speed > 9 && random() < dt * 14) bits.push({ x: p.x, y, vx: -v.x * 6, vy: -random() * 80, spin: random() * 8 - 4, a: random() * 6, size: 12, life: 0.6, color: '#ffe3ee', float: true });
       const face = b.touched ? 'dizzy' : b.used ? 'strain' : '';
-      bird(b.type, p.x, y, b.r, b.touched ? -b.body.getAngle() * 0.6 : Math.max(-0.5, Math.min(0.5, -v.y * 0.03)), face, b.touched ? 0 : Math.min(0.14, speed * 0.007));
+      bird(b, p.x, y, b.r, b.touched ? -b.body.getAngle() * 0.6 : Math.max(-0.5, Math.min(0.5, -v.y * 0.03)), face, b.touched ? 0 : Math.min(0.14, speed * 0.007));
       const top = -oy / scale + 60;
       if (y < top - 60) { // 飞出画面上方时在顶上指一下
         ctx.fillStyle = '#ffe34d';

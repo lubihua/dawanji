@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { existsSync, readdirSync } from 'node:fs';
-import { createGame, velocity, trajectory, ANCHOR, BIRDS, ITEMS, FOES, SHAPES, MATERIALS, MAX_PULL, MAX_SPEED, S, DT } from '../game.js';
+import { createGame, knownTypes, limitOf, defaultLineup, checkLineup, velocity, trajectory, ANCHOR, BIRDS, ITEMS, FOES, SHAPES, MATERIALS, MAX_PULL, MAX_SPEED, S, DT } from '../game.js';
 import { LEVELS, CITIES } from '../levels.js';
 
 const planck = createRequire(import.meta.url)('../vendor/planck.min.js');
@@ -186,4 +186,30 @@ test('姜丝的表情图都在，像素版和正常版一一对应', () => {
   for (const type of Object.keys(FOES)) for (const mood of ['scared', 'hurt', 'laugh']) assert.ok(list('art').includes(`${type}-${mood}.webp`));
   assert.deepEqual(list('pixel/art'), list('art'));
   assert.deepEqual(list('pixel/heads'), list('heads'));
+});
+
+test('开打前可以换鸡：解锁和数量有限制，不合规的存档退回推荐阵容', () => {
+  assert.deepEqual(knownTypes(LEVELS, 0), ['plain']);
+  assert.deepEqual(knownTypes(LEVELS, 14), Object.keys(BIRDS));
+  const level = LEVELS[0];
+  for (const l of LEVELS) assert.deepEqual(checkLineup(l, defaultLineup(l), Object.keys(BIRDS)), defaultLineup(l));
+  const mine = [{ type: 'plain', head: '22' }, { type: 'bomb', head: '04' }, { type: 'bomb', head: '04' }];
+  assert.deepEqual(checkLineup(level, mine, Object.keys(BIRDS)), mine);
+  assert.equal(limitOf(level, 'bomb'), 2);
+  for (const bad of [null, mine.slice(1), mine.map((b) => ({ ...b, type: 'bomb' })), mine.map((b) => ({ ...b, head: '23' }))]) {
+    assert.deepEqual(checkLineup(level, bad, Object.keys(BIRDS)), defaultLineup(level));
+  }
+  assert.deepEqual(checkLineup(level, mine, ['plain']), defaultLineup(level), '没解锁的本领不能带');
+});
+
+test('场上换鸡：排队的换到弹弓上，选的是谁就发射谁，分身长得一样', () => {
+  const g = createGame(planck, { birds: ['plain', 'split'], blocks: [], foes: [['ginger', 1500, 0]] }, [{ type: 'plain', head: '09' }, { type: 'split', head: '22' }]);
+  assert.equal(g.choose(0), false);
+  assert.equal(g.choose(2), false);
+  assert.ok(g.choose(1));
+  assert.deepEqual(g.queue.map((b) => b.head), ['22', '09']);
+  fly(g);
+  assert.equal(g.choose(1), false, '飞行中不能换');
+  g.tap();
+  assert.deepEqual(g.birds.map((b) => b.head), ['22', '22', '22']);
 });

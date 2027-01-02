@@ -1,9 +1,10 @@
-import { PIXEL, ART, readArt } from './art-mode.js?v=b6833350b5';
-import { createGame, BIRDS, ITEMS, MAX_PULL, DT } from './game.js?v=b6833350b5';
-import { LEVELS, CITIES } from './levels.js?v=b6833350b5';
-import { createView, preload, headPath } from './view.js?v=b6833350b5';
-import * as sound from './sound.js?v=b6833350b5';
-import { createPad } from './pad.js?v=b6833350b5';
+import { PIXEL, ART, readArt } from './art-mode.js?v=6abde51bf7';
+import { createGame, knownTypes, limitOf, defaultLineup, checkLineup, BIRDS, ITEMS, MAX_PULL, DT } from './game.js?v=6abde51bf7';
+import { nameOf } from './names.js?v=6abde51bf7';
+import { LEVELS, CITIES } from './levels.js?v=6abde51bf7';
+import { createView, preload, headPath, BADGES } from './view.js?v=6abde51bf7';
+import * as sound from './sound.js?v=6abde51bf7';
+import { createPad } from './pad.js?v=6abde51bf7';
 
 const $ = (s) => document.querySelector(s);
 const KEY = 'dawanji.sling';
@@ -18,6 +19,7 @@ function load() {
     items: { aim: 3, big: 2, quake: 1, extra: 2, ...data.items },
     muted: !!data.muted,
     music: data.music !== false,
+    lineups: data.lineups && typeof data.lineups === 'object' ? data.lineups : {},
   };
 }
 const save = load();
@@ -46,7 +48,7 @@ let showing = 0; // 结算里正在一颗颗亮星星
 
 const unlocked = (i) => i === 0 || save.stars[i - 1] > 0;
 const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
-const itemImg = (name) => `${ART}art/item-${name}.webp?v=b6833350b5`;
+const itemImg = (name) => `${ART}art/item-${name}.webp?v=6abde51bf7`;
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -62,13 +64,13 @@ function renderHome() {
   $('#bag').replaceChildren(...NAMES.map((n) => el('li', {}, el('img', { src: itemImg(n), alt: '' }), `${ITEMS[n].name} ×${save.items[n]}`)));
   $('#cities').replaceChildren(...CITIES.map((city, c) => {
     const banner = el('h2', {}, city.name, el('small', { textContent: city.sight }));
-    const picture = `${ART}art/bg-${city.id}.webp?v=b6833350b5`;
+    const picture = `${ART}art/bg-${city.id}.webp?v=6abde51bf7`;
     banner.style.backgroundImage = `url(${picture})`;
     const row = el('div', { className: 'row' }, ...LEVELS.map((l, i) => ({ l, i })).filter(({ l }) => l.city === c).map(({ l, i }) => {
       const button = el('button', { className: `level${l.foes.some(([t]) => t === 'king') ? ' boss' : ''}`, disabled: !unlocked(i) },
         el('b', { textContent: `${i + 1}. ${l.name}` }),
         el('small', { textContent: unlocked(i) ? starText(save.stars[i] || 0) : '未解锁' }));
-      button.addEventListener('click', () => { sound.unlock(); sound.play('click'); start(i); });
+      button.addEventListener('click', () => { sound.unlock(); sound.play('click'); openLineup(i); });
       return button;
     }));
     return el('section', { className: 'city' }, banner, row);
@@ -76,11 +78,86 @@ function renderHome() {
 }
 
 // ---------------- 弹窗 ----------------
-const sheets = ['help', 'pause', 'result'];
+const sheets = ['help', 'pause', 'result', 'lineup'];
 const openSheet = () => sheets.map((id) => $(`#${id}`)).find((s) => !s.hidden) || null;
 function show(id) {
   for (const name of sheets) $(`#${name}`).hidden = name !== id;
   $('#shade').hidden = !id;
+}
+
+// ---------------- 开打前选鸡 ----------------
+const known = () => knownTypes(LEVELS, Math.max(0, ...LEVELS.map((_, i) => (unlocked(i) ? i : 0))));
+const lineupOf = (i) => checkLineup(LEVELS[i], save.lineups[i], known());
+const face = (who) => {
+  const badge = BADGES[who.type];
+  const tag = badge ? el('i', { textContent: badge[0] }) : '';
+  if (badge) tag.style.background = badge[1];
+  return [el('img', { src: ART + headPath(who.head), alt: nameOf(Number(who.head)) }), tag];
+};
+let plan = null; // { level, lineup, slot }
+
+function openLineup(i) {
+  plan = { level: i, lineup: lineupOf(i), slot: 0 };
+  $('#lineup h2').textContent = `${i + 1}. ${LEVELS[i].name}`;
+  renderLineup();
+  show('lineup');
+  $('#lineup').scrollTop = 0;
+}
+
+function renderLineup() {
+  const level = LEVELS[plan.level];
+  const mine = plan.lineup[plan.slot];
+  const press = (button, on, act) => {
+    button.setAttribute('aria-pressed', String(on));
+    button.addEventListener('click', () => { sound.play('click'); act(); renderLineup(); });
+    return button;
+  };
+  // 重画会丢焦点，键盘手柄要接得上
+  const focused = document.activeElement?.dataset?.key;
+  const keyed = (button, key) => { button.dataset.key = key; return button; };
+  $('#slots').replaceChildren(...plan.lineup.map((who, i) => keyed(press(
+    el('button', { className: 'slot' }, ...face(who), el('small', { textContent: nameOf(Number(who.head)) })),
+    i === plan.slot, () => { plan.slot = i; }), `slot${i}`)));
+  $('#types').replaceChildren(...known().map((type) => {
+    const used = plan.lineup.filter((b, i) => i !== plan.slot && b.type === type).length;
+    const button = press(el('button', { textContent: BIRDS[type].name, disabled: used >= limitOf(level, type) }), mine.type === type, () => { mine.type = type; });
+    return keyed(button, `type${type}`);
+  }));
+  $('#skill').textContent = BIRDS[mine.type].tip;
+  $('#heads').replaceChildren(...Array.from({ length: 22 }, (_, k) => {
+    const n = String(k + 1).padStart(2, '0');
+    return keyed(press(el('button', { className: 'head' }, el('img', { src: ART + headPath(n), alt: '' }), el('small', { textContent: nameOf(k + 1) })),
+      mine.head === n, () => { mine.head = n; }), `head${n}`);
+  }));
+  if (focused) $(`#lineup [data-key="${focused}"]`)?.focus();
+}
+
+function fight() {
+  save.lineups[plan.level] = plan.lineup;
+  store();
+  sound.unlock();
+  start(plan.level);
+}
+
+// ---------------- 场上换鸡 ----------------
+let queueShown = '';
+function renderQueue() {
+  const list = game ? game.queue : [];
+  const text = list.map((b) => b.type + b.head).join();
+  if (text === queueShown) return;
+  queueShown = text;
+  $('#queue').replaceChildren(...list.map((who, i) => {
+    const button = el('button', { className: i ? 'next' : 'next on', title: `${nameOf(Number(who.head))} · ${BIRDS[who.type].name}` }, ...face(who));
+    button.addEventListener('click', () => choose(i));
+    return button;
+  }));
+}
+function choose(i) {
+  if (!game || paused || openSheet() || !game.choose(i)) return;
+  sound.unlock();
+  sound.play('click');
+  aim = null;
+  announce();
 }
 
 // ---------------- 横屏 ----------------
@@ -108,7 +185,7 @@ function tip(text, time = 2600) {
 }
 
 function announce() {
-  const type = game.queue[0];
+  const type = game.queue[0]?.type;
   if (type) tip(`${BIRDS[type].name} · ${BIRDS[type].tip}`, game.shots ? 2200 : 4000);
 }
 
@@ -133,10 +210,13 @@ async function start(i) {
   $('#left').textContent = '';
   $('#score').textContent = '';
   $('#items').replaceChildren();
+  queueShown = '';
+  $('#queue').replaceChildren();
   tip('图片加载中…', 0);
-  await preload(LEVELS[i]);
+  const lineup = lineupOf(i);
+  await preload(LEVELS[i], lineup);
   if (ticket !== loading) return;
-  game = createGame(window.planck, LEVELS[i]);
+  game = createGame(window.planck, LEVELS[i], lineup);
   sound.music(LEVELS[i].city);
   renderItems();
   announce();
@@ -321,6 +401,7 @@ addEventListener('keydown', (e) => {
   if ($('#game').hidden || paused || openSheet() || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code.startsWith('Arrow')) keys.add(e.code);
   else if (e.code === 'Space' || e.code === 'Enter') { if (!e.repeat) shootOrTap(); }
+  else if (e.code === 'KeyQ') { if (!e.repeat) choose(1); }
   else if (/^(Digit|Numpad)[1-4]$/.test(e.code)) { if (!e.repeat) use(NAMES[Number(e.code.slice(-1)) - 1]); }
   else return;
   e.preventDefault();
@@ -338,12 +419,13 @@ createPad({
   back() {
     const sheet = openSheet();
     if (sheet?.id === 'pause') resume();
-    else if (sheet?.id === 'help') show(null);
+    else if (sheet?.id === 'help' || sheet?.id === 'lineup') show(null);
     else if (sheet?.id === 'result') quit();
   },
   pause,
   press(name) {
     if (name === 'a') shootOrTap();
+    else if (name === 'b') choose(1);
     else if (name === 'x') use('aim');
     else if (name === 'y') use('big');
     else if (name === 'lb') use('quake');
@@ -369,7 +451,15 @@ $('#music').addEventListener('click', () => {
 $('#quit').addEventListener('click', quit);
 $('#back').addEventListener('click', quit);
 $('#again').addEventListener('click', () => start(index));
-$('#next').addEventListener('click', () => start(index + 1));
+$('#next').addEventListener('click', () => { const i = index + 1; quit(); openLineup(i); });
+$('#fight').addEventListener('click', fight);
+$('#lineup-back').addEventListener('click', () => show(null));
+$('#recommend').addEventListener('click', () => { plan.lineup = defaultLineup(LEVELS[plan.level]); renderLineup(); });
+$('#shuffle').addEventListener('click', () => {
+  const pool = Array.from({ length: 22 }, (_, k) => String(k + 1).padStart(2, '0'));
+  for (const who of plan.lineup) who.head = pool.splice(Math.floor(Math.random() * pool.length), 1)[0] || who.head;
+  renderLineup();
+});
 $('#sound').addEventListener('click', () => {
   save.muted = !save.muted;
   sound.setMuted(save.muted);
@@ -379,10 +469,10 @@ $('#sound').addEventListener('click', () => {
   renderHome();
 });
 $('#help-open').addEventListener('click', () => show('help'));
-document.querySelector('[data-close]').addEventListener('click', () => show(null));
+document.querySelector('#help [data-close]').addEventListener('click', () => show(null));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); pause(); } });
 
-$('#how-birds').replaceChildren(...Object.entries(BIRDS).map(([type, b]) => el('li', {}, el('img', { src: ART + headPath(type), alt: '' }), el('span', {}, el('b', { textContent: b.name }), `　${b.tip}`))));
+$('#how-birds').replaceChildren(...Object.values(BIRDS).map((b) => el('li', {}, el('img', { src: ART + headPath(b.head), alt: '' }), el('span', {}, el('b', { textContent: b.name }), `　${b.tip}`))));
 $('#how-items').replaceChildren(...NAMES.map((n) => el('li', {}, el('img', { src: itemImg(n), alt: '' }), el('span', {}, el('b', { textContent: ITEMS[n].name }), `　${ITEMS[n].tip}`))));
 
 // ---------------- 主循环：物理固定每秒 60 步 ----------------
@@ -415,6 +505,8 @@ function frame(time) {
     for (const e of game.events.splice(0)) handle(e);
   }
   view.draw(game, aim, paused ? 0 : dt);
+  renderQueue();
+  for (const b of $('#queue').children) b.disabled = game.state !== 'aim';
   const left = `剩 ${game.queue.length} 只`;
   if ($('#left').textContent !== left) $('#left').textContent = left;
   const score = `${game.score} 分`;

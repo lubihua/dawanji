@@ -34,6 +34,23 @@ export const ITEMS = {
   quake: { name: '地震', tip: '立刻摇一摇对面的房子' },
   extra: { name: '加只鸡', tip: '多一只普通鸡' },
 };
+/** 第几关为止已经认识的鸡种（含这一关）。 */
+export function knownTypes(levels, upto) {
+  const seen = new Set(['plain', ...levels.slice(0, upto + 1).flatMap((l) => l.birds)]);
+  return Object.keys(BIRDS).filter((t) => seen.has(t));
+}
+/** 一关里某种鸡最多带几只：普通鸡不限，有本领的最多 2 只（推荐阵容带得多就跟推荐）。 */
+export function limitOf(level, type) {
+  return type === 'plain' ? level.birds.length : Math.max(2, level.birds.filter((t) => t === type).length);
+}
+export const defaultLineup = (level) => level.birds.map((type) => ({ type, head: BIRDS[type].head }));
+/** 存档里的阵容不合规矩（只数不对、没解锁、超过上限）就退回推荐阵容。 */
+export function checkLineup(level, lineup, known) {
+  const ok = Array.isArray(lineup) && lineup.length === level.birds.length
+    && lineup.every((b) => b && known.includes(b.type) && /^(0[1-9]|1\d|2[0-2])$/.test(b.head))
+    && known.every((t) => lineup.filter((b) => b.type === t).length <= limitOf(level, t));
+  return ok ? lineup.map((b) => ({ type: b.type, head: b.head })) : defaultLineup(level);
+}
 const THRESHOLD = 1.5; // 能量低于这个不掉血（米制）
 
 /** 拉弹弓的向量（像素，屏幕方向：dx 向右、dy 向下）换成发射速度（米每秒，y 向上）。 */
@@ -61,7 +78,7 @@ export function trajectory(dx, dy, steps = 60, every = 4) {
   return out;
 }
 
-export function createGame(planck, level) {
+export function createGame(planck, level, lineup) {
   const { World, Vec2, Box, Circle, Edge } = planck;
   const world = new World({ gravity: new Vec2(0, -G) });
   const ground = world.createBody();
@@ -75,7 +92,7 @@ export function createGame(planck, level) {
     level,
     world,
     state: 'aim', // aim → fly → (aim | won | lost)
-    queue: [...level.birds],
+    queue: lineup ? lineup.map((b) => ({ ...b })) : defaultLineup(level), // 每只：{ type 本领, head 哪只大湾鸡 }
     blocks: [],
     foes: [],
     birds: [], // 场上的鸡
@@ -199,13 +216,13 @@ export function createGame(planck, level) {
     }
   }
 
-  function makeBird(type, x, y, vx, vy, scale = 1, clone = false) {
+  function makeBird(type, head, x, y, vx, vy, scale = 1, clone = false) {
     const t = BIRDS[type];
     const r = t.r * scale;
     const body = world.createBody({ type: 'dynamic', bullet: true, position: new Vec2(x, y), angularDamping: 1.2 });
     body.createFixture(new Circle(r / S), { density: t.density, friction: 0.6, restitution: 0.15 });
     body.setLinearVelocity(new Vec2(vx, vy));
-    const bird = add('bird', body, { type, r, used: false, touched: 0, born: g.time, clone, still: 0, drag: 1 });
+    const bird = add('bird', body, { type, head, r, used: false, touched: 0, born: g.time, clone, still: 0, drag: 1 });
     g.birds.push(bird);
     return bird;
   }
@@ -218,9 +235,9 @@ export function createGame(planck, level) {
   /** 松手。dx、dy 是拉开的向量；拉得太少不算。 */
   g.launch = (dx, dy) => {
     if (g.state !== 'aim' || Math.hypot(dx, dy) < 20 || !g.queue.length) return false;
-    const type = g.queue.shift();
+    const { type, head } = g.queue.shift();
     const v = velocity(dx, dy);
-    makeBird(type, ANCHOR.x / S, ANCHOR.h / S, v.x, v.y, g.big ? 1.45 : 1);
+    makeBird(type, head, ANCHOR.x / S, ANCHOR.h / S, v.x, v.y, g.big ? 1.45 : 1);
     g.big = false;
     g.sight = false;
     g.state = 'fly';
@@ -243,7 +260,7 @@ export function createGame(planck, level) {
       for (const turn of [0.16, -0.16]) {
         const c = Math.cos(turn);
         const s = Math.sin(turn);
-        const n = makeBird('split', p.x, p.y + turn * 4, v.x * c - v.y * s, v.x * s + v.y * c, b.r / BIRDS.split.r, true);
+        const n = makeBird('split', b.head, p.x, p.y + turn * 4, v.x * c - v.y * s, v.x * s + v.y * c, b.r / BIRDS.split.r, true);
         n.used = true;
       }
     } else if (b.type === 'bomb') {
@@ -259,6 +276,13 @@ export function createGame(planck, level) {
     return true;
   }
 
+  /** 把排队的第 i 只换到弹弓上。 */
+  g.choose = (i) => {
+    if (g.state !== 'aim' || !Number.isInteger(i) || i < 1 || i >= g.queue.length) return false;
+    g.queue.unshift(...g.queue.splice(i, 1));
+    return true;
+  };
+
   /** 飞行中点一下屏幕。 */
   g.tap = () => {
     if (g.state !== 'fly') return false;
@@ -271,7 +295,7 @@ export function createGame(planck, level) {
     if (g.state !== 'aim') return false;
     if (name === 'aim') { if (g.sight) return false; g.sight = true; }
     else if (name === 'big') { if (g.big || !g.queue.length) return false; g.big = true; }
-    else if (name === 'extra') g.queue.push('plain');
+    else if (name === 'extra') g.queue.push({ type: 'plain', head: BIRDS.plain.head });
     else if (name === 'quake') {
       g.blocks.concat(g.foes).forEach((o, i) => {
         const m = o.body.getMass();

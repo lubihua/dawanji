@@ -1,5 +1,5 @@
 // 打地鼠的规则，纯逻辑。页面每帧调 update，敲哪个蒸笼调 whack。
-import { LEVELS, COLS } from './levels.js?v=b6833350b5';
+import { LEVELS, COLS } from './levels.js?v=6abde51bf7';
 
 export const HEARTS = 3;
 // 敲中得分；hp 是要敲几下；quick 是停留时间的倍数

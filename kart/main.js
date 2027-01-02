@@ -1,11 +1,11 @@
-import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=b6833350b5';
-import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=b6833350b5';
-import { createPad } from './pad.js?v=b6833350b5';
-import { nameOf } from './names.js?v=b6833350b5';
-import { TRACKS, trackOf } from './tracks.js?v=b6833350b5';
-import { buildTrack, place } from './track.js?v=b6833350b5';
-import { PIXEL, ART } from './art-mode.js?v=b6833350b5';
-import * as sound from './sound.js?v=b6833350b5';
+import { createRace, update, use, rank, standings, stars, topSpeed, SPEEDS, ITEMS } from './game.js?v=6abde51bf7';
+import { LEVELS, TYPES, SKINS, raceOptions, judge, unlocked, totalStars, goalText, bonusText, progressText, clockText } from './levels.js?v=6abde51bf7';
+import { createPad } from './pad.js?v=6abde51bf7';
+import { nameOf } from './names.js?v=6abde51bf7';
+import { TRACKS, trackOf } from './tracks.js?v=6abde51bf7';
+import { buildTrack, place } from './track.js?v=6abde51bf7';
+import { PIXEL, ART } from './art-mode.js?v=6abde51bf7';
+import * as sound from './sound.js?v=6abde51bf7';
 
 const $ = (id) => document.getElementById(id);
 const load = (key, fallback) => {
@@ -15,7 +15,7 @@ const save = (key, value) => { try { localStorage.setItem(`dawanji-kart.${key}`,
 
 document.body.classList.toggle('pixel', PIXEL);
 const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
-const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b6833350b5` : `${ART}art/king.webp?v=b6833350b5`);
+const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=6abde51bf7` : `${ART}art/king.webp?v=6abde51bf7`);
 
 let chef = load('face', 1);
 if (!(chef >= 1 && chef <= 22)) chef = 1;
@@ -272,7 +272,7 @@ function leave() {
 // 3D 引擎有七百多 KB：进首页就在后台下载，点赛道时多半已经下好了
 let engine = null;
 function loadEngine() {
-  engine ||= import('./scene.js?v=b6833350b5').then((module) => module.createScene);
+  engine ||= import('./scene.js?v=6abde51bf7').then((module) => module.createScene);
   engine.catch(() => {});
   return engine;
 }
