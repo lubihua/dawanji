@@ -1,8 +1,8 @@
 // 地形、砖块、敌人用 Kenney 的 CC0 素材，道具图标用 Fluent Emoji（MIT），见 img/ 里的许可证。
 // 补肾丸、蛋挞、乌云和台风是画布现画的，远景是 art/ 里的渲染图。不用 roundRect（iOS 16 才有）。
-import { TILES, ENEMIES } from './atlas.js?v=a6fbef1cfc';
-import { ART, PIXEL } from './art-mode.js?v=a6fbef1cfc';
-import { blocky } from './pixel-canvas.js?v=a6fbef1cfc';
+import { TILES, ENEMIES } from './atlas.js?v=163b589d3d';
+import { ART, PIXEL } from './art-mode.js?v=163b589d3d';
+import { blocky } from './pixel-canvas.js?v=163b589d3d';
 
 const INK = '#35303f';
 
@@ -140,7 +140,7 @@ export let ready = false;
 Promise.all(IMAGES.map((name) => new Promise((done) => {
   const image = new Image();
   image.onload = image.onerror = done;
-  image.src = `${ART}img/${name}.png?v=a6fbef1cfc`;
+  image.src = `${ART}img/${name}.png?v=163b589d3d`;
   images[name] = image;
 }))).then(() => { ready = true; });
 
@@ -203,18 +203,18 @@ export function sticker(name) {
 // ---- 背景：天色、云、城市地标、近处的树和房子，三层视差 ----
 // 后三层是 tools/bg.py 在 Blender 里渲染的图，可以左右无缝平铺，地面线对着游戏里的 y=320。
 
-// sky 是从上到下两种天色；下面那种要和 tools/pack.py 里的 HAZE 一致
+// sky 是从上到下两种天色；下面那种要和 tools/pack.py 里的 HAZE 一致。orb 是太阳或月亮：[颜色, 光晕]
 const SCENES = {
-  guangzhou: { sky: ['#8cc8fa', '#d9f1ff'] },
-  zhuhai: { sky: ['#72c6f4', '#e0f6ff'] },
-  foshan: { sky: ['#ffbd8a', '#ffe6c4'] },
-  shenzhen: { sky: ['#141a48', '#4a3f80'], cloud: 0.16, stars: true },
+  guangzhou: { sky: ['#8cc8fa', '#d9f1ff'], orb: ['#fff3c4', '255, 220, 150'] },
+  zhuhai: { sky: ['#72c6f4', '#e0f6ff'], orb: ['#fff6cc', '255, 230, 160'] },
+  foshan: { sky: ['#ffbd8a', '#ffe6c4'], orb: ['#fff0c0', '255, 170, 90'] },
+  shenzhen: { sky: ['#141a48', '#4a3f80'], cloud: 0.16, stars: true, orb: ['#f4f2ff', '170, 180, 255'] },
   typhoon: { sky: ['#565f7a', '#8c95ab'], cloud: 0.4 },
-  dongguan: { sky: ['#9ed0f8', '#e8f6ff'] },
-  huizhou: { sky: ['#93d8e0', '#e0f8ee'] },
-  macau: { sky: ['#2c2460', '#7a4a88'], cloud: 0.2, stars: true },
-  hongkong: { sky: ['#121e44', '#5a4a80'], cloud: 0.16, stars: true },
-  finale: { sky: ['#f57f86', '#ffc4a0'], cloud: 0.6 },
+  dongguan: { sky: ['#9ed0f8', '#e8f6ff'], orb: ['#fff3c4', '255, 220, 150'] },
+  huizhou: { sky: ['#93d8e0', '#e0f8ee'], orb: ['#fffbe0', '255, 235, 170'] },
+  macau: { sky: ['#2c2460', '#7a4a88'], cloud: 0.2, stars: true, orb: ['#fff0e0', '255, 160, 190'] },
+  hongkong: { sky: ['#121e44', '#5a4a80'], cloud: 0.16, stars: true, orb: ['#f4f2ff', '150, 180, 255'] },
+  finale: { sky: ['#f57f86', '#ffc4a0'], cloud: 0.6, orb: ['#fff0c0', '255, 190, 110'] },
 };
 
 // 远景图用到哪个场景才下载；1 游戏单位在图里是 2 像素
@@ -223,7 +223,7 @@ function layer(name) {
   let image = layers.get(name);
   if (!image) {
     image = new Image();
-    image.src = `${ART}art/${name}.webp?v=a6fbef1cfc`;
+    image.src = `${ART}art/${name}.webp?v=163b589d3d`;
     layers.set(name, image);
   }
   return image.complete && image.naturalWidth ? image : null;
@@ -239,6 +239,19 @@ export function background(c, theme, camera, width, scale) {
   const scene = SCENES[theme];
   c.fillStyle = grad(c, 0, 300, ...scene.sky);
   c.fillRect(0, -600, width, 1600); // 画面可能比地图高
+  if (scene.orb) {
+    const [color, glow] = scene.orb;
+    const x = width * 0.76;
+    const halo = c.createRadialGradient(x, 74, 14, x, 74, 130);
+    halo.addColorStop(0, `rgba(${glow}, 0.55)`);
+    halo.addColorStop(1, `rgba(${glow}, 0)`);
+    c.fillStyle = halo;
+    c.fillRect(x - 130, -56, 260, 260);
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, 74, 22, 0, Math.PI * 2);
+    c.fill();
+  }
   if (scene.stars) {
     c.fillStyle = '#ffffffcc';
     for (let i = 0; i < 40; i++) c.fillRect((i * 97) % Math.ceil(width), 44 + ((i * 53) % 110), 1.6, 1.6);

@@ -1,10 +1,10 @@
-import { PIXEL, ART, readArt } from './art-mode.js?v=a6fbef1cfc';
-import { createGame, knownTypes, limitOf, defaultLineup, checkLineup, BIRDS, ITEMS, MAX_PULL, DT } from './game.js?v=a6fbef1cfc';
-import { nameOf } from './names.js?v=a6fbef1cfc';
-import { LEVELS, CITIES } from './levels.js?v=a6fbef1cfc';
-import { createView, preload, headPath, BADGES } from './view.js?v=a6fbef1cfc';
-import * as sound from './sound.js?v=a6fbef1cfc';
-import { createPad } from './pad.js?v=a6fbef1cfc';
+import { PIXEL, ART, readArt } from './art-mode.js?v=163b589d3d';
+import { createGame, knownTypes, limitOf, defaultLineup, checkLineup, BIRDS, ITEMS, MAX_PULL, DT } from './game.js?v=163b589d3d';
+import { nameOf } from './names.js?v=163b589d3d';
+import { LEVELS, CITIES } from './levels.js?v=163b589d3d';
+import { createView, preload, headPath, BADGES } from './view.js?v=163b589d3d';
+import * as sound from './sound.js?v=163b589d3d';
+import { createPad } from './pad.js?v=163b589d3d';
 
 const $ = (s) => document.querySelector(s);
 const KEY = 'dawanji.sling';
@@ -48,7 +48,7 @@ let showing = 0; // 结算里正在一颗颗亮星星
 
 const unlocked = (i) => i === 0 || save.stars[i - 1] > 0;
 const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
-const itemImg = (name) => `${ART}art/item-${name}.webp?v=a6fbef1cfc`;
+const itemImg = (name) => `${ART}art/item-${name}.webp?v=163b589d3d`;
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -74,7 +74,7 @@ function renderHome() {
   banners?.disconnect();
   $('#cities').replaceChildren(...CITIES.map((city, c) => {
     const banner = el('h2', {}, city.name, el('small', { textContent: city.sight }));
-    const picture = `${ART}art/bg-${city.id}.webp?v=a6fbef1cfc`;
+    const picture = `${ART}art/bg-${city.id}.webp?v=163b589d3d`;
     if (banners) { banner.dataset.picture = picture; banners.observe(banner); } else banner.style.backgroundImage = `url(${picture})`;
     const row = el('div', { className: 'row' }, ...LEVELS.map((l, i) => ({ l, i })).filter(({ l }) => l.city === c).map(({ l, i }) => {
       const button = el('button', { className: `level${l.foes.some(([t]) => t === 'king') ? ' boss' : ''}`, disabled: !unlocked(i) },

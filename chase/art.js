@@ -1,5 +1,5 @@
-import { ART, PIXEL } from './art-mode.js?v=a6fbef1cfc';
-import { blocky } from './pixel-canvas.js?v=a6fbef1cfc';
+import { ART, PIXEL } from './art-mode.js?v=163b589d3d';
+import { blocky } from './pixel-canvas.js?v=163b589d3d';
 // 补肾丸和老鹰用画布现画；汉堡、可乐、螺蛳粉用 Fluent Emoji（MIT）。
 const INK = '#35303f';
 
@@ -36,7 +36,7 @@ const DRAW = {
 const images = {};
 for (const name of ['burger', 'cola', 'snail']) {
   images[name] = new Image();
-  images[name].src = `${ART}img/${name}.png?v=a6fbef1cfc`;
+  images[name].src = `${ART}img/${name}.png?v=163b589d3d`;
 }
 
 const cache = {};

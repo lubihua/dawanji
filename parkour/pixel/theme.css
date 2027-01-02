@@ -1,5 +1,5 @@
 /* 像素版整页主题，只在 body.pixel 时生效。由 tools/pixelui.py 复制到各项目的 pixel/ 下。 */
-@font-face { font-family: DWPixel; src: url(font.woff2?v=a6fbef1cfc) format("woff2"); font-display: swap; }
+@font-face { font-family: DWPixel; src: url(font.woff2?v=163b589d3d) format("woff2"); font-display: swap; }
 
 body.pixel, body.pixel button, body.pixel a { font-family: DWPixel, "PingFang SC", sans-serif; }
 body.pixel { -webkit-font-smoothing: none; }
@@ -34,4 +34,4 @@ body.pixel .candy.hinted > span, body.pixel .tile.hinted { box-shadow: 0 0 0 4px
 body.pixel #line polyline, body.pixel .zap { stroke-linecap: square; stroke-linejoin: miter; filter: none; }
 body.pixel #line { shape-rendering: crispEdges; }
 
-body.pixel #title, body.pixel #result { background: url(img/bg_color_trees.png?v=a6fbef1cfc) repeat-x left bottom / 256px 256px, #c3e3ff; }
+body.pixel #title, body.pixel #result { background: url(img/bg_color_trees.png?v=163b589d3d) repeat-x left bottom / 256px 256px, #c3e3ff; }
