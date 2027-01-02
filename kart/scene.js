@@ -1,14 +1,14 @@
 // 3D 画面：赛道、风景、卡丁车和特效。只读比赛状态，不改规则。
-import * as T from './three.js?v=02f517f78c';
-import { HALF, EDGE, trackOf } from './tracks.js?v=02f517f78c';
-import { sample, place } from './track.js?v=02f517f78c';
-import { PIXEL, ART } from './art-mode.js?v=02f517f78c';
-import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=02f517f78c';
-import { createBackdrop } from './backdrop.js?v=02f517f78c';
-import { buildScenery, COLORS } from './scenery.js?v=02f517f78c';
+import * as T from './three.js?v=b6833350b5';
+import { HALF, EDGE, trackOf } from './tracks.js?v=b6833350b5';
+import { sample, place } from './track.js?v=b6833350b5';
+import { PIXEL, ART } from './art-mode.js?v=b6833350b5';
+import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=b6833350b5';
+import { createBackdrop } from './backdrop.js?v=b6833350b5';
+import { buildScenery, COLORS } from './scenery.js?v=b6833350b5';
 
 // 0 号是姜丝大王
-export const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=02f517f78c` : `${ART}art/king.webp?v=02f517f78c`);
+export const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b6833350b5` : `${ART}art/king.webp?v=b6833350b5`);
 
 // ---------- 车和道具 ----------
 

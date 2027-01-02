@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>大湾鸡大弹弓</title>
+  <link rel="icon" href="heads/17.webp?v=b6833350b5">
+  <link rel="stylesheet" href="styles.css?v=b6833350b5">
+  <link rel="stylesheet" href="pixel/theme.css?v=b6833350b5">
+</head>
+<body>
+  <section id="home">
+    <header>
+      <a id="arcade" class="chip-link" href="../">‹ 嘉年华首页</a>
+      <h1>大湾鸡大弹弓</h1>
+      <button id="sound"></button>
+      <button id="music"></button>
+      <button id="help-open">玩法</button>
+    </header>
+    <p id="total"></p>
+    <ul id="bag" aria-label="道具背包"></ul>
+    <div id="cities"></div>
+  </section>
+
+  <section id="game" hidden>
+    <div id="stage">
+      <canvas id="canvas"></canvas>
+      <div id="hud">
+        <button id="menu">暂停</button>
+        <button id="redo">重来</button>
+        <span id="title"></span>
+        <span id="left"></span>
+        <span id="score"></span>
+      </div>
+      <p id="tip" hidden></p>
+      <div id="items"></div>
+    </div>
+  </section>
+
+  <div id="shade" hidden></div>
+  <div class="sheet" id="help" role="dialog" aria-label="玩法说明" hidden>
+    <h2>怎么玩</h2>
+    <p class="how-lead">按住屏幕向后拖，松手把大湾鸡弹出去，<b>把姜丝全部砸倒</b>就过关。剩的鸡越多，星星越多。</p>
+    <ul class="how" id="how-birds"></ul>
+    <ul class="how" id="how-items"></ul>
+    <p class="note">竹子脆、冰块更脆、石头很硬；<b>鞭炮桶一碰就炸</b>。道具用掉就少一个，过新关和拿三星会再送。<br>电脑：方向键调角度和力度，空格发射，飞行中再按空格放技能，1–4 用道具。<br>手柄：摇杆瞄准，A 发射和放技能，Start 暂停。</p>
+    <button class="primary" data-close>知道了</button>
+  </div>
+  <div class="sheet" id="pause" role="dialog" aria-label="暂停" hidden>
+    <h2>暂停中</h2>
+    <div class="row"><button id="resume" class="primary">继续</button><button id="restart">重来</button><button id="quit">返回关卡</button></div>
+  </div>
+  <div class="sheet" id="result" role="dialog" aria-label="结算" hidden>
+    <h2></h2>
+    <p id="result-stars"></p>
+    <p id="result-score"></p>
+    <p class="note" id="result-note"></p>
+    <div class="row"><button id="back">返回关卡</button><button id="again">再来一次</button><button id="next" class="primary">下一关</button></div>
+  </div>
+
+  <script src="vendor/planck.min.js?v=b6833350b5"></script>
+  <script type="module" src="main.js?v=b6833350b5"></script>
+</body>
+</html>
