@@ -11,7 +11,7 @@ let wanted = 0; // 只让最后一次请求出声
 
 function clip(name) {
   if (!clips.has(name)) {
-    const loading = fetch(`voice/${name}.mp3?v=6abde51bf7`)
+    const loading = fetch(`voice/${name}.mp3?v=b60b1c31a0`)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
       // 旧版 iOS 的 decodeAudioData 只支持回调
       .then((data) => new Promise((resolve, reject) => { audio.decodeAudioData(data, resolve, reject); }))

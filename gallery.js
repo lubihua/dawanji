@@ -1,5 +1,5 @@
 // 大湾鸡图鉴：22 只的全身图和名字。点首页的“图鉴”打开。
-import { NAMES } from './names.js?v=6abde51bf7';
+import { NAMES } from './names.js?v=b60b1c31a0';
 
 const box = document.querySelector('#gallery');
 const grid = box.querySelector('ul');
@@ -15,7 +15,7 @@ function open() {
     const img = document.createElement('img');
     img.loading = 'lazy';
     img.alt = '';
-    img.src = `${art}gallery/${String(i + 1).padStart(2, '0')}.webp?v=6abde51bf7`;
+    img.src = `${art}gallery/${String(i + 1).padStart(2, '0')}.webp?v=b60b1c31a0`;
     const label = document.createElement('b');
     label.textContent = name;
     li.append(img, label);

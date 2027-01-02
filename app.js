@@ -1,8 +1,9 @@
 // 首页、设置、主题、声音和成绩。连连看在 game.js，消消乐在 crush.js。
-import { startGame } from './game.js?v=6abde51bf7';
-import { startCrush, FREE } from './crush.js?v=6abde51bf7';
-import { LEVELS } from './levels.js?v=6abde51bf7';
-import { watchImages, preload } from './images.js?v=6abde51bf7';
+import { startGame } from './game.js?v=b60b1c31a0';
+import { startCrush, FREE } from './crush.js?v=b60b1c31a0';
+import { LEVELS } from './levels.js?v=b60b1c31a0';
+import { watchImages, preload } from './images.js?v=b60b1c31a0';
+import { pack, unpack } from './backup.js?v=b60b1c31a0';
 
 const MODES = {
   link: { name: '连连看', start: startGame },
@@ -15,7 +16,7 @@ const SETS = {
 };
 // 像素版的图放在 pixel/ 下，文件名一样
 const artDir = () => (settings.art === 'pixel' ? 'pixel/' : '');
-for (const set of Object.values(SETS)) set.src = (kind) => `${artDir()}${set.dir}/${String(kind).padStart(2, '0')}.webp?v=6abde51bf7`;
+for (const set of Object.values(SETS)) set.src = (kind) => `${artDir()}${set.dir}/${String(kind).padStart(2, '0')}.webp?v=b60b1c31a0`;
 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
@@ -57,15 +58,14 @@ let levelId = 0;
 const progress = () => load('progress', {});
 const unlocked = (id, done = progress()) => id === 1 || Boolean(done[id - 1]);
 
-// 首页三张卡片上的头像：每次回到首页随机换，三张互不相同，也不和上一次的重样
+// 首页卡片上的头像：每次回到首页随机换，互不相同，尽量不和上一次的重样
 function shuffleCards() {
   const last = load('cards', []);
-  const pool = Array.from({ length: SETS.heads.count }, (_, i) => i + 1).filter((kind) => !last.includes(kind));
-  const picks = [...document.querySelectorAll('.card img')].map((img) => {
-    const [kind] = pool.splice(Math.floor(Math.random() * pool.length), 1);
-    img.src = SETS.heads.src(kind);
-    return kind;
-  });
+  const images = [...document.querySelectorAll('.card img')];
+  const mixed = Array.from({ length: SETS.heads.count }, (_, i) => [Math.random(), i + 1]).sort((a, b) => a[0] - b[0]).map(([, kind]) => kind);
+  // 卡片比“上次没用过的”多时，不够的从上次里补，不能空着
+  const picks = [...mixed.filter((k) => !last.includes(k)), ...mixed.filter((k) => last.includes(k))].slice(0, images.length);
+  images.forEach((img, i) => { img.src = SETS.heads.src(picks[i]); });
   save('cards', picks);
 }
 
@@ -271,7 +271,7 @@ const leave = () => { location.hash = mode === 'link' ? '' : 'map'; };
 function showSettings() {
   const pixel = settings.art === 'pixel';
   document.body.classList.toggle('pixel', pixel);
-  $('h1 img').src = pixel ? `pixel/art/banner.webp?v=6abde51bf7` : `art/banner.webp?v=6abde51bf7`;
+  $('h1 img').src = pixel ? `pixel/art/banner.webp?v=b60b1c31a0` : `art/banner.webp?v=b60b1c31a0`;
   // 卡片上的头像换画风，不换角色
   document.querySelectorAll('.card img').forEach((img) => {
     const kind = img.getAttribute('src').match(/(\d\d)\.webp/);
@@ -329,6 +329,43 @@ $('#again').onclick = start;
 $('#restart').onclick = start;
 $('#hint').onclick = () => game?.hint();
 $('#shuffle').onclick = () => game?.shuffle();
+
+// 存档备份
+let confirming = false;
+const note = (text) => { $('#backup-note').textContent = text; };
+const idle = () => { confirming = false; $('#backup-restore').textContent = '恢复存档'; };
+$('#backup-open').onclick = () => {
+  // 请浏览器别随便清掉本站数据；不支持或不答应也没关系
+  navigator.storage?.persist?.().catch(() => {});
+  try { $('#backup-code').value = pack(localStorage); } catch { $('#backup-code').value = ''; }
+  $('#backup-input').value = '';
+  idle();
+  note('');
+  $('#backup').hidden = false;
+};
+$('#backup-close').onclick = () => { $('#backup').hidden = true; };
+$('#backup-copy').onclick = () => {
+  const box = $('#backup-code');
+  const byHand = () => { box.focus(); box.setSelectionRange(0, box.value.length); note('请长按选中的文字，选“拷贝”'); };
+  if (!navigator.clipboard) return byHand();
+  navigator.clipboard.writeText(box.value).then(() => note('已复制，粘贴到备忘录里存好'), byHand);
+};
+$('#backup-input').oninput = () => { idle(); note(''); };
+$('#backup-restore').onclick = () => {
+  const data = unpack($('#backup-input').value);
+  if (!data) return note('这不是完整的存档码，请整段复制再贴');
+  if (!confirming) {
+    confirming = true;
+    $('#backup-restore').textContent = '确定覆盖';
+    return note('本机现有进度会被存档码里的替换，确定就再点一次');
+  }
+  try {
+    for (const [key, value] of Object.entries(data)) localStorage.setItem(key, value);
+  } catch {
+    return note('这个浏览器存不了数据（可能是无痕模式）');
+  }
+  location.reload();
+};
 
 addEventListener('hashchange', route);
 // 从大冒险按返回键回来时，浏览器可能原样恢复旧页面，这里也换一次

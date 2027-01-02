@@ -1,8 +1,8 @@
 // 赛道和两旁的风景。全部是不动的东西（船、气球、摩天轮除外），阴影只烘一次。
-import * as T from './three.js?v=6abde51bf7';
-import { HALF, EDGE } from './tracks.js?v=6abde51bf7';
-import { sample, place } from './track.js?v=6abde51bf7';
-import { seed, rnd, pick, mat, glow, shade, canvasTexture, speckle, textSign, mesh, boxGeo, box, GEO, batch, mergeStatic } from './kit.js?v=6abde51bf7';
+import * as T from './three.js?v=b60b1c31a0';
+import { HALF, EDGE } from './tracks.js?v=b60b1c31a0';
+import { sample, place } from './track.js?v=b60b1c31a0';
+import { seed, rnd, pick, mat, glow, shade, canvasTexture, speckle, textSign, mesh, boxGeo, box, GEO, batch, mergeStatic } from './kit.js?v=b60b1c31a0';
 
 export const COLORS = ['#e8392f', '#2f8fe8', '#2fbf5c', '#ffb800', '#a05ad8', '#ff6fa8'];
 
