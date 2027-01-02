@@ -1,17 +1,17 @@
 // 页面部分：首页、操作、伪 3D 画面、声音。规则在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=b274d8e9a4';
-import { blocky } from './pixel-canvas.js?v=b274d8e9a4';
-import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=b274d8e9a4';
-import { icon, sprite } from './art.js?v=b274d8e9a4';
-import { SPRITES } from './sprites.js?v=b274d8e9a4';
-import { createPad } from './pad.js?v=b274d8e9a4';
-import { nameOf } from './names.js?v=b274d8e9a4';
+import { PIXEL, ART, readArt } from './art-mode.js?v=d1891a83db';
+import { blocky } from './pixel-canvas.js?v=d1891a83db';
+import { createGame, tick, move, jump, slide, stars, needed, height, positionOf, LEVELS, MAX_LIVES, CAR_LONG, PACES } from './game.js?v=d1891a83db';
+import { icon, sprite } from './art.js?v=d1891a83db';
+import { SPRITES } from './sprites.js?v=d1891a83db';
+import { createPad } from './pad.js?v=d1891a83db';
+import { nameOf } from './names.js?v=d1891a83db';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 // 按返回键回到旧页面时，画风改过就重新载入
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b274d8e9a4`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=d1891a83db`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-parkour.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -67,7 +67,7 @@ function picture(name) {
     entry.ready = true;
   };
   image.onerror = () => { art.delete(name); };
-  image.src = `art/${name}.webp?v=b274d8e9a4`;
+  image.src = `art/${name}.webp?v=d1891a83db`;
   return entry;
 }
 const cityArt = (city) => [...Object.keys(SPRITES).filter((n) => n.startsWith(`${THEMES[city].key}-`)), `${THEMES[city].key}-sky`, 'barrier', 'gate'];

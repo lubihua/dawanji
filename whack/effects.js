@@ -1,7 +1,7 @@
 // 击掌特效：手掌、爱心、爆炸星、大字、飞星和震屏。都画在蒸笼上面单独一层，不挡点击。
-import { ART } from './art-mode.js?v=b274d8e9a4';
+import { ART } from './art-mode.js?v=d1891a83db';
 
-const src = (name) => `${ART}art/${name}.webp?v=b274d8e9a4`;
+const src = (name) => `${ART}art/${name}.webp?v=d1891a83db`;
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 先下载好，第一下敲下去就有图
 export const preload = () => ['hand', 'heart', 'pow', 'star'].forEach((name) => { new Image().src = src(name); });

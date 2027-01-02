@@ -1,17 +1,17 @@
 // 页面部分：选歌、导入、播放、画面和按键。节拍分析在 chart.js，判定在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=b274d8e9a4';
-import { blocky } from './pixel-canvas.js?v=b274d8e9a4';
-import { makeChart, DIFFICULTY } from './chart.js?v=b274d8e9a4';
-import { createGame, hit, update, grade } from './game.js?v=b274d8e9a4';
-import { practice, RATE } from './practice.js?v=b274d8e9a4';
-import { jasmine } from './jasmine.js?v=b274d8e9a4';
-import { saveSong, loadSong, removeSong } from './store.js?v=b274d8e9a4';
-import { nameOf } from './names.js?v=b274d8e9a4';
+import { PIXEL, ART, readArt } from './art-mode.js?v=d1891a83db';
+import { blocky } from './pixel-canvas.js?v=d1891a83db';
+import { makeChart, DIFFICULTY } from './chart.js?v=d1891a83db';
+import { createGame, hit, update, grade } from './game.js?v=d1891a83db';
+import { practice, RATE } from './practice.js?v=d1891a83db';
+import { jasmine } from './jasmine.js?v=d1891a83db';
+import { saveSong, loadSong, removeSong } from './store.js?v=d1891a83db';
+import { nameOf } from './names.js?v=d1891a83db';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
 addEventListener('pageshow', (e) => { if (e.persisted && readArt() !== PIXEL) location.reload(); });
-const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b274d8e9a4`;
+const src = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=d1891a83db`;
 const load = (name, fallback) => {
   try { return JSON.parse(localStorage.getItem(`dawanji-dance.${name}`)) ?? fallback; } catch { return fallback; }
 };
@@ -60,7 +60,7 @@ function sky(name) {
       canvas.getContext('2d').drawImage(image, 0, 0);
       entry.image = blocky(canvas, 4);
     };
-    image.src = `art/${name}.webp?v=b274d8e9a4`;
+    image.src = `art/${name}.webp?v=d1891a83db`;
     skies.set(name, entry);
   }
   return skies.get(name).image;
@@ -100,7 +100,7 @@ function mono(buffer) {
 // 记的是下载中的任务：选歌时先下着，点开跳时接着等，不会下两遍
 function download(name) {
   if (!fetched.has(name)) {
-    const task = fetch(`music/${name}.mp3?v=b274d8e9a4`).then((response) => {
+    const task = fetch(`music/${name}.mp3?v=d1891a83db`).then((response) => {
       if (!response.ok) throw new Error(response.status);
       return response.arrayBuffer();
     });

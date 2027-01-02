@@ -1,14 +1,14 @@
 // 3D 画面：赛道、风景、卡丁车和特效。只读比赛状态，不改规则。
-import * as T from './three.js?v=b274d8e9a4';
-import { HALF, EDGE, trackOf } from './tracks.js?v=b274d8e9a4';
-import { sample, place } from './track.js?v=b274d8e9a4';
-import { PIXEL, ART } from './art-mode.js?v=b274d8e9a4';
-import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=b274d8e9a4';
-import { createBackdrop } from './backdrop.js?v=b274d8e9a4';
-import { buildScenery, COLORS } from './scenery.js?v=b274d8e9a4';
+import * as T from './three.js?v=d1891a83db';
+import { HALF, EDGE, trackOf } from './tracks.js?v=d1891a83db';
+import { sample, place } from './track.js?v=d1891a83db';
+import { PIXEL, ART } from './art-mode.js?v=d1891a83db';
+import { rnd, mat, glow, canvasTexture, mesh, box, boxGeo, GEO, clearMats } from './kit.js?v=d1891a83db';
+import { createBackdrop } from './backdrop.js?v=d1891a83db';
+import { buildScenery, COLORS } from './scenery.js?v=d1891a83db';
 
 // 0 号是姜丝大王
-export const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=b274d8e9a4` : `${ART}art/king.webp?v=b274d8e9a4`);
+export const face = (n) => (n ? `${ART}chars/${String(n).padStart(2, '0')}.webp?v=d1891a83db` : `${ART}art/king.webp?v=d1891a83db`);
 
 // ---------- 车和道具 ----------
 
@@ -164,11 +164,18 @@ export function createScene(canvas, race, skin = 'classic') {
   const sun = new T.DirectionalLight(night ? '#ff9ad8' : '#fff1d0', night ? 0.9 : 2);
   const camera = new T.PerspectiveCamera(66, 1, 0.5, 900);
 
-  const loader = new T.TextureLoader();
   const textures = new Map();
+  // 对手的头像开赛时才下载，网络抖一下就可能失败；不重试的话那辆车整局都是空的
+  const load = (t, url, tries = 0) => {
+    const img = new Image();
+    img.onload = () => { t.image = img; t.needsUpdate = true; };
+    img.onerror = () => { if (textures.size && tries < 6) setTimeout(() => load(t, url, tries + 1), 600 * 2 ** tries); };
+    img.src = url;
+  };
   const faceTexture = (n) => {
     if (!textures.has(n)) {
-      const t = loader.load(face(n));
+      const t = new T.Texture();
+      load(t, face(n));
       t.colorSpace = T.SRGBColorSpace;
       if (PIXEL) { t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; t.generateMipmaps = false; }
       textures.set(n, t);
@@ -461,6 +468,7 @@ export function createScene(canvas, race, skin = 'classic') {
       for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); }
     });
     for (const t of textures.values()) t.dispose();
+    textures.clear(); // 退出比赛后不再重试
     sky.dispose();
     clearMats();
     shadowMap = null;
