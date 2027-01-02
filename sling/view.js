@@ -1,7 +1,7 @@
 // 把游戏状态画到画布上。逻辑画面 1600×900，地面在 y=780；屏幕比例不同时左右或上方多露一点背景。
-import { ART, PIXEL } from './art-mode.js?v=fe827cd682';
-import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=fe827cd682';
-import { CITIES } from './levels.js?v=fe827cd682';
+import { ART, PIXEL } from './art-mode.js?v=a0ddebadf8';
+import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=a0ddebadf8';
+import { CITIES } from './levels.js?v=a0ddebadf8';
 
 const GROUND = 780;
 const COLORS = { bamboo: ['#e6bd58', '#b98a2e', '#8a6420'], ice: ['#d8f4ff', '#8fd8f7', '#5fbde8'], stone: ['#b9bcc6', '#868a96', '#5d6170'], barrel: ['#d9261c', '#f5b921', '#7a1208'] };
@@ -77,8 +77,8 @@ export function image(path) {
   }
   return img;
 }
-const art = (name) => image(`art/${name}.webp?v=fe827cd682`);
-export const headPath = (n) => `heads/${n}.webp?v=fe827cd682`;
+const art = (name) => image(`art/${name}.webp?v=a0ddebadf8`);
+export const headPath = (n) => `heads/${n}.webp?v=a0ddebadf8`;
 const head = (n) => image(headPath(n));
 const ready = (img) => img.complete && img.naturalWidth > 0;
 

@@ -1,9 +1,9 @@
 // 首页、设置、主题、声音和成绩。连连看在 game.js，消消乐在 crush.js。
-import { startGame } from './game.js?v=fe827cd682';
-import { startCrush, FREE } from './crush.js?v=fe827cd682';
-import { LEVELS } from './levels.js?v=fe827cd682';
-import { watchImages, preload } from './images.js?v=fe827cd682';
-import { pack, unpack } from './backup.js?v=fe827cd682';
+import { startGame } from './game.js?v=a0ddebadf8';
+import { startCrush, FREE } from './crush.js?v=a0ddebadf8';
+import { LEVELS } from './levels.js?v=a0ddebadf8';
+import { watchImages, preload } from './images.js?v=a0ddebadf8';
+import { pack, unpack } from './backup.js?v=a0ddebadf8';
 
 const MODES = {
   link: { name: '连连看', start: startGame },
@@ -16,7 +16,7 @@ const SETS = {
 };
 // 像素版的图放在 pixel/ 下，文件名一样
 const artDir = () => (settings.art === 'pixel' ? 'pixel/' : '');
-for (const set of Object.values(SETS)) set.src = (kind) => `${artDir()}${set.dir}/${String(kind).padStart(2, '0')}.webp?v=fe827cd682`;
+for (const set of Object.values(SETS)) set.src = (kind) => `${artDir()}${set.dir}/${String(kind).padStart(2, '0')}.webp?v=a0ddebadf8`;
 
 const $ = (selector) => document.querySelector(selector);
 const stage = $('#stage');
@@ -271,7 +271,7 @@ const leave = () => { location.hash = mode === 'link' ? '' : 'map'; };
 function showSettings() {
   const pixel = settings.art === 'pixel';
   document.body.classList.toggle('pixel', pixel);
-  $('h1 img').src = pixel ? `pixel/art/banner.webp?v=fe827cd682` : `art/banner.webp?v=fe827cd682`;
+  $('h1 img').src = pixel ? `pixel/art/banner.webp?v=a0ddebadf8` : `art/banner.webp?v=a0ddebadf8`;
   // 卡片上的头像换画风，不换角色
   document.querySelectorAll('.card img').forEach((img) => {
     const kind = img.getAttribute('src').match(/(\d\d)\.webp/);
