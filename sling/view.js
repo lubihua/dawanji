@@ -1,21 +1,27 @@
 // 把游戏状态画到画布上。逻辑画面 1600×900，地面在 y=780；屏幕比例不同时左右或上方多露一点背景。
-import { ART, PIXEL } from './art-mode.js?v=8703cce9c9';
-import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=8703cce9c9';
-import { CITIES } from './levels.js?v=8703cce9c9';
+import { ART, PIXEL } from './art-mode.js?v=a7d8920cb2';
+import { ANCHOR, BIRDS, MAX_PULL, S, trajectory } from './game.js?v=a7d8920cb2';
+import { CITIES } from './levels.js?v=a7d8920cb2';
 
 const GROUND = 780;
 const COLORS = { bamboo: ['#e6bd58', '#b98a2e', '#8a6420'], ice: ['#d8f4ff', '#8fd8f7', '#5fbde8'], stone: ['#b9bcc6', '#868a96', '#5d6170'], barrel: ['#d9261c', '#f5b921', '#7a1208'] };
 const cache = new Map();
 // 每座城市的环境光：角色和木块背光那面染上这个颜色，才像摆在同一个场景里（见 ART.md）
-// sink 是背景往地面以下沉多少，dim 是背景压暗多少
+// sink 是背景往地面以下沉多少，dim 是背景压暗多少；clay 是黏土沙盘场景（飘云、薄雾、黏土地面），water 是有江有湖（游船、水光）
 const SCENE = {
-  gz: { shade: '112, 58, 132', key: '255, 196, 130', sink: 0.035, dim: 0.06 },
+  gz: { shade: '112, 58, 132', key: '255, 196, 130', sink: 0.035, dim: 0.06, clay: true, water: true },
   fs: { shade: '120, 84, 60', key: '255, 236, 190', sink: 0.1, dim: 0.24 },
   hk: { shade: '48, 60, 150', key: '255, 170, 220', sink: 0.1, dim: 0.24 },
   mo: { shade: '120, 62, 90', key: '255, 200, 130', sink: 0.1, dim: 0.24 },
   sz: { shade: '74, 56, 140', key: '200, 220, 255', sink: 0.1, dim: 0.24 },
+  zh: { shade: '74, 74, 150', key: '255, 206, 150', sink: 0.035, dim: 0.06, clay: true, water: true },
+  dg: { shade: '110, 78, 110', key: '255, 214, 140', sink: 0.035, dim: 0.06, clay: true, water: true },
+  hz: { shade: '86, 76, 140', key: '255, 206, 170', sink: 0.035, dim: 0.06, clay: true, water: true },
+  zs: { shade: '80, 88, 140', key: '255, 224, 160', sink: 0.035, dim: 0.06, clay: true, water: true },
+  jm: { shade: '112, 56, 122', key: '255, 184, 120', sink: 0.035, dim: 0.08, clay: true },
+  zq: { shade: '70, 88, 136', key: '255, 214, 180', sink: 0.035, dim: 0.06, clay: true, water: true },
 };
-const groundArt = (city) => (city === 'gz' ? 'ground-gz' : 'ground');
+const groundArt = (city) => (SCENE[city].clay ? 'ground-gz' : 'ground');
 const tinted = new Map();
 /** 打上这座城市的光：左上暖、右下带环境色。像素版保持原色。 */
 function lit(img, city) {
@@ -77,8 +83,8 @@ export function image(path) {
   }
   return img;
 }
-const art = (name) => image(`art/${name}.webp?v=8703cce9c9`);
-export const headPath = (n) => `heads/${n}.webp?v=8703cce9c9`;
+const art = (name) => image(`art/${name}.webp?v=a7d8920cb2`);
+export const headPath = (n) => `heads/${n}.webp?v=a7d8920cb2`;
 const head = (n) => image(headPath(n));
 const ready = (img) => img.complete && img.naturalWidth > 0;
 
@@ -88,7 +94,7 @@ export function preload(level, lineup) {
   for (const [shape, mat] of level.blocks) names.push(shape === 'barrel' ? 'barrel' : `${mat}-${shape}`);
   if (level.ledges) names.push('stone-beam');
   for (const [type] of level.foes) names.push(...MOODS.map((m) => (m ? `${type}-${m}` : type)));
-  if (CITIES[level.city].id === 'gz') names.push('cloud', 'boat');
+  if (SCENE[CITIES[level.city].id].clay) names.push('cloud', 'boat');
   const list = [...new Set(names)].map(art).concat([...new Set([...lineup.map((b) => b.head), BIRDS.plain.head])].map(head));
   return Promise.all(list.map((img) => img.complete ? null : new Promise((done) => {
     img.addEventListener('load', done, { once: true });
@@ -248,8 +254,8 @@ export function createView(canvas) {
     const top = ground + bh * scene.sink - bh;
     const left = (w - bh * 2) / 2;
     if (ready(img)) ctx.drawImage(img, left, top, bh * 2, bh);
-    if (city === 'gz') {
-      alive(left, top, bh);
+    if (scene.clay) {
+      alive(left, top, bh, scene.water);
       // 薄雾：把远处的房子推后，前景的姜丝和木块才跳得出来
       const haze = ctx.createLinearGradient(0, top + bh * 0.45, 0, top + bh * 0.78);
       haze.addColorStop(0, 'rgba(206, 148, 178, 0)');
@@ -262,8 +268,8 @@ export function createView(canvas) {
     ctx.fillRect(0, 0, w, h);
   }
 
-  /** 广州的活气：云慢慢飘、游船过珠江、水面闪光、远处升孔明灯。都放在背景层，不抢戏。 */
-  function alive(left, top, bh) {
+  /** 黏土场景的活气：云慢慢飘、远处升孔明灯，有水的地方游船开过、水面闪光。都放在背景层，不抢戏。 */
+  function alive(left, top, bh, water) {
     const cloud = art('cloud');
     if (ready(cloud)) {
       [[0.08, 0.3, 0.14, 7], [0.52, 0.42, 0.09, 4], [0.86, 0.22, 0.11, 5.5]].forEach(([at, y, size, speed]) => {
@@ -290,6 +296,7 @@ export function createView(canvas) {
       ctx.fillRect(x - r * 0.75, y + r * 0.6, r * 1.5, r * 0.4);
       ctx.globalAlpha = 1;
     }
+    if (!water) { ctx.globalAlpha = 1; return; }
     ctx.fillStyle = '#fff0d6';
     for (let i = 0; i < 26; i++) {
       const glint = Math.sin(clock * (1.4 + (i % 5) * 0.23) + i * 2.4);
@@ -659,11 +666,12 @@ export function createView(canvas) {
     const waiting = g.queue.slice(next ? 1 : 0);
     // 排队的鸡轮流蹦一下；过关了一起欢呼
     const won = g.state === 'won';
+    const gap = Math.min(30, 100 / Math.max(1, waiting.length - 1)); // 鸡多就挤一挤，别排出屏幕
     waiting.forEach((who, i) => {
       const beat = (clock * 1.3 + i * 0.37) % 3;
       const hop = won ? Math.abs(Math.sin(clock * 7 + i)) * 46 : beat < 0.45 ? Math.sin((beat / 0.45) * Math.PI) * 26 : 0;
-      shadow(150 - i * 30, GROUND + (i % 2) * 8, BIRDS[who.type].r * 1.35, 0.62 * (1 - hop / 70));
-      bird(who, 150 - i * 30, GROUND - BIRDS[who.type].r + (i % 2) * 8 - hop, BIRDS[who.type].r * 0.9, 0, won ? 'happy' : '');
+      shadow(150 - i * gap, GROUND + (i % 2) * 8, BIRDS[who.type].r * 1.35, 0.62 * (1 - hop / 70));
+      bird(who, 150 - i * gap, GROUND - BIRDS[who.type].r + (i % 2) * 8 - hop, BIRDS[who.type].r * 0.9, 0, won ? 'happy' : '');
     });
 
     shadow(ANCHOR.x, GROUND + 1, 70, 0.7);

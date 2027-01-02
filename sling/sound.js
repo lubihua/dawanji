@@ -143,6 +143,12 @@ const TUNES = [ // bpm、旋律（八分音符，null 是休止）、低音（�
   { bpm: 96, lead: [4, null, null, 7, 9, null, 7, null, 14, null, 12, null, 9, null, null, null, 4, null, 2, 4, 7, null, 9, null, 7, null, 4, 2, 0, null, null, null], bass: [-24, -27, -19, -22] },
   { bpm: 104, lead: [9, null, 12, null, 14, 12, 9, null, 7, 9, 4, null, null, null, 7, null, 2, null, 4, 7, 9, null, 7, 4, 2, null, 4, null, 0, null, null, null], bass: [-27, -22, -20, -24] },
   { bpm: 132, lead: [0, 7, 12, 7, 2, 7, 14, 7, 4, 9, 16, 9, 7, 12, 14, 12, 9, 7, 4, 7, 12, null, 9, null, 7, 4, 2, 4, 0, null, 12, null], bass: [-24, -22, -20, -17] },
+  { bpm: 100, lead: [0, null, 4, 7, 9, null, null, 7, 12, null, 9, 7, 4, null, null, null, 2, null, 4, 9, 7, null, null, 4, 2, null, 4, 2, 0, null, null, null], bass: [-24, -20, -17, -19] },
+  { bpm: 120, lead: [4, 7, 4, null, 2, 4, 2, null, 0, 2, 4, 7, 9, null, 7, null, 12, 9, 12, null, 14, 12, 9, null, 7, 4, 7, 9, 4, null, 2, null], bass: [-24, -22, -19, -17] },
+  { bpm: 90, lead: [9, null, null, null, 7, null, 4, null, 7, null, null, 9, 12, null, null, null, 14, null, 12, null, 9, null, 7, null, 4, null, null, 2, 0, null, null, null], bass: [-27, -20, -22, -24] },
+  { bpm: 116, lead: [7, 7, 9, null, 7, 4, 2, null, 4, 4, 7, null, 4, 2, 0, null, 9, 9, 12, null, 9, 7, 4, null, 2, 4, 7, 4, 2, null, 0, null], bass: [-24, -19, -27, -17] },
+  { bpm: 138, lead: [12, null, 7, 9, 12, null, 7, 9, 14, null, 9, 12, 14, null, null, null, 16, 14, 12, 9, 12, null, 9, 7, 4, 7, 9, 7, 4, null, 0, null], bass: [-24, -17, -22, -19] },
+  { bpm: 108, lead: [2, null, 4, null, 7, 9, 12, null, 14, null, 12, 9, 7, null, null, null, 9, null, 7, 4, 2, null, 4, 7, 9, null, 4, 2, 0, null, null, null], bass: [-22, -24, -19, -24] },
 ];
 export let musicOn = true;
 export const setMusic = (value) => { musicOn = value; };

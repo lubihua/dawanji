@@ -14,11 +14,11 @@
 - **城市跑酷**：三车道换道、跳、蹲，跑遍大湾区 11 座城市（[直接进入](https://lubihua.github.io/dawanji/parkour/)）
 - **跳舞机**：跟着节拍踩四个方向的箭头，也能导入自己的歌（[直接进入](https://lubihua.github.io/dawanji/dance/)）
 - **飞行棋**：1–4 人飞行棋，可以和电脑下，带中文配音（[直接进入](https://lubihua.github.io/dawanji/ludo/)）
-- **美食街**：挑一只大湾鸡当厨师，大湾区 11 城各开一家店，做招牌点心、赚钱升级，每家 10 关（[直接进入](https://lubihua.github.io/dawanji/food/)）
+- **美食街**：挑一只大湾鸡当厨师，大湾区 11 城各开一家店，做招牌点心、赚钱升级，每家 15 关（后 5 关是挑战关）（[直接进入](https://lubihua.github.io/dawanji/food/)）
 - **期待无双塔防**：大湾鸡战姜丝，放炮塔、放技能守住茶楼，10 关（[直接进入](https://lubihua.github.io/dawanji/td/)）
 - **大湾鸡卡丁车**：3D 赛车，六条大湾区赛道，漂移、氮气加速、抽道具；大湾区锦标赛十二关，赢星星解锁车身（[直接进入](https://lubihua.github.io/dawanji/kart/)）
 - **击掌王**：和蒸笼里探头的大湾鸡击掌，躲开鞭炮和王子，12 关闯关，支持键盘和手柄（[直接进入](https://lubihua.github.io/dawanji/whack/)）
-- **弹弹小鸡**：拉弹弓把大湾鸡弹出去砸倒姜丝的房子，5 种鸡、4 种道具，15 关闯关（[直接进入](https://lubihua.github.io/dawanji/sling/)）
+- **弹弹小鸡**：拉弹弓把大湾鸡弹出去砸倒姜丝的房子，5 种鸡、4 种道具，33 关闯关（[直接进入](https://lubihua.github.io/dawanji/sling/)）
 
 ## 本地运行
 

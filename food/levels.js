@@ -59,6 +59,12 @@ export const LEVELS = [
   { count: 4, guests: 14, gap: 4.2, patience: 28, most: 3, tip: '5 秒内连着招呼好客人有连击' },
   { count: 4, guests: 15, gap: 3.9, patience: 27, most: 3, tip: '忙不过来就先升级' },
   { count: 4, guests: 18, gap: 3.6, patience: 27, most: 3, tip: '人最多的时候，撑住！' },
+  // 第 11 关起是挑战关，kind 决定这一关的花样（见 game.js 的 guestList），title 显示在选关页
+  { count: 4, guests: 20, gap: 2.8, patience: 26, most: 2, kind: 'rush', title: '早市', tip: '早市高峰：客人一拨一拨地来' },
+  { count: 4, guests: 18, gap: 3.0, patience: 25, most: 2, kind: 'vip', title: '贵客', tip: '贵客宴：金色气泡特别多，先招呼他们' },
+  { count: 4, guests: 20, gap: 3.0, patience: 17, most: 2, kind: 'hurry', title: '急单', tip: '赶时间：客人不肯久等' },
+  { count: 4, guests: 14, gap: 4.0, patience: 28, most: 3, kind: 'feast', title: '大胃', tip: '大胃王：每位都点三样' },
+  { count: 4, guests: 24, gap: 2.7, patience: 25, most: 3, kind: 'final', title: '大宴', tip: '收官大宴：一拨接一拨，还有两位王子' },
 ];
 
 export function tipOf(city, n) {

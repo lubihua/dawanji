@@ -1,11 +1,11 @@
 // 页面部分：地图、选关、升级、结算，以及一关里的点按。经营逻辑在 game.js。
-import { PIXEL, ART, readArt } from './art-mode.js?v=8703cce9c9';
-import { whenFontReady } from './pixel-canvas.js?v=8703cce9c9';
-import { createShift, start, tap, tapTray, update, progress, stars, FACES, useSkill, taskOf, taskReward, SKILL_NEED } from './game.js?v=8703cce9c9';
-import { LEVELS, UPGRADES, DISHES, CITIES, cityOf, costOf, starsOf, MAX_OWNED } from './levels.js?v=8703cce9c9';
-import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=8703cce9c9';
-import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=8703cce9c9';
-import { nameOf } from './names.js?v=8703cce9c9';
+import { PIXEL, ART, readArt } from './art-mode.js?v=a7d8920cb2';
+import { whenFontReady } from './pixel-canvas.js?v=a7d8920cb2';
+import { createShift, start, tap, tapTray, update, progress, stars, FACES, useSkill, taskOf, taskReward, SKILL_NEED } from './game.js?v=a7d8920cb2';
+import { LEVELS, UPGRADES, DISHES, CITIES, cityOf, costOf, starsOf, MAX_OWNED } from './levels.js?v=a7d8920cb2';
+import { unlock, play, say, hush, setMuted, muted } from './sound.js?v=a7d8920cb2';
+import { paint, spots, seatPoint, createFx, preload, image } from './kitchen.js?v=a7d8920cb2';
+import { nameOf } from './names.js?v=a7d8920cb2';
 
 const $ = (s) => document.querySelector(s);
 document.body.classList.toggle('pixel', PIXEL);
@@ -37,7 +37,7 @@ let city = 'gz'; // 选关页正在看哪一家
 let page = load('page', 1) === 2 ? 2 : 1; // 地图分两页
 let cook = load('chef', 1); // 选中的厨师
 if (!(cook >= 1 && cook <= FACES)) cook = 1;
-const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=8703cce9c9`;
+const face = (n) => `${ART}chars/${String(n).padStart(2, '0')}.webp?v=a7d8920cb2`;
 
 if (PIXEL) document.querySelectorAll('#map img[src]').forEach((img) => { img.src = ART + img.getAttribute('src'); });
 
@@ -91,7 +91,7 @@ function showPage() {
     const img = shop.querySelector('img');
     if (!shop.hidden && img.dataset.src) { img.src = ART + img.dataset.src; delete img.dataset.src; }
   });
-  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=8703cce9c9`;
+  const town = `${ART}art/${page === 1 ? 'map' : 'map2'}.webp?v=a7d8920cb2`;
   if ($('#town').getAttribute('src') !== town) $('#town').src = town;
   $('#boss').hidden = page !== 1;
   $('#turn').textContent = page === 1 ? '更多城市 ›' : '‹ 上一页';
@@ -106,7 +106,11 @@ function showMap() {
   showPage();
   $('#wallet').textContent = `¥ ${save.wallet}`;
   $('#total').textContent = `★ ${total()}`;
-  for (const c of CITIES) $(`#${c.id}-note`).textContent = `★ ${earned(c.id)}/30`;
+  for (const c of CITIES) {
+    $(`#${c.id}-note`).textContent = `★ ${earned(c.id)}/${LEVELS.length * 3}`;
+    // 十五关全过了：招牌换成金色
+    $(`#${c.id}`).classList.toggle('cleared', save.stars[c.id].every((s) => s > 0));
+  }
 }
 
 function element(tag, className, text) {
@@ -121,11 +125,12 @@ function showLevels() {
   $('#levels-title').textContent = cityOf(city).name;
   const grid = $('#level-grid');
   grid.textContent = '';
-  LEVELS.forEach((_, n) => {
-    const button = element('button', 'level');
+  LEVELS.forEach((level, n) => {
+    const button = element('button', level.kind ? `level ${level.kind}` : 'level');
     const got = save.stars[city][n];
     button.disabled = !opened(city, n);
     button.append(element('b', '', opened(city, n) ? String(n + 1) : '锁'), element('small', '', '★'.repeat(got) + '☆'.repeat(3 - got)));
+    if (level.title) button.append(element('em', '', level.title));
     button.onclick = () => begin(n);
     grid.append(button);
   });
@@ -208,7 +213,8 @@ function finish() {
   persist();
   say(got ? 'win' : 'lose');
   if (got) play('star');
-  $('#result-title').textContent = got ? '打烊啦！' : '差一点点';
+  const cleared = got && save.stars[shift.city].every((s) => s > 0);
+  $('#result-title').textContent = !got ? '差一点点' : cleared && n === LEVELS.length - 1 ? `${cityOf(shift.city).name}通关啦！` : '打烊啦！';
   $('#result-stars').textContent = '★'.repeat(got) + '☆'.repeat(3 - got);
   $('#result-text').textContent = `赚了 ¥${shift.coins}${shift.lost ? `，走了 ${shift.lost} 位客人` : '，客人全招呼到了'}${got ? '' : `。一星要 ¥${shift.goals[0]}，升级一下再来`}`;
   $('#result-task').textContent = bonus ? `✓ 任务“${task.text}”完成，奖金 ¥${bonus}` : `✗ 任务“${task.text}”${got && !task.ok(shift) ? '没完成' : '要过关才算'}`;
@@ -270,10 +276,13 @@ function react(events) {
     } else if (e.type === 'serve') {
       const at = seatPoint(e.seat);
       fx.float(`+${e.price}`, at.x - 60, 330, '#ffe34d');
+      fx.sparkle(at.x, 190);
     } else if (e.type === 'happy') {
       const at = seatPoint(e.seat);
       play('coin');
       say('yummy');
+      fx.hearts(at.x, 300);
+      fx.coins(at.x, 320, e.vip ? 8 : 4);
       if (e.tip) fx.float(`小费 +${e.tip}`, at.x + 40, 390, '#8dff9e', 36);
       if (e.vip) fx.float(e.vip === 3 ? '王子打赏！' : '贵客满意！', at.x, 240, '#ffe34d', 56);
       if (e.combo) fx.float(`${e.combo + 1} 连击！`, at.x, 290, '#ff8a3d', 52);

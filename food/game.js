@@ -1,5 +1,5 @@
 // 一关里的经营逻辑，不碰页面。
-import { DISHES, LEVELS, UPGRADES, CITIES, cityOf, starsOf } from './levels.js?v=8703cce9c9';
+import { DISHES, LEVELS, UPGRADES, CITIES, cityOf, starsOf } from './levels.js?v=a7d8920cb2';
 
 export const SEATS = 4;
 export const PAN_COUNT = 2;
@@ -34,14 +34,19 @@ export function guestList(n, city = 'gz') {
   const random = seeded(n + 1 + 100 * CITIES.indexOf(shop));
   const newest = dishes.at(-1);
   const list = Array.from({ length: level.guests }, (_, i) => {
-    const size = i < 2 ? 1 : 1 + Math.floor(random() * level.most);
+    const size = i < 2 ? 1 : level.kind === 'feast' ? 3 : 1 + Math.floor(random() * level.most);
     const order = Array.from({ length: size }, () => dishes[Math.floor(random() * dishes.length)]);
     if (i === 0) order[0] = newest; // 第一位就点新菜
-    return { order, face: 1 + Math.floor(random() * FACES), at: 0.8 + i * level.gap * shop.rush, vip: 0 };
+    // 高峰关：四个一拨，拨和拨之间留出喘气的时间
+    const burst = level.kind === 'rush' || level.kind === 'final';
+    const at = burst ? Math.floor(i / 4) * 4 * level.gap + (i % 4) * 0.8 : i * level.gap;
+    return { order, face: 1 + Math.floor(random() * FACES), at: 0.8 + at * shop.rush, vip: 0 };
   });
   // 贵客：第 3 关起一位付双倍；第 7 关起再来一位王子付三倍。vip 就是付几倍
   if (n >= 2) list[Math.floor(list.length * 0.55)].vip = 2;
   if (n >= 6) Object.assign(list[Math.floor(list.length * 0.8)], { vip: 3, face: PRINCE });
+  if (level.kind === 'vip') list.forEach((g, i) => { if (i % 3 === 1 && !g.vip) g.vip = 2; });
+  if (level.kind === 'final') Object.assign(list[Math.floor(list.length * 0.35)], { vip: 3, face: PRINCE });
   return list;
 }
 

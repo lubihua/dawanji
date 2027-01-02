@@ -1,5 +1,5 @@
 // 《茉莉花》（江苏传统民歌，公有领域）：按简谱现场合成，配上跳舞用的鼓点。
-import { RATE } from './practice.js?v=8703cce9c9';
+import { RATE } from './practice.js?v=a7d8920cb2';
 
 export const BPM = 108;
 // [音, 拍数]：简谱 1~7，带 ' 高八度，带 , 低八度

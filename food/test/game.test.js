@@ -104,6 +104,15 @@ test('贵客从第 3 关起上门，第 7 关起还有王子，付得多等得�
   assert.equal(late[1].face, 22);
 });
 
+test('原来的 10 关不变，后面 5 关是挑战关', () => {
+  assert.equal(LEVELS.length, 15);
+  assert.ok(LEVELS.slice(0, 10).every((l) => !l.kind));
+  assert.deepEqual(LEVELS.slice(10).map((l) => l.kind), ['rush', 'vip', 'hurry', 'feast', 'final']);
+  assert.ok(guestList(13).slice(2).every((g) => g.order.length === 3));
+  assert.ok(guestList(11).filter((g) => g.vip).length >= 5);
+  assert.equal(guestList(14).filter((g) => g.vip === 3).length, 2);
+});
+
 test('绝招充满才能用：锅里全熟、客人耐心回满', () => {
   const s = createShift(0);
   update(s, 1);
